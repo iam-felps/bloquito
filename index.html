@@ -1004,7 +1004,7 @@ function vConfig(){
    <div class="h3row" style="margin:16px 0 4px"><b class="sm">Programas próprios</b><button class="btn s" data-act="cronNew">+ Novo programa</button></div>
    ${myList().map(c=>{const ids=cronItemIds(c);return `<div class="lrow" data-ctx="cron" data-id="${esc(c.id)}"><span>${esc(c.name)}</span><span class="mut sm">${c.date?'prova em '+br(c.date)+' · ':''}${c.areas.length} ${c.areas.length===1?'área':'áreas'} · ${ids.length} ${ids.length===1?'tema':'temas'} · ${ids.filter(i=>S.seen[i]).length} vistos</span><span style="margin-inline-start:auto"><button class="btn s" data-act="progEdit" data-id="${esc(c.id)}">Editar</button> <button class="btn s" data-act="cronRestore" data-id="${esc(c.id)}">Restaurar</button> <button class="btn s d" data-act="cronDel" data-id="${esc(c.id)}">Excluir</button></span></div>`}).join('')||'<p class="mut sm" style="margin:0">Nenhum programa próprio ainda.</p>'}
    <p class="mut sm" style="margin:8px 0 0">Restaurar um programa próprio apaga as áreas, blocos e temas dele e o deixa vazio.</p>
-   <div class="mrow" style="justify-content:flex-start;margin-top:10px"><button class="btn s" data-act="csvExport">Exportar programa aberto (CSV)</button><button class="btn s" data-act="csvImport">Importar CSV como novo programa</button></div></section>
+   <div class="mrow" style="justify-content:flex-start;margin-top:10px"><button class="btn s" data-act="csvExport">Exportar programa aberto (CSV)</button><button class="btn s" data-act="csvImport">Importar CSV como novo programa</button><button class="btn s" data-act="progExport" data-tip="Guarda o programa aberto completo (áreas, blocos, datas, prioridades e links) num arquivo">Exportar programa aberto (arquivo)</button><button class="btn s" data-act="progImport">Importar programa (arquivo)</button><input type="file" id="progFile" accept=".json,application/json" hidden></div></section>
   ${syHTML()}
   <section class="card"><h3>Backup</h3><p class="mut sm" style="margin:-6px 0 8px">Copie o JSON para guardar. Para restaurar, cole um backup e clique em Restaurar.</p>
    <textarea id="bk" style="min-height:110px;font-size:12px" placeholder="Cole aqui um backup para restaurar"></textarea>
@@ -1334,6 +1334,11 @@ function csvCron(){const D=cronData();const q=x=>'"'+String(x||'').replace(/"/g,
 function parseCSV(txt){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return[];const dl2=(lines[0].match(/;/g)||[]).length>=(lines[0].match(/,/g)||[]).length?';':',';
   const split=l=>{const o=[];let cur='',qt=false;for(let i=0;i<l.length;i++){const ch=l[i];if(qt){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')qt=false;else cur+=ch}else if(ch==='"')qt=true;else if(ch===dl2){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o.map(x=>x.trim())};
   const rows=lines.map(split);if(/bloco/i.test(rows[0][0]||'')&&/tema/i.test(rows[0].join(' ')))rows.shift();return rows}
+function progImportText(txt){let o;try{o=JSON.parse(txt)}catch(e){toast('Arquivo inválido: não é um programa do mystdy');return}const c=o.programa||o;
+  if(!c||!Array.isArray(c.blocks)||!Array.isArray(c.areas)){toast('Arquivo inválido: não é um programa do mystdy');return}
+  const n=c.blocks.reduce((s,b)=>s+(b.items||[]).length,0);const L=myList();c.id=c.id||('cp'+uid());c.name=c.name||'Programa importado';
+  const put=()=>{const i=L.findIndex(x=>x.id===c.id);if(i>=0)L[i]=c;else L.push(c);S.cronMode=c.id;ui.openB=null;save('conteudos');mclose();location.hash='conteudos';render();toastUndo('Programa “'+c.name+'” importado: '+n+' temas')};
+  if(L.some(x=>x.id===c.id))confirmBox('Você já tem o programa “'+(L.find(x=>x.id===c.id).name)+'”. Substituir pela versão do arquivo? As aulas marcadas como vistas continuam marcadas.',put);else put()}
 function importCSV(txt){const rows=parseCSV(txt);if(!rows.length){toast('CSV vazio ou inválido');return}const c=newCron();const bm={},am={};
   rows.forEach(r=>{const[bn,an,t,p,v]=r;if(!t)return;let b=bm[bn||'Bloco 1'];if(!b){b={id:'b'+uid(),name:bn||'Bloco 1',items:[]};bm[bn||'Bloco 1']=b;c.blocks.push(b)}
     let a='';if(an){a=am[an];if(!a){a='a'+uid();am[an]=a;c.areas.push({id:a,name:an})}}const id='c'+uid();b.items.push({id,t,a,p:PRIRev[norm(p||'')]||''});if(v)setSeen(id,true)});
@@ -1578,6 +1583,8 @@ const A={
   icsExport:()=>offerFile('agenda-mystdy.ics',icsAgenda(),'text/calendar'),
   csvExport:()=>offerFile('programa-mystdy.csv',csvCron(),'text/csv'),
   csvImport:()=>csvModal(),
+  progExport:()=>{const c=myC();offerFile((c.name||'programa').replace(/[^\w\-]+/g,'-').toLowerCase()+'.mystdy.json',JSON.stringify({mystdyPrograma:1,programa:c},null,1),'application/json')},
+  progImport:()=>{const f=document.getElementById('progFile');f.value='';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{progImportText(await file.text())}catch(e){toast('Não consegui ler o arquivo')}};f.click()},
   qt:t=>{const add=+t.dataset.m;const h=$('#ch'),m=$('#cm');if(!h)return;const tot=add?num(h.value)*60+num(m.value)+add:0;h.value=Math.floor(tot/60);m.value=tot%60},
   replan:()=>replanModal(),weekPlan:()=>weekModal(),
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
