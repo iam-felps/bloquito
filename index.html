@@ -161,6 +161,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .colors label{width:32px;height:32px;border-radius:50%;background:var(--c);cursor:pointer;display:grid;place-items:center}
 .colors input{position:absolute;opacity:0}.colors input:checked+span::after{content:"✓";color:#fff;font-weight:800}
 #toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}#toasts .toast{pointer-events:auto}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln);margin-bottom:14px;max-width:100%;overflow-x:auto}
+.seg button{padding:7px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mut);white-space:nowrap;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+.seg button:hover{color:var(--ink)}.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px #0002}
+@media(prefers-reduced-motion:no-preference){
+ body{transition:background-color .35s ease,color .35s ease}
+ .card,.cell,.btn,.pill,.ib,.chip,.act,.thb,.vtabs a,.cfgn button,.tabs a,.h,.cd{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .15s ease,opacity .2s ease}
+ .btn:active,.pill:active,.ib:active,.chip:active,.act:active,.seg button:active,.thb:active{transform:scale(.97)}
+ .thb:hover,.pcard:hover{transform:translateY(-2px)}
+ @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ @keyframes fin{from{opacity:0}to{opacity:1}}
+ @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes tin{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+ @keyframes cxin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+ @keyframes barin{from{transform:scaleX(0)}to{transform:none}}
+ #view.vin>*{animation:cin .38s cubic-bezier(.2,.7,.2,1) both}
+ #view.vin>*:nth-child(2){animation-delay:.04s}#view.vin>*:nth-child(3){animation-delay:.08s}#view.vin>*:nth-child(4){animation-delay:.12s}#view.vin>*:nth-child(5){animation-delay:.16s}#view.vin>*:nth-child(n+6){animation-delay:.2s}
+ #view.vin .bar i,#view.vin .wkbar .bar i{transform-origin:left;animation:barin .7s .15s cubic-bezier(.2,.7,.2,1) both}
+ .mask.mIn{animation:fin .2s ease both}.mask.mIn .modal{animation:pop .26s cubic-bezier(.2,.8,.25,1) both}
+ .toast{animation:tin .3s cubic-bezier(.2,.8,.25,1) both}
+ .ctx{animation:cxin .14s ease-out both;transform-origin:top left}
+ .act.on .box,.chip.on{transition:background-color .25s ease,border-color .25s ease}
+ .gs li.nx{animation:fin .4s ease both}
+}
 .toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
 .blk{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .blk>summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}
@@ -489,15 +513,16 @@ function provaCalc(p){let a=0,t=0;for(const k of S.areas){const x=p.areas?.[k];i
 function areaCalc(p,k){const x=p.areas?.[k];if(!x||!num(x.t))return null;const pct=num(x.a)/num(x.t)*100;
   return{a:num(x.a),t:num(x.t),pct}}
 const ui={sel:new Set(),tab:'rotina',day:TODAY(),onlyProd:false,month:TODAY().slice(0,7),edL:null,brush:null,pv:'tabela',pq:'',pFrom:'',pTo:'',pSort:'data',pInd:'pct',fut:true,rw:wk(TODAY())};
-const TABS=[['rotina','Minha semana'],['lousas','Minhas rotinas'],['calendario','Calendário'],['atribuir','Atribuir rotinas'],['conteudos','Conteúdos'],['provas','Provas'],['agenda','Agenda'],['relatorio','Relatório'],['estatisticas','Estatísticas'],['relogio','Relógio'],['config','Configurações']];
+const TABS=[['rotina','Minha semana'],['lousas','Minhas rotinas'],['calendario','Agenda'],['conteudos','Conteúdos'],['provas','Provas'],['relatorio','Relatórios'],['relogio','Relógio'],['config','Configurações']];
+const TALIAS={atribuir:['lousas','sub_lousas','atr'],agenda:['calendario','sub_cal','ev'],estatisticas:['relatorio','rmode','stats']};
 const TICON={"hoje":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>","relogio":"<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2M9 2h6M12 2v3\"/>","revisoes":"<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>","erros":"<path d=\"M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z\"/><path d=\"m10 10 4 4M14 10l-4 4\"/>","rotina": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18M8 2v4M16 2v4M7 13h10M7 17h6\"/>", "lousas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18M9 9v12M15 9v12\"/>", "calendario": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18M8 2v4M16 2v4\"/><circle cx=\"8\" cy=\"14\" r=\"1\"/><circle cx=\"12\" cy=\"14\" r=\"1\"/><circle cx=\"16\" cy=\"14\" r=\"1\"/><circle cx=\"8\" cy=\"18\" r=\"1\"/>", "atribuir": "<rect x=\"3\" y=\"4\" width=\"13\" height=\"16\" rx=\"3\"/><path d=\"M3 9h13M14 14h7M18 11l3 3-3 3\"/>", "conteudos": "<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 21h15M9 8l2 2 4-4\"/>", "provas": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 2h6v4H9zM9 13l2 2 4-4\"/>", "agenda": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l3 2M5 3 2 6M19 3l3 3\"/>", "relatorio": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "estatisticas": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "config": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
-const tabOn=k=>!['provas','agenda','relatorio','estatisticas','conteudos','revisoes','erros'].includes(k)||on(k);
+const tabOn=k=>k==='relatorio'?(on('relatorio')||on('estatisticas')):!['provas','agenda','estatisticas','conteudos','revisoes','erros'].includes(k)||on(k);
 const toastBox=()=>{let b=document.getElementById('toasts');if(!b){b=document.createElement('div');b.id='toasts';b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;toastBox().appendChild(e);setTimeout(()=>e.remove(),2600)}
 
 /* ---------- modal ---------- */
 let onSave=null;
-function modal(html,cls='',fn=null){if(!$('#modal').innerHTML)snd('open');$('#modal').innerHTML=`<div class="mask" data-act="mclose"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;onSave=fn;
+function modal(html,cls='',fn=null){const first=!$('#modal').innerHTML;if(first)snd('open');$('#modal').innerHTML=`<div class="mask ${first?'mIn':''}" data-act="mclose"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;onSave=fn;
   const f=$('#modal input:not([type=hidden]),#modal textarea');if(f)setTimeout(()=>f.focus(),30)}
 const mclose=()=>{$('#modal').innerHTML='';onSave=null};
 function confirmBox(msg,yes){modal(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Confirmar</button></div>`,'',()=>{snd('del');yes();mclose();toastUndo('Pronto.')})}
@@ -530,7 +555,7 @@ function render(){
   $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}">${l}</a>`).join('');
   ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções">${tl.map(([k,l])=>{const kb='';return `<a href="#${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>`}).join('')}</nav>`:'';
   renderSide();renderNext();
-  document.body.dataset.tab=ui.tab;const V={rotina:vRotina,lousas:vLousas,atribuir:vAtribuir,calendario:vCal,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
+  document.body.dataset.tab=ui.tab;const vk=ui.tab+'|'+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotina,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
   $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Dica: clique com o botão direito (no celular, toque e segure) em atividades, aulas, blocos, provas, rotinas, tarefas e dias para editar, mover ou excluir. Passe o mouse para ver detalhes; aperte ${esc(keyLabel(keyOf('help')))} para ver os atalhos.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;
 }
@@ -623,9 +648,12 @@ function wkContRow(w,t){const X=ui.wkX||(ui.wkX={});let h=`<div class="tl">Conte
     ${d===t&&lt?`<button class="chip wklate" data-act="replan" data-tip="Aulas de dias anteriores que ficaram sem ver">${lt} atrasada${lt>1?'s':''} · replanejar</button>`:''}</div>`}
   return h}
 
+function seg(k,items,cur){return `<div class="seg" role="tablist">${items.map(([v,l])=>`<button role="tab" aria-selected="${v===cur}" class="${v===cur?'on':''}" data-act="seg" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`}
+function vLousasW(){const c=ui.sub_lousas==='atr'?'atr':'rot';return seg('sub_lousas',[['rot','Rotinas'],['atr','Atribuir às semanas']],c)+(c==='atr'?vAtribuir():vLousas())}
+function vCalW(){const ok=on('agenda');const c=ok&&ui.sub_cal==='ev'?'ev':'cal';return (ok?seg('sub_cal',[['cal','Calendário'],['ev','Eventos e prazos']],c):'')+(c==='ev'?vAgenda():vCal())}
 function vLousas(){
   const l=S.lousas.find(x=>x.id===ui.edL);
-  let h=`<div class="hd"><div><h2>Minhas rotinas</h2><p class="mut sm" style="margin:4px 0 0">Cada rotina vale para uma semana. Crie quantas quiser e troque entre elas em Atribuir rotinas.</p></div></div>
+  let h=`<div class="hd"><div><h2>Minhas rotinas</h2><p class="mut sm" style="margin:4px 0 0">Cada rotina vale para uma semana. Crie quantas quiser e escolha qual vale em cada semana em “Atribuir às semanas”, logo acima.</p></div></div>
   <div class="pills" style="margin-bottom:12px">${S.lousas.map(x=>`<button class="pill ${x.id===ui.edL?'on':''}" data-ctx="lousa" data-act="edPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="pill" data-act="lNew">+ Nova rotina</button></div>`;
   if(!l)return h+`<div class="empty">Crie sua primeira rotina.</div>`;
   const pal=tp=>S.acts.filter(a=>a.type===tp).map(a=>`<span class="chip ${ui.brush===a.id?'sel':''}" draggable="true" data-drag="pal" data-ctx="pal" data-id="${a.id}" style="--c:${esc(a.color)}"><button data-act="brush" data-id="${a.id}">${esc(a.name)}</button></span>`).join('');
@@ -754,7 +782,8 @@ const dLeft=d=>Math.round((parse(d)-parse(TODAY()))/864e5);
 function weekSummary(w){const mw=metaWeek(w),dw=doneWeek(w);let ok=0,n=0;for(let i=0;i<7;i++){const d=addD(w,i);if(d>TODAY())continue;const m=metaDay(d);if(m){n++;if(doneDay(d)>=m)ok++}}
   const pv=S.provas.filter(p=>p.data>=w&&p.data<=addD(w,6));let tk=0,tt=0;for(let i=0;i<7;i++){const d=addD(w,i);if(d>TODAY())continue;const du=dueOn(d);tt+=du.length;tk+=(S.taskLog[d]||[]).filter(id=>du.some(k=>k.id===id)).length}
   return{mw,dw,ok,n,pv,tk,tt}}
-function vRel(){return `<div class="pills" style="margin-bottom:14px"><button class="pill ${ui.rmode==='mes'?'':'on'}" data-act="rmode" data-v="sem">Semana</button><button class="pill ${ui.rmode==='mes'?'on':''}" data-act="rmode" data-v="mes">Mês</button></div>`+(ui.rmode==='mes'?vRelMonth():vRelWeek())}
+function vRel(){const it=[];if(on('relatorio'))it.push(['sem','Semana'],['mes','Mês']);if(on('estatisticas'))it.push(['stats','Estatísticas']);let c=it.some(x=>x[0]===ui.rmode)?ui.rmode:it[0]?.[0];
+  return (it.length>1?seg('rmode',it,c):'')+(c==='stats'?vStats():c==='mes'?vRelMonth():vRelWeek())}
 function vRelWeek(){const w=ui.rw;const s=weekSummary(w);const r=S.reports[w]||{};
   return `<div class="hd"><div><h2>Relatório semanal</h2><p class="mut sm" style="margin:4px 0 0">Por escrito, toda semana: olhe para trás, registre o que foi bom, as dificuldades e as dúvidas.</p></div>
   <div class="sp"><button class="ib" aria-label="Semana anterior" data-act="rwMv" data-n="-7">‹</button><b>${br(w)} – ${br(addD(w,6))}</b><button class="ib" aria-label="Próxima semana" data-act="rwMv" data-n="7">›</button></div></div>
@@ -1044,16 +1073,17 @@ function parseTopic(l){let f=l.includes('\t')?l.split('\t').map(x=>x.trim()):nul
 /* ---------- configurações ---------- */
 const dynDark=()=>{const h=new Date().getHours();return h>=18||h<5};
 const THEMES={sepia:['Sépia','l',['#f4ecd8','#fbf6e9','#9a5b13']],lavanda:['Lavanda','l',['#f7f5fc','#ffffff','#6d4ae0']],menta:['Menta','l',['#f3f8f5','#ffffff','#0f7a5a']],oceano:['Oceano','d',['#0b1320','#172539','#5eb3ff']],floresta:['Floresta','d',['#0e1512','#1b2620','#5ccf95']],vinho:['Vinho','d',['#160d11','#291a21','#ff7aa8']],preto:['Preto (OLED)','d',['#000000','#151515','#8ea2ff']]};
-function applyTheme(){let t=S.prefs.theme;if(t==='dyn')t=dynDark()?'dark':'light';if(t==='light'||t==='dark'||THEMES[t])document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+const ALLTH={light:['Claro','l',['#fbfaf7','#ffffff','#1d4ed8']],dark:['Escuro','d',['#0f1115','#1f232b','#7b97ff']],...THEMES};
+const curTheme=()=>ALLTH[S.prefs.theme]?S.prefs.theme:'dark';
+function applyTheme(){if(!ALLTH[S.prefs.theme])S.prefs.theme='dark';let t=S.prefs.theme;if(t==='dyn')t=dynDark()?'dark':'light';if(t==='light'||t==='dark'||THEMES[t])document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 setInterval(()=>{if(S.prefs.theme==='dyn'){const want=dynDark()?'dark':'light';if(document.documentElement.dataset.theme!==want)applyTheme()}},60000);
 function vConfig(){
   const l=S.lousas.find(x=>x.id===ui.cfgL)||S.lousas.find(x=>x.id===S.assign[wk(TODAY())])||S.lousas[0];if(l)ui.cfgL=l.id;
   const ov=Object.entries(S.metaOv||{}).sort((a,b)=>a[0]<b[0]?-1:1);
   const SEC={geral:`
   <section class="card"><h3>Aparência</h3>
-   ${srow('Modo','Dinâmico: claro das 5h às 18h e escuro das 18h às 5h. Automático segue o sistema.',`<div class="pills">${[['light','Claro'],['dark','Escuro'],['dyn','Dinâmico'],['auto','Automático']].map(([k,v])=>`<button class="pill ${(S.prefs.theme||'auto')===k?'on':''}" data-act="theme" data-v="${k}">${v}</button>`).join('')}</div>`)}
-   <div class="srow" style="grid-template-columns:minmax(0,1fr)"><div><b>Temas coloridos</b><span>Escolha uma paleta; para voltar, clique num modo acima.</span></div>
-   <div class="thg">${Object.entries(THEMES).map(([k,[n,m,c]])=>`<button class="thb ${S.prefs.theme===k?'on':''}" data-act="theme" data-v="${k}" aria-pressed="${S.prefs.theme===k}"><i aria-hidden="true">${c.map(x=>`<u style="background:${x}"></u>`).join('')}</i>${n}<span class="mut" style="font-weight:500;font-size:11.5px">${m==='d'?'escuro':'claro'}</span></button>`).join('')}</div></div>
+   <div class="srow" style="grid-template-columns:minmax(0,1fr)"><div><b>Tema</b><span>As cores do app inteiro.</span></div>
+   <div class="thg">${Object.entries(ALLTH).map(([k,[n,m,c]])=>`<button class="thb ${curTheme()===k?'on':''}" data-act="theme" data-v="${k}" aria-pressed="${curTheme()===k}"><i aria-hidden="true">${c.map(x=>`<u style="background:${x}"></u>`).join('')}</i>${n}<span class="mut" style="font-weight:500;font-size:11.5px">${m==='d'?'escuro':'claro'}</span></button>`).join('')}</div></div>
    ${srow('Posição das abas','Onde ficam os botões das seções do app.',`<div class="pills" id="tpos">${[['side','Barra lateral'],['top','Topo']].map(([k,v])=>`<button class="pill ${(S.prefs.tabsPos||'side')===k?'on':''}" data-act="tabsPos" data-v="${k}">${v}</button>`).join('')}</div>`)}
    ${srow('Resumo do dia ao abrir','Mostra uma vez por dia o que está planejado.',`<label class="tg2"><input type="checkbox" data-ch="briefOn" ${S.prefs.briefOff===false?'checked':''} aria-label="Mostrar o resumo do dia ao abrir"><i></i></label>`)}
    ${srow('Primeiros passos','O guia de início em Minha semana.',`<label class="tg2"><input type="checkbox" data-ch="gsOn" ${S.prefs.gsOff?'':'checked'} aria-label="Mostrar os primeiros passos"><i></i></label>`)}
@@ -1212,7 +1242,7 @@ const KACT={
   dayPrev:()=>{ui.day=addD(ui.day,-1);render()},dayNext:()=>{ui.day=addD(ui.day,1);render()},today:()=>{ui.day=TODAY();ui.month=TODAY().slice(0,7);ui.rw=wk(TODAY());render()},
   wkPrev:()=>wkMove(-1),wkNext:()=>wkMove(1),
   search:()=>{const sel=ui.tab==='provas'?'[data-ch=pq]':'[data-ch=cq]';if(ui.tab!=='provas'&&ui.tab!=='conteudos')location.hash='conteudos';setTimeout(()=>{const i=$(sel);if(i){i.focus();i.select()}},40)},
-  new:()=>({provas:()=>provaModal(),agenda:()=>evModal(),conteudos:()=>itemModal(),lousas:()=>A.lNew(),config:()=>actModal()}[ui.tab]||A.taskAdd)(),
+  new:()=>({provas:()=>provaModal(),calendario:()=>evModal(),conteudos:()=>itemModal(),lousas:()=>A.lNew(),config:()=>actModal()}[ui.tab]||A.taskAdd)(),
   palette:()=>palOpen(),undo:()=>undo(),meta:()=>metaModal(),theme:()=>{S.prefs.theme=isDark()?'light':'dark';save('core');render();toast(isDark()?'Modo escuro':'Modo claro')},help:()=>helpModal()};
 function wkMove(n){if(ui.tab==='calendario'){A.mMv({dataset:{n}})}else if(ui.tab==='relatorio'){ui.rw=addD(ui.rw,7*n);render()}else{ui.day=addD(ui.day,7*n);render()}}
 function helpModal(){modal(`<h2>Atalhos do teclado</h2>${KEYDEF.filter(k=>keyOf(k[0])).map(([k,l])=>`<div class="krow"><span>${l}</span><kbd>${esc(keyLabel(keyOf(k)))}</kbd><span></span></div>`).join('')}
@@ -1583,7 +1613,7 @@ function vClock(){const p=ckP();const acts=S.acts.filter(a=>a.type==='prod');con
   <div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Ajustes do relógio</h3><div class="g3">
    <label class="f">Foco (min)<input type="number" min="1" value="${p.foco}" data-ch="ckSet" data-k="foco"></label><label class="f">Pausa curta (min)<input type="number" min="1" value="${p.curta}" data-ch="ckSet" data-k="curta"></label><label class="f">Pausa longa (min)<input type="number" min="1" value="${p.longa}" data-ch="ckSet" data-k="longa"></label><label class="f">Ciclos até a longa<input type="number" min="1" value="${p.ciclos}" data-ch="ckSet" data-k="ciclos"></label><label class="f">Flowmodoro: dividir por<input type="number" min="2" value="${p.flowDiv}" data-ch="ckSet" data-k="flowDiv"></label></div>
    <label class="sw" style="margin-top:10px"><input type="checkbox" data-ch="ckAuto" ${p.auto?'checked':''}>Começar a próxima fase automaticamente</label>
-   <label class="sw" style="margin-top:6px"><input type="checkbox" data-ch="ckNotif" ${p.notif&&typeof Notification!=='undefined'&&Notification.permission==='granted'?'checked':''}>Avisar com notificação do navegador quando a fase terminar (útil com o app em segundo plano)</label></div>`}
+   <label class="sw" style="margin-top:6px"><input type="checkbox" data-ch="ckNotif" ${p.notif&&typeof Notification!=='undefined'&&Notification.permission==='granted'?'checked':''}>Avisar com notificação do navegador quando a fase terminar</label></div>`}
 function ckBubble(){const p=ckP();let b=document.getElementById('ckBub');const show=p.view==='oculto'&&(CK.run||ckEl()>0);if(!show){b&&b.remove();return}
   if(!b){b=document.createElement('div');b.id='ckBub';document.body.appendChild(b);ckDragInit(b)}
   const bx=p.x??(innerWidth-96),by=p.y??(innerHeight-120);b.className=(p.mini?'mini':'')+(bx>innerWidth/2?' r':'')+(by<90?' dn':'');b.style.setProperty('--ck',ckStudy()?'var(--b)':'var(--rest)');
@@ -1680,7 +1710,8 @@ const A={
   qt:t=>{const add=+t.dataset.m;const h=$('#ch'),m=$('#cm');if(!h)return;const tot=add?num(h.value)*60+num(m.value)+add:0;h.value=Math.floor(tot/60);m.value=tot%60},
   replan:()=>replanModal(),weekPlan:()=>weekModal(),
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
-  rmode:t=>{ui.rmode=t.dataset.v;render()},rmMv:t=>{const[y,m]=(ui.rm||TODAY().slice(0,7)).split('-').map(Number);ui.rm=iso(new Date(y,m-1+(+t.dataset.n),1)).slice(0,7);render()},
+  rmode:t=>{ui.rmode=t.dataset.v;render()},
+  seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},rmMv:t=>{const[y,m]=(ui.rm||TODAY().slice(0,7)).split('-').map(Number);ui.rm=iso(new Date(y,m-1+(+t.dataset.n),1)).slice(0,7);render()},
   mrepCopy:()=>{const txt=mrepText();navigator.clipboard.writeText(txt).then(()=>toast('Revisão do mês copiada')).catch(()=>modal(`<h2>Copie a revisão</h2><textarea style="min-height:300px">${esc(txt)}</textarea><div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`))},
   ckToggle:()=>ckToggle(),ckNext:()=>ckNext(true),ckReset:()=>ckReset(),ckMode:t=>ckMode(t.dataset.v),ckReg:()=>ckRegister(),
   ckView:t=>{let v=t.dataset.v;if(v==='normal')v=ckBack();setCkP({view:v,mini:false});if(v==='foco'){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}ckRender();render()},
@@ -1791,7 +1822,7 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.c
 
 
 const ckBack=()=>ui.tab==='relogio'?'normal':'oculto';
-function route(){const h=location.hash.slice(1);const prev=ui.tab;ui.tab=TABS.some(t=>t[0]===h)&&tabOn(h)?h:'rotina';
+function route(){let h=location.hash.slice(1);if(TALIAS[h]){const[t,k,v]=TALIAS[h];ui[k]=v;h=t;try{history.replaceState(null,'','#'+t)}catch(e){}}const prev=ui.tab;ui.tab=TABS.some(t=>t[0]===h)&&tabOn(h)?h:'rotina';
   if(typeof ckP==='function'){const v=ckP().view;const ul=undoLock;undoLock=true;if(prev==='relogio'&&ui.tab!=='relogio'&&v==='normal')setCkP({view:'oculto',mini:false});else if(ui.tab==='relogio'&&v==='oculto')setCkP({view:'normal'});undoLock=ul}render()}
 
 document.addEventListener('input',e=>{if(e.target.matches?.('#pwD input[data-pd]'))pwSum()});
