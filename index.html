@@ -128,10 +128,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cd{border:1px solid var(--ln);border-radius:10px;padding:6px;min-height:78px;background:var(--sf);display:flex;flex-direction:column;gap:4px;text-align:left}
 .cd.out{opacity:.35}.cd.g{background:var(--gs)}.cd.y{background:var(--ys)}.cd.r{background:var(--rs)}
 .cd.td{outline:2px solid var(--acc)}.cd.sel{outline:2px solid var(--b)}
+.cev{display:block;font-size:11px;font-weight:700;line-height:1.25;padding:2px 6px;border-radius:5px;background:var(--bs);color:var(--b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cev.pv{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.cev.more{background:none;color:var(--mut);padding:0 2px}
 .cd b{font-size:13px}.cd small{font-size:12px;font-weight:600;margin-top:auto;white-space:nowrap}
 .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .cw{border-radius:10px;background:var(--sf2);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;padding:4px}
-@media(max-width:600px){.cd{min-height:56px;padding:4px}.cd .dots{display:none}.cd small{font-size:10px;white-space:normal;line-height:1.15}.board{grid-template-columns:56px repeat(7,minmax(74px,1fr))}}
+@media(max-width:600px){.cd{min-height:56px;padding:4px}.cev{font-size:9.5px;padding:1px 3px}.cd .dots{display:none}.cd small{font-size:10px;white-space:normal;line-height:1.15}.board{grid-template-columns:56px repeat(7,minmax(74px,1fr))}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .kpi{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -202,6 +203,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gs{margin-bottom:12px}.gs ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.gs li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
 .gs li p{margin:2px 0 8px}.gsn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--ln);color:var(--mut)}
 .gs li.ok b{color:var(--mut);text-decoration:line-through}.gs li.ok .gsn{background:var(--g);border-color:var(--g);color:#fff}.gs li.nx .gsn{border-color:var(--b);color:var(--b)}
+.tbw{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}@media(max-width:820px){.tbw{grid-template-columns:minmax(0,1fr)}.tbs{order:-1}}
+.tbc{padding:12px 10px 12px 0;max-height:72vh;overflow:auto;overscroll-behavior:contain}
+.tbg{position:relative;margin-left:58px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tbh{position:absolute;left:-58px;right:0;height:48px;border-top:1px solid var(--ln);pointer-events:none}
+.tbh:after{content:'';position:absolute;left:58px;right:0;top:24px;border-top:1px dashed color-mix(in srgb,var(--ln) 60%,transparent)}
+.tbh span{position:absolute;left:8px;top:-9px;font-size:11px;font-weight:600;color:var(--mut);background:var(--sf);padding:0 4px;font-variant-numeric:tabular-nums}
+.tbb{position:absolute;left:4px;right:6px;border-radius:9px;background:color-mix(in srgb,var(--c) 20%,var(--sf));border-left:4px solid var(--c);padding:4px 9px;font-size:12.5px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:1px;line-height:1.25;box-shadow:0 1px 2px #0001}
+.tbb:hover{background:color-mix(in srgb,var(--c) 28%,var(--sf))}.tbb b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbb small{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbb.sm{flex-direction:row;align-items:center;gap:8px;padding-block:0}.tbb.sm small{font-size:11px}
+.tbr{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;touch-action:none}.tbr:after{content:'';position:absolute;left:50%;bottom:3px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:var(--c);opacity:0;transition:opacity .15s}.tbb:hover .tbr:after{opacity:.7}
+.tbghost{position:absolute;left:4px;right:6px;border-radius:9px;background:var(--bs);border:2px dashed var(--b);pointer-events:none;font-size:12px;font-weight:700;color:var(--b);padding:3px 8px}
+.tbnow{position:absolute;left:-6px;right:0;height:2px;background:var(--acc);pointer-events:none}.tbnow:before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tbsr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:13.5px;border-top:1px solid var(--ln)}
+@media(prefers-reduced-motion:no-preference){.tbb{animation:fin .25s ease both}}
 .cadd{align-self:flex-start;margin-top:auto;width:22px;height:22px;border-radius:7px;border:1px dashed var(--ln);color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .cell:hover .cadd,.cadd:focus-visible{opacity:1}@media(hover:none){.cadd{opacity:.55}}
 .chip.ex{border-left-style:dashed;outline:1px dashed color-mix(in srgb,var(--c) 45%,transparent);outline-offset:-1px}.act.ex{outline:1px dashed var(--ln);outline-offset:-2px}
@@ -387,11 +402,11 @@ function defaults(){
   const l={id:uid(),name:'Rotina base',grid,metaDia:[0,0,0,0,0,0,0],porTurno:false,metaTurno:{},upd:TODAY()};
   const assign={},assignUpd={};let w=wk(TODAY());for(let i=0;i<12;i++){assign[w]=l.id;assignUpd[w]=TODAY();w=addD(w,7)}
   return {acts,lousas:[l],assign,assignUpd,tasks:[],areas:['Cirurgia','Clínica','GO','Pediatria','Preventiva'],
-    faixas:{y:65,g:75},agenda:[],reports:{},prefs:{theme:'dark',briefOff:true,tools:{...TOOLDEF},migAnki:1,migFlash:1,migY27:1,migKeys2:1,tabsPos:'side'},metaOv:{},folgas:{},itemTime:{},dom:{},qlog:[],logs:{},taskLog:{},provas:[],seen:{},plan:{},cronMode:'',myCrons:[],mc:{edit:{},del:{},add:{},bname:{}},revs:{},notes:{},motivos:{},erros:[],qs:{},mreports:{}};
+    faixas:{y:65,g:75},agenda:[],reports:{},prefs:{theme:'dark',briefOff:true,tools:{...TOOLDEF},migAnki:1,migFlash:1,migY27:1,migKeys2:1,tabsPos:'side'},metaOv:{},folgas:{},itemTime:{},dom:{},qlog:[],tblk:{},logs:{},taskLog:{},provas:[],seen:{},plan:{},cronMode:'',myCrons:[],mc:{edit:{},del:{},add:{},bname:{}},revs:{},notes:{},motivos:{},erros:[],qs:{},mreports:{}};
 }
 let S=defaults();
 try{const ls=JSON.parse(localStorage.getItem('lousa-v1')||'null');if(ls&&ls.acts)S=Object.assign(defaults(),ls)}catch(e){}
-const DOCS={core:['acts','lousas','assign','assignUpd','tasks','areas','faixas','agenda','reports','prefs','metaOv','mreports','folgas'],logs:['logs','taskLog','motivos','qlog'],provas:['provas'],conteudos:['seen','plan','cronMode','myCron','myCrons','mc','revs','notes','qs','itemTime','dom'],erros:['erros']};
+const DOCS={core:['acts','lousas','assign','assignUpd','tasks','areas','faixas','agenda','reports','prefs','metaOv','mreports','folgas'],logs:['logs','taskLog','motivos','qlog','tblk'],provas:['provas'],conteudos:['seen','plan','cronMode','myCron','myCrons','mc','revs','notes','qs','itemTime','dom'],erros:['erros']};
 let db=null,base=null,saveT=null;const dirty=new Set();
 const setStat=t=>{$('#stat').textContent=t};
 function save(...docs){if(typeof snapPush==='function')snapPush();docs.forEach(d=>dirty.add(d));try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}
@@ -555,7 +570,7 @@ function render(){
   $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}">${l}</a>`).join('');
   ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções">${tl.map(([k,l])=>{const kb='';return `<a href="#${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>`}).join('')}</nav>`:'';
   renderSide();renderNext();
-  document.body.dataset.tab=ui.tab;const vk=ui.tab+'|'+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotina,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
+  document.body.dataset.tab=ui.tab;if(ui.tab==='rotina'&&ui.sub_rot==='dia')afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
   $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Dica: clique com o botão direito (no celular, toque e segure) em atividades, aulas, blocos, provas, rotinas, tarefas e dias para editar, mover ou excluir. Passe o mouse para ver detalhes; aperte ${esc(keyLabel(keyOf('help')))} para ver os atalhos.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;
 }
@@ -617,6 +632,70 @@ function gsCard(){if(S.prefs.gsOff)return'';const w=wk(TODAY());
   const done=st.filter(x=>x[0]).length;if(done===st.length)return'';const nx=st.findIndex(x=>!x[0]);
   return `<section class="card gs"><div class="h3row"><h3>Primeiros passos · ${done} de ${st.length}</h3><button class="btn s" data-act="gsOff">Esconder</button></div>
   <ol>${st.map(([ok,t,d,a,v,b],i)=>`<li class="${ok?'ok':i===nx?'nx':''}"><span class="gsn" aria-hidden="true">${ok?'✓':i+1}</span><div><b>${t}</b>${i===nx?`<p class="mut sm">${d}</p><button class="btn s p" data-act="${a==='cfg'?'cfgGo':'go'}" ${a==='cfg'?`data-v="${v}"`:`data-t="${v}"`}>${b}</button>`:''}</div></li>`).join('')}</ol></section>`}
+/* ---------- meu dia (time blocking) ---------- */
+const TBH=48;
+const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const toMin=x=>{const[h,mi]=String(x||'0:0').split(':').map(Number);return(h||0)*60+(mi||0)};
+const tbList=d=>(S.tblk||(S.tblk={}))[d]||[];
+const tbTurn=m=>m<720?'m':m<1080?'t':'n';
+function tbKey(d,b){if(b.k)return b.k;const t=tbTurn(b.s);const l=lousaFor(d);return t+':'+b.a}
+function tbApply(d,b,sign){const a=act(b.a);if(!a)return;const L=(S.logs[d]||={});const k=b.k||(b.k=tbKey(d,b));const v=a.type==='prod'?b.e-b.s:0;
+  if(sign>0)L[k]={m:(L[k]?.m||0)+v};
+  else if(L[k]){if(a.type==='prod'){const n=(L[k].m||0)-v;if(n<=0)delete L[k];else L[k]={m:n}}else if(!tbList(d).some(x=>x!==b&&(x.k||tbKey(d,x))===k))delete L[k]}
+  if(!Object.keys(L).length)delete S.logs[d]}
+function tbFree(d,s,e,skip){return !tbList(d).some(x=>x.id!==skip&&s<x.e&&e>x.s)}
+function tbFromClock(k,id,m){const d=TODAY();const n=new Date();let e=n.getHours()*60+n.getMinutes(),s=Math.max(0,e-m);
+  for(const x of tbList(d))if(x.s<e&&x.e>s){if(x.e<=e)s=Math.max(s,x.e);else e=Math.min(e,x.s)}if(e-s<5)return;
+  (S.tblk[d]||=[]).push({id:uid(),a:id,s,e,k,clk:1})}
+function tbModal(d,pre,id){const B=tbList(d);const b=id?B.find(x=>x.id===id):null;if(id&&!b)return;
+  const acts=S.acts.slice().sort((x,y)=>(x.type==='prod'?0:1)-(y.type==='prod'?0:1));if(!acts.length){toast('Crie uma atividade primeiro');actModal();return}
+  const s0=b?b.s:pre.s,e0=b?b.e:pre.e,a0=b?b.a:(ui.tbLast&&act(ui.tbLast)?ui.tbLast:acts[0].id);
+  modal(`<h2>${b?'Editar bloco':'O que você fez?'}</h2><p class="mut" style="margin:0">${DL[dow(d)]}, ${brY(d)}</p>
+  <label class="f">Atividade<select id="tbA">${acts.map(a=>`<option value="${a.id}" ${a.id===a0?'selected':''}>${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}</select></label>
+  <div class="g3"><label class="f">Início<input type="time" id="tbS" step="300" value="${hm(s0)}"></label><label class="f">Fim<input type="time" id="tbE" step="300" value="${hm(Math.min(e0,1439))}"></label></div>
+  <label class="f">Nota (opcional)<input type="text" id="tbN" maxlength="120" value="${esc(b?.n||'')}" placeholder="ex.: questões de cardio"></label>
+  <div class="mrow">${b?'<button class="btn d" data-act="tbDel">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${b?'Salvar':'Adicionar bloco'}</button></div>`,'',()=>{
+    let s=toMin($('#tbS').value),e=toMin($('#tbE').value);if(e===0&&s>0)e=1440;if(e<=s){toast('O fim precisa ser depois do início');return}
+    if(!tbFree(d,s,e,b?.id)){toast('Esse horário já tem outro bloco');return}
+    const a=$('#tbA').value;ui.tbLast=a;if(b)tbApply(d,b,-1);const nb=b||{id:uid()};Object.assign(nb,{a,s,e,n:$('#tbN').value.trim()});delete nb.k;delete nb.clk;
+    if(!b)(S.tblk[d]||=[]).push(nb);tbApply(d,nb,1);save('logs');mclose();render();toast(b?'Bloco atualizado':act(a).name+' · '+hm(s)+'–'+hm(e))});
+  ui._tb={d,id}}
+function tbDel(d,id){const B=tbList(d);const i=B.findIndex(x=>x.id===id);if(i<0)return;const b=B[i];tbApply(d,b,-1);B.splice(i,1);if(!B.length)delete S.tblk[d];save('logs');render()}
+function vRotinaW(){const c=ui.sub_rot==='dia'?'dia':'sem';return seg('sub_rot',[['sem','Semana'],['dia','Meu dia']],c)+(c==='dia'?vDia():vRotina())}
+function vDia(){const d=ui.day,t=TODAY();const B=tbList(d).slice().sort((x,y)=>x.s-y.s);
+  const tot=B.reduce((n,b)=>n+(act(b.a)?.type==='prod'?b.e-b.s:0),0),all=B.reduce((n,b)=>n+b.e-b.s,0);const by={};B.forEach(b=>{if(act(b.a))by[b.a]=(by[b.a]||0)+b.e-b.s});
+  const nowM=d===t?new Date().getHours()*60+new Date().getMinutes():-1;
+  let g='';for(let h=0;h<24;h++)g+=`<div class="tbh" style="top:${h*TBH}px"><span>${pad(h)}:00</span></div>`;
+  g+=B.map(b=>{const a=act(b.a);if(!a)return'';const hgt=Math.max(14,(b.e-b.s)/60*TBH-2);return `<div class="tbb ${hgt<34?'sm':''}" data-tb="${b.id}" data-ctx="tb" style="--c:${esc(a.color)};top:${b.s/60*TBH+1}px;height:${hgt}px" title="${esc(a.name)} · ${hm(b.s)}–${hm(b.e)}${b.n?' · '+esc(b.n):''}" role="button" tabindex="0"><b>${esc(a.name)}</b><small>${hm(b.s)}–${hm(b.e)} · ${fmtM(b.e-b.s)}${b.clk?' · relógio':''}${b.n?' · '+esc(b.n):''}</small><i class="tbr" data-tbr="${b.id}" aria-hidden="true"></i></div>`}).join('');
+  if(nowM>=0)g+=`<div class="tbnow" style="top:${nowM/60*TBH}px"></div>`;
+  return `<div class="hd"><div><h2>Meu dia · ${d===t?'hoje, ':''}${DL[dow(d)].toLowerCase()} ${br(d)}</h2><p class="mut sm" style="margin:4px 0 0">Arraste na linha do tempo para marcar o que você fez em cada horário (no celular, toque no horário). Cada bloco entra nas atividades do dia e na hora líquida.</p></div>
+   <div class="sp"><button class="ib" aria-label="Dia anterior" data-act="dayMv" data-n="-1">‹</button>${d!==t?'<button class="btn s" data-act="dayToday">Hoje</button>':''}<button class="ib" aria-label="Próximo dia" data-act="dayMv" data-n="1">›</button><button class="btn p" data-act="tbAdd">+ Bloco</button></div></div>
+  <div class="tbw"><div class="card tbc" id="tbc"><div class="tbg" id="tbg" data-date="${d}" style="height:${24*TBH}px">${g}</div></div>
+  <aside class="card tbs"><h3>Resumo do dia</h3><div class="daysum" style="margin-top:6px"><span>Hora líquida</span><b>${fmtM(doneDay(d))} <span class="mut">/ ${fmtM(metaDay(d))}</span></b></div>
+   <p class="mut sm" style="margin:2px 0 10px">${B.length?`${B.length} ${B.length===1?'bloco':'blocos'} · ${fmtM(all)} registrados na linha do tempo${tot!==all?' ('+fmtM(tot)+' de produtividade)':''}`:'Nenhum bloco ainda.'}</p>
+   ${Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([id,m])=>`<div class="tbsr"><span class="dot" style="--c:${esc(act(id).color)}"></span><span>${esc(act(id).name)}</span><b>${fmtM(m)}</b></div>`).join('')}
+   <p class="mut sm" style="margin:12px 0 0">Dica: puxe a borda de baixo de um bloco para mudar o fim. O tempo registrado pelo Relógio aparece aqui sozinho.</p></aside></div>`}
+function tbInit(){const g=document.getElementById('tbg'),c=document.getElementById('tbc');if(!g)return;const d=g.dataset.date;
+  if(ui._tbScroll!==d){ui._tbScroll=d;const B=tbList(d);const n=new Date();const first=B.length?Math.min(...B.map(b=>b.s)):(d===TODAY()?n.getHours()*60-120:7*60);c.scrollTop=Math.max(0,first/60*TBH-24)}else c.scrollTop=ui._tbTop||c.scrollTop;
+  c.addEventListener('scroll',()=>{ui._tbTop=c.scrollTop},{passive:true});
+  const yMin=ev=>{const r=g.getBoundingClientRect();return Math.max(0,Math.min(1440,Math.round((ev.clientY-r.top)/TBH*60/15)*15))};
+  const floorMin=ev=>{const r=g.getBoundingClientRect();return Math.max(0,Math.min(1425,Math.floor((ev.clientY-r.top)/TBH*60/15)*15))};
+  let drag=null;
+  g.addEventListener('pointerdown',ev=>{if(ev.button)return;const rz=ev.target.closest('[data-tbr]');
+    if(rz){ev.preventDefault();ev.stopPropagation();const b=tbList(d).find(x=>x.id===rz.dataset.tbr);if(!b)return;const el=rz.parentElement;g.setPointerCapture(ev.pointerId);
+      const nxt=Math.min(1440,...tbList(d).filter(x=>x.s>=b.e&&x.id!==b.id).map(x=>x.s));drag={rz:1,b,el,nxt,e:b.e};return}
+    if(ev.target.closest('[data-tb]'))return;const s=floorMin(ev);
+    if(ev.pointerType!=='mouse'){drag={tap:1,s,y:ev.clientY};return}
+    ev.preventDefault();g.setPointerCapture(ev.pointerId);const gh=document.createElement('div');gh.className='tbghost';g.appendChild(gh);drag={s,e:s+15,gh};paint()});
+  const paint=()=>{const a=Math.min(drag.s,drag.e),b=Math.max(drag.s,drag.e);drag.gh.style.top=a/60*TBH+'px';drag.gh.style.height=Math.max(6,(b-a)/60*TBH)+'px';drag.gh.textContent=hm(a)+' – '+hm(b)};
+  g.addEventListener('pointermove',ev=>{if(!drag)return;if(drag.tap){if(Math.abs(ev.clientY-drag.y)>8)drag=null;return}
+    if(drag.rz){drag.e=Math.max(drag.b.s+15,Math.min(drag.nxt,yMin(ev)));drag.el.style.height=Math.max(14,(drag.e-drag.b.s)/60*TBH-2)+'px';const sm=drag.el.querySelector('small');if(sm)sm.textContent=hm(drag.b.s)+'–'+hm(drag.e)+' · '+fmtM(drag.e-drag.b.s);return}
+    const m=yMin(ev);drag.e=m>drag.s?m:m<drag.s?m:drag.s+15;paint()});
+  const end=ev=>{if(!drag)return;const D=drag;drag=null;
+    if(D.tap){if(ev.type==='pointerup')tbModal(d,{s:D.s,e:Math.min(1440,D.s+60)});return}
+    if(D.rz){if(D.e!==D.b.e){tbApply(d,D.b,-1);D.b.e=D.e;delete D.b.clk;tbApply(d,D.b,1);save('logs')}render();return}
+    D.gh.remove();let a=Math.min(D.s,D.e),b=Math.max(D.s,D.e);if(b-a<=15&&D.e<=D.s+15){b=Math.min(1440,a+60)}if(ev.type==='pointerup')tbModal(d,{s:a,e:b})};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.querySelectorAll('[data-tb]').forEach(el=>{el.addEventListener('click',ev=>{if(ev.target.closest('[data-tbr]'))return;tbModal(d,null,el.dataset.tb)});el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tbModal(d,null,el.dataset.tb)}})})}
 function vRotina(){
   const w=wk(ui.day),t=TODAY(),l=lousaFor(ui.day);const mw=metaWeek(w),dw=doneWeek(w);
   const opts=`<option value="">— sem rotina —</option>`+S.lousas.map(x=>`<option value="${x.id}" ${S.assign[w]===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
@@ -686,18 +765,19 @@ function vAtribuir(){
 function vCal(){
   const[y,mo]=ui.month.split('-').map(Number);const first=`${y}-${pad(mo)}-01`;const t=TODAY();
   let start=wk(first);const last=iso(new Date(y,mo,0));let h='';let tot=0,met=0,bal=0,daysM=0,daysOk=0;
+  const EV={};if(on('agenda'))S.agenda.forEach(e=>{(EV[e.data]||=[]).push(e)});
   for(let w=start;w<=last;w=addD(w,7)){let wd=0;
-    for(let i=0;i<7;i++){const d=addD(w,i);const inM=d.slice(0,7)===ui.month;const md=metaDay(d),dd=doneDay(d);
+    for(let i=0;i<7;i++){const d=addD(w,i);const evs=EV[d]||[];const inM=d.slice(0,7)===ui.month;const md=metaDay(d),dd=doneDay(d);
       const L=S.logs[d]||{};const dots=Object.keys(L).map(k=>act(k.split(':')[1])).filter(Boolean).map(a=>`<i style="--c:${esc(a.color)}"></i>`).join('');
       let c='';if(d<t&&md>0){c=dd>=md?'g':dd>=md*.75?'y':'r'}else if(d===t&&md&&dd>=md)c='g';
       if(inM){tot+=dd;met+=md;if(d<t&&md){bal+=dd-md;daysM++;if(dd>=md)daysOk++}}
-      h+=`<button class="cd ${inM?'':'out'} ${c} ${d===t?'td':''} ${d===ui.day?'sel':''}" data-ctx="day" data-act="pick" data-date="${d}"><b>${+d.slice(8)}</b><span class="dots">${dots}</span>${(()=>{const v=Object.entries(S.seen).filter(([id,x])=>x===d&&itemById(id)).length,pl=(S.plan[d]||[]).filter(id=>!S.seen[id]&&itemById(id)).length;return v||pl?`<span class="cc">${v?v+(v>1?' aulas':' aula'):''}${v&&pl?' · ':''}${pl?pl+' plan.':''}</span>`:''})()}<small>${md||dd?fmtM(dd)+' / '+fmtM(md):''}</small></button>`;wd+=dd}
+      h+=`<button class="cd ${inM?'':'out'} ${c} ${d===t?'td':''} ${d===ui.day?'sel':''}" data-ctx="day" data-act="pick" data-date="${d}"><b>${+d.slice(8)}</b>${evs.slice(0,2).map(e=>`<span class="cev ${e.tipo==='Prova'?'pv':''}" data-tip="${esc(e.tipo)}: ${esc(e.titulo)}${e.nota?' · '+esc(e.nota):''}">${esc(e.titulo)}</span>`).join('')}${evs.length>2?`<span class="cev more">+${evs.length-2}</span>`:''}<span class="dots">${dots}</span>${(()=>{const v=Object.entries(S.seen).filter(([id,x])=>x===d&&itemById(id)).length,pl=(S.plan[d]||[]).filter(id=>!S.seen[id]&&itemById(id)).length;return v||pl?`<span class="cc">${v?v+(v>1?' aulas':' aula'):''}${v&&pl?' · ':''}${pl?pl+' plan.':''}</span>`:''})()}<small>${md||dd?fmtM(dd)+' / '+fmtM(md):''}</small></button>`;wd+=dd}
     h+=`<div class="cw">${fmtM(wd)}<br><span class="mut">/ ${fmtM(metaWeek(w))}</span></div>`}
   return `<div class="hd"><h2>${MN[mo-1]} de ${y}</h2><div class="sp"><button class="ib" aria-label="Mês anterior" data-act="mMv" data-n="-1">‹</button><button class="btn s" data-act="mNow">Hoje</button><button class="ib" aria-label="Próximo mês" data-act="mMv" data-n="1">›</button></div></div>
   <div class="kpis"><div class="kpi"><span>Horas líquidas no mês</span><b>${fmtM(tot)}</b></div><div class="kpi"><span>Meta do mês</span><b>${fmtM(met)}</b></div>
   <div class="kpi"><span>Saldo até ontem</span><b style="color:${bal<0?'var(--r)':'var(--g)'}">${bal<0?'devendo '+fmtM(-bal):'+'+fmtM(bal)}</b></div><div class="kpi"><span>Dias com meta batida</span><b>${daysOk}/${daysM}</b></div></div>
   <div class="cal">${DN.map(d=>`<div class="h">${d}</div>`).join('')}<div class="h">Semana</div>${h}</div>
-  <p class="mut sm">Verde: meta batida · amarelo: ≥75% · vermelho: abaixo. Clique num dia para registrar na barra lateral.</p>`}
+  <p class="mut sm">Verde: meta batida · amarelo: ≥75% · vermelho: abaixo. Clique num dia para registrar na barra lateral${on('agenda')?'; botão direito num dia para adicionar um evento':''}.</p>`}
 
 function provList(){let p=S.provas.slice();const q=ui.pq.toLowerCase();if(q)p=p.filter(x=>(x.nome||'').toLowerCase().includes(q));
   if(ui.pFrom)p=p.filter(x=>x.data>=ui.pFrom);if(ui.pTo)p=p.filter(x=>x.data<=ui.pTo);return p}
@@ -863,7 +943,7 @@ function faixasModal(){const f=S.faixas;
   <div class="g3"><label class="f">Amarelo a partir de (%)<input type="number" id="fy" value="${f.y}"></label><label class="f">Verde a partir de (%)<input type="number" id="fg" value="${f.g}"></label></div>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{
     const y=num($('#fy').value),g=num($('#fg').value);if(!(g>y)){toast('O verde precisa ser maior que o amarelo');return}S.faixas={y,g};save('core');mclose();render()})}
-function evModal(id){const e=(id&&S.agenda.find(x=>x.id===id))||{titulo:'',data:TODAY(),tipo:'Prova',nota:''};
+function evModal(id,date){const e=(id&&S.agenda.find(x=>x.id===id))||{titulo:'',data:date||TODAY(),tipo:'Prova',nota:''};
   modal(`<h2>${id?'Editar':'Novo'} evento</h2><label class="f">Título<input type="text" id="et" placeholder="ex.: Prova USP-SP" maxlength="80" value="${esc(e.titulo)}"></label>
   <div class="g3"><label class="f">Data<input type="date" id="ed" value="${e.data}"></label><label class="f">Tipo<select id="ey">${['Prova','Inscrição','Resultado','Encontro','Outro'].map(o=>`<option ${o===e.tipo?'selected':''}>${o}</option>`).join('')}</select></label></div>
   <label class="f">Observação<input type="text" id="eo" maxlength="120" value="${esc(e.nota)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
@@ -1134,7 +1214,7 @@ function metaModal(){const d=ui.day,l=lousaFor(d),cur=metaDay(d)/60;
   modal(`<h2>Meta do dia</h2><p class="mut" style="margin:0">${DL[dow(d)]}, ${brY(d)}</p><label class="f">Horas líquidas<input type="number" min="0" step="0.5" id="mh" value="${cur}"></label>
   <div class="mrow">${S.metaOv[d]!=null?'<button class="btn" data-act="mvClear">Voltar ao padrão</button>':''}${l?`<button class="btn" data-act="mvAll">Toda ${DN[dow(d)].toLowerCase()} da rotina</button>`:''}<button class="btn p" data-act="msave">Só este dia</button></div>`,'',()=>{
     S.metaOv[d]=num($('#mh').value);save('core');mclose();render()})}
-function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
+function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.tblk){S.tblk={};ch=true}if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
   if(!S.prefs.tools){S.prefs.tools={...TOOLDEF};if(S.prefs.vision===false)S.prefs.tools.vision=false;ch=true}
   if(!S.prefs.theme){S.prefs.theme='auto';ch=true}
   S.metaOv=S.metaOv||{};S.seen=S.seen||{};S.plan=S.plan||{};S.revs=S.revs||{};S.notes=S.notes||{};S.motivos=S.motivos||{};S.erros=S.erros||[];S.qs=S.qs||{};S.mreports=S.mreports||{};
@@ -1187,6 +1267,7 @@ const CTX={
       {l:'Excluir conteúdo',d:1,f:()=>confirmBox('Excluir “'+c.t+'”?',()=>delItem(id))}]]},
   cron:t=>{const id=t.dataset.id;const c=myList().find(x=>x.id===id);if(!c)return null;const ds={dataset:{id}};
     return[c.name,[{l:'Abrir',f:()=>A.cronMode({dataset:{v:id}})},{l:'Editar nome e data da prova',f:()=>A.cronRen(ds)},{l:'Duplicar',f:()=>A.cronDup(ds)},{l:'Exportar programa (arquivo)',f:()=>A.progExport(ds)},'-',{l:'Restaurar (esvaziar)',d:1,f:()=>A.cronRestore(ds)},{l:'Excluir programa',d:1,f:()=>A.cronDel(ds)}]]},
+  tb:t=>{const id=t.dataset.tb;const d=ui.day;const b=tbList(d).find(x=>x.id===id);const a=b&&act(b.a);if(!a)return null;return[a.name+' · '+hm(b.s)+'–'+hm(b.e),[{l:'Editar bloco',f:()=>tbModal(d,null,id)},{l:'Duplicar logo depois',f:()=>{const len=b.e-b.s;const s=b.e,e=Math.min(1440,s+len);if(e<=s||!tbFree(d,s,e)){toast('Não há espaço livre logo depois');return}const nb={id:uid(),a:b.a,s,e,n:b.n||''};S.tblk[d].push(nb);tbApply(d,nb,1);save('logs');render()}},'-',{l:'Excluir bloco',d:1,f:()=>tbDel(d,id)}]]},
   erro:t=>{const id=t.dataset.id;const e=S.erros.find(x=>x.id===id);if(!e)return null;return[e.tema||'Erro',[{l:'Editar',f:()=>erroModal(id)},{l:e.dom?'Reativar (ainda erro)':'Marcar como dominado',f:()=>{e.dom=!e.dom;e.acertos=e.dom?3:0;snd(e.dom?'done':'undo');save('erros');render()}},'-',{l:'Excluir',d:1,f:()=>{S.erros=S.erros.filter(x=>x.id!==id);snd('del');save('erros');render();toastUndo('Erro excluído')}}]]},
   blk:t=>{const g=t.dataset.b;const D=cronData();const isA=g.startsWith('a:');const B=isA?null:D.blocks.find(b=>b.id===g);
     const items=isA?D.blocks.flatMap(b=>b.items).filter(c=>c.a===g.slice(2)):(B?B.items:[]);const name=isA?(D.am[g.slice(2)]||'Sem área'):B?.name;
@@ -1204,7 +1285,7 @@ const CTX={
   act:t=>{const d=t.dataset.date,k=t.dataset.key;const[tn,id]=k.split(':');const a=act(id);if(!a)return null;const L=(S.logs[d]||{})[k];const l=lousaFor(d);
     return[a.name+' · '+br(d),[{l:L?(a.type==='prod'?'Alterar tempo':'Desmarcar'):'Marcar como feita',f:()=>checkModal(d,k)},L&&a.type==='prod'?{l:'Desmarcar',f:()=>{delete S.logs[d][k];save('logs');render()}}:null,'-',
       {l:'Editar atividade',f:()=>actModal(id)},l&&tn!=='x'?{l:'Tirar deste turno na rotina “'+l.name+'”',f:()=>{const c=dow(d)+'-'+tn;l.grid[c]=(l.grid[c]||[]).filter(x=>x!==id);l.upd=TODAY();save('core');render()}}:null]]},
-  day:t=>{const d=t.dataset.date;return[DL[dow(d)]+', '+brY(d),[{l:'Abrir este dia',f:()=>{ui.day=d;render()}},{l:'Editar meta do dia',f:()=>{ui.day=d;render();metaModal()}},S.metaOv[d]!=null?{l:'Voltar a meta ao padrão',f:()=>{delete S.metaOv[d];save('core');render()}}:null,'-',...(isFolga(d)?[{l:'Tirar marcação de '+FN[FOLG()[d]].toLowerCase(),f:()=>{delete FOLG()[d];save('core');render()}}]:[{l:'Marcar como folga',f:()=>{FOLG()[d]='f';save('core');render();toast('Dia marcado como folga: o planejamento automático vai pulá-lo')}},{l:'Marcar como plantão',f:()=>{FOLG()[d]='p';save('core');render();toast('Dia marcado como plantão: o planejamento automático vai pulá-lo')}}])]]},
+  day:t=>{const d=t.dataset.date;return[DL[dow(d)]+', '+brY(d),[{l:'Abrir este dia',f:()=>{ui.day=d;render()}},...(on('agenda')?[{l:'Novo evento neste dia…',f:()=>evModal(null,d)},...S.agenda.filter(e=>e.data===d).map(e=>({l:'Editar “'+e.titulo+'”',f:()=>evModal(e.id)}))]:[]),{l:'Editar meta do dia',f:()=>{ui.day=d;render();metaModal()}},S.metaOv[d]!=null?{l:'Voltar a meta ao padrão',f:()=>{delete S.metaOv[d];save('core');render()}}:null,'-',...(isFolga(d)?[{l:'Tirar marcação de '+FN[FOLG()[d]].toLowerCase(),f:()=>{delete FOLG()[d];save('core');render()}}]:[{l:'Marcar como folga',f:()=>{FOLG()[d]='f';save('core');render();toast('Dia marcado como folga: o planejamento automático vai pulá-lo')}},{l:'Marcar como plantão',f:()=>{FOLG()[d]='p';save('core');render();toast('Dia marcado como plantão: o planejamento automático vai pulá-lo')}}])]]},
   pal:t=>{const id=t.dataset.id;const a=act(id);if(!a)return null;return[a.name,[{l:'Editar atividade',f:()=>actModal(id)},ui.tab==='lousas'?{l:ui.brush===id?'Soltar pincel':'Usar como pincel',f:()=>{ui.brush=ui.brush===id?null:id;render()}}:null,
       {l:a.type==='prod'?'Tornar pessoal':'Tornar produtividade',f:()=>{a.type=a.type==='prod'?'pes':'prod';save('core');render()}},'-',{l:'Excluir atividade',d:1,f:()=>A.actDel({dataset:{id}})}]]},
   lchip:t=>{const l=S.lousas.find(x=>x.id===ui.edL);const c=t.dataset.cell,i=+t.dataset.i;const id=l?.grid[c]?.[i];const a=act(id);if(!a)return null;const tn=c.split('-')[1];
@@ -1583,7 +1664,7 @@ function ckTimerEnd(manual){if(!manual&&CK.dur){const e=Math.min(ckEl(),CK.dur);
 function ckSetTimer(m){m=Math.max(1,Math.min(600,Math.round(num(m))||30));setCkP({timerMin:m});if(ckP().mode==='timer'&&!CK.run&&!CK.acc){CK.dur=m*60000;ckSave()}render();ckRender()}
 function ckMode(m){ckBank();setCkP({mode:m});CK.run=false;CK.cycle=1;ckSetPhase('study',false)}
 function ckRegister(){const cur=ckStudy()?ckEl():0;const m=Math.round((CK.studied+cur)/60000);if(m<1){toast('Ainda não há tempo de estudo para registrar');return}const id=$('#ckAct')?.value||ckP().act;const a=act(id);if(!a){toast('Escolha uma atividade');return}const au=ckAulas().includes(ckP().aula)?ckP().aula:'';
-  const L=(S.logs[TODAY()]||={});const sl=ckSlot(id);const k=sl.key;const b0=doneDay(TODAY());L[k]={m:(L[k]?.m||0)+m};CK.studied=0;if(cur){if(ckCount()){CK.studied=-cur}else{CK.acc=0;CK.t0=Date.now()}}ckSave();setCkP({act:id});doneSnd(TODAY(),b0);if(au){const T=S.itemTime||(S.itemTime={});T[au]=(T[au]||0)+m;if(ckP().aulaSeen!==false&&!S.seen[au]){setSeen(au,true);setCkP({aula:''})}save('conteudos')}save('logs');render();toast(fmtM(m)+' registrados em '+a.name+' · '+sl.tl+(au?' · '+itemById(au).t:''))}
+  const L=(S.logs[TODAY()]||={});const sl=ckSlot(id);const k=sl.key;const b0=doneDay(TODAY());L[k]={m:(L[k]?.m||0)+m};tbFromClock(k,id,m);CK.studied=0;if(cur){if(ckCount()){CK.studied=-cur}else{CK.acc=0;CK.t0=Date.now()}}ckSave();setCkP({act:id});doneSnd(TODAY(),b0);if(au){const T=S.itemTime||(S.itemTime={});T[au]=(T[au]||0)+m;if(ckP().aulaSeen!==false&&!S.seen[au]){setSeen(au,true);setCkP({aula:''})}save('conteudos')}save('logs');render();toast(fmtM(m)+' registrados em '+a.name+' · '+sl.tl+(au?' · '+itemById(au).t:''))}
 function ckAulas(){const t=TODAY();const o=[];for(const d in S.plan)if(d<=t)S.plan[d].forEach(id=>{if(!S.seen[id]&&itemById(id)&&!o.includes(id))o.push(id)});const today=(S.plan[t]||[]);return o.sort((a,b)=>(today.includes(b)-today.includes(a)))}
 function ckNotify(msg){try{if(ckP().notif&&'Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification('mystdy.me',{body:msg,tag:'mystdy-clock',silent:false})}catch(e){}}
 function ckSlot(id){const da=dayActs(TODAY())||[];const h=new Date().getHours();const ct=h<12?'m':h<18?'t':'n';const L=S.logs[TODAY()]||{};const c=[];for(const g of da){if(g.t==='x')continue;for(const it of g.items)if(it.a.id===id)c.push({key:it.key,t:g.t,tl:g.tl})}
@@ -1711,7 +1792,9 @@ const A={
   replan:()=>replanModal(),weekPlan:()=>weekModal(),
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
   rmode:t=>{ui.rmode=t.dataset.v;render()},
-  seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},rmMv:t=>{const[y,m]=(ui.rm||TODAY().slice(0,7)).split('-').map(Number);ui.rm=iso(new Date(y,m-1+(+t.dataset.n),1)).slice(0,7);render()},
+  seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},
+  tbAdd:()=>{const n=new Date();const d=ui.day;let s=d===TODAY()?Math.max(0,Math.floor((n.getHours()*60+n.getMinutes()-60)/15)*15):8*60;const B=tbList(d);if(B.length&&d!==TODAY())s=Math.max(...B.map(b=>b.e));tbModal(d,{s,e:Math.min(1440,s+60)})},
+  tbDel:()=>{const x=ui._tb;mclose();if(x)tbDel(x.d,x.id);toastUndo('Bloco excluído')},rmMv:t=>{const[y,m]=(ui.rm||TODAY().slice(0,7)).split('-').map(Number);ui.rm=iso(new Date(y,m-1+(+t.dataset.n),1)).slice(0,7);render()},
   mrepCopy:()=>{const txt=mrepText();navigator.clipboard.writeText(txt).then(()=>toast('Revisão do mês copiada')).catch(()=>modal(`<h2>Copie a revisão</h2><textarea style="min-height:300px">${esc(txt)}</textarea><div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`))},
   ckToggle:()=>ckToggle(),ckNext:()=>ckNext(true),ckReset:()=>ckReset(),ckMode:t=>ckMode(t.dataset.v),ckReg:()=>ckRegister(),
   ckView:t=>{let v=t.dataset.v;if(v==='normal')v=ckBack();setCkP({view:v,mini:false});if(v==='foco'){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}ckRender();render()},
