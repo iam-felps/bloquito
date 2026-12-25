@@ -664,7 +664,7 @@ function vAgenda(){const t=TODAY();const ev=S.agenda.slice().sort((a,b)=>a.data<
   const row=e=>{const d=Math.round((parse(e.data)-parse(t))/864e5);const dt=parse(e.data);return `<div class="ev" data-ctx="ev" data-id="${e.id}"><div class="dd">${pad(dt.getDate())}<small>${MN[dt.getMonth()].slice(0,3)} ${dt.getFullYear()}</small></div><div><b>${esc(e.titulo)}</b><br><span class="mut sm">${esc(e.tipo)}${e.nota?' · '+esc(e.nota):''}</span></div><span class="cnt" style="color:${d>=0&&d<=14?'var(--acc)':'var(--mut)'}">${d===0?'hoje':d>0?'em '+d+' dias':'há '+(-d)+' dias'}</span></div>`};
   return `<div class="hd"><div><h2>Agenda</h2><p class="mut sm" style="margin:4px 0 0">Provas, inscrições, resultados e encontros que você não pode perder.</p></div><div class="sp"><button class="btn" data-act="icsExport" ${S.agenda.length?'':'disabled'}>Exportar para o calendário (.ics)</button><button class="btn" data-act="provPaste">Colar datas das provas</button><button class="btn p" data-act="evAdd">+ Novo evento</button></div></div>
   ${upProvas().length?`<div class="pcards">${upProvas().slice(0,6).map(e=>{const d=dLeft(e.data);return `<div class="card pcard ${d<=14?'soon':''}" data-ctx="ev" data-id="${e.id}"><b>${d===0?'Hoje':d}</b><span>${d===0?'':d===1?'dia':'dias'}</span><em>${esc(e.titulo)}</em><small>${brY(e.data)}${e.nota?' · '+esc(e.nota):''}</small></div>`}).join('')}</div>`:''}
-  <div class="card">${fut.length?fut.map(row).join(''):'<p class="mut">Nada agendado. Adicione as datas das provas de residência e das inscrições.</p>'}</div>
+  <div class="card">${fut.length?fut.map(row).join(''):'<p class="mut">Nada agendado. Adicione as datas das suas provas (da faculdade, de residência, concursos ou outras) e das inscrições.</p>'}</div>
   ${past.length?`<details style="margin-top:12px"><summary class="mut">Passados (${past.length})</summary><div class="card">${past.map(row).join('')}</div></details>`:''}`}
 
 
@@ -839,7 +839,7 @@ function vCont(){const t=TODAY();const D=cronData();const all=D.blocks.flatMap(b
   h+=countdownCard(all);
   const byA={};all.forEach(c=>{const o=byA[c.a]||={n:0,s:0};o.n++;if(S.seen[c.id])o.s++});const an=k=>D.am[k]||'Sem área';
   h+=`<div class="card" style="margin-bottom:12px">${Object.entries(byA).map(([a,o])=>`<div class="hrow" data-tip="${esc(an(a))}: ${o.s} de ${o.n} vistas (${Math.round(o.s/o.n*100)}%)"><b class="sm">${esc(an(a))}</b><div class="bar"><i style="width:${o.s/o.n*100}%;background:var(--g)"></i></div><span class="sm" style="text-align:right">${o.s}/${o.n}</span></div>`).join('')||'<p class="mut sm" style="margin:0">Sem conteúdos ainda.</p>'}</div>`;
-  if(own())h+=`<div class="mrow" style="justify-content:flex-start;margin-bottom:12px"><button class="btn p" data-act="itemEdit">+ Conteúdo</button><button class="btn" data-act="areasEdit">Áreas</button><button class="btn" data-act="importList">Colar lista de temas</button><button class="btn" data-act="blkNew">+ Bloco</button>${(()=>{const n=all.filter(c=>(S.dom||{})[c.id]==='bad').length;return n?`<button class="btn" data-act="domPlan" style="border-color:var(--acc);color:var(--acc)" data-tip="Planeja os temas marcados como “preciso rever”, 2 por dia">Revisar “preciso rever” (${n})</button>`:''})()}<button class="btn" data-act="progEdit" data-id="${esc(PC.id)}" style="margin-inline-start:auto">Editar programa</button></div>`;
+  if(own())h+=`<div class="mrow" style="justify-content:flex-start;margin-bottom:12px"><button class="btn p" data-act="itemEdit">+ Conteúdo</button><button class="btn" data-act="areasEdit">Áreas</button><button class="btn" data-act="importList">Colar lista de temas</button><button class="btn" data-act="blkNew">+ Bloco</button>${(()=>{const n=all.filter(c=>(S.dom||{})[c.id]==='bad').length;return n?`<button class="btn" data-act="domPlan" style="border-color:var(--acc);color:var(--acc)" data-tip="Planeja os temas marcados como “preciso rever”, 2 por dia">Revisar “preciso rever” (${n})</button>`:''})()}<button class="btn" data-act="progExport" data-id="${esc(PC.id)}" style="margin-inline-start:auto" data-tip="Salva o programa completo num arquivo, para guardar ou importar em outro lugar">Exportar programa</button><button class="btn" data-act="progEdit" data-id="${esc(PC.id)}">Editar programa</button></div>`;
   h+=`  <div class="g3" style="margin-bottom:10px"><label class="f">Área<select data-ch="ca"><option value="">Todas</option>${Object.entries(D.am).map(([k,v])=>`<option value="${esc(k)}" ${fa===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
   <label class="f">Prioridade<select data-ch="cp"><option value="">Todas</option>${Object.entries(PRIN).map(([k,v])=>`<option value="${k}" ${fp===k?'selected':''}>${v}</option>`).join('')}</select></label>
   <label class="f">Status<select data-ch="cs">${[['','Todos'],['pend','Pendentes'],['seen','Vistos'],['plan','Planejados'],['bad','Preciso rever'],['mid','Razoável'],['ok','Dominei']].map(([k,v])=>`<option value="${k}" ${fs===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
@@ -919,6 +919,7 @@ const AIPROMPT=`Converta o conteúdo programático abaixo em uma lista para eu i
 
 REGRAS
 - Uma linha por tema, no formato: Área, Tema, Prioridade
+- Se o programa for dividido em blocos, semanas, módulos ou unidades, escreva antes dos temas de cada um uma linha "Bloco: Nome". Se houver data de início, coloque depois de uma vírgula no formato dd/mm/aaaa (ex.: Bloco: Semana 1, 04/01/2027). Se não houver divisão, não escreva linhas de bloco.
 - Área: a grande área ou disciplina (ex.: Cirurgia Geral, Clínica Médica, Pediatria). Use sempre o mesmo nome para a mesma área.
 - Tema: o assunto da aula ou tópico, sem numeração. Pode conter vírgulas.
 - Prioridade (opcional): use exatamente uma destas palavras: Muito alta, Alta, Média, Baixa, Bônus. Se o programa não indicar, deixe sem prioridade.
@@ -926,9 +927,11 @@ REGRAS
 - Não use título, cabeçalho, marcadores, numeração, negrito ou linhas em branco. Não escreva nada antes nem depois da lista.
 
 EXEMPLOS DE SAÍDA
+Bloco: Semana 1, 04/01/2027
 Cirurgia Geral, Abdome agudo inflamatório, Muito alta
 Cirurgia Geral, Hérnias da parede abdominal, Alta
 Clínica Médica, Insuficiência cardíaca, Alta
+Bloco: Semana 2, 11/01/2027
 Clínica Médica, Dispepsia, DRGE e H. pylori, Média
 Pediatria, Bronquiolite
 Preventiva, Estudos de coorte e caso-controle, Baixa
@@ -936,6 +939,7 @@ Preventiva, Estudos de coorte e caso-controle, Baixa
 EXEMPLO DE CONVERSÃO
 Entrada: "Unidade 2 – Trauma: 2.1 Atendimento inicial (ATLS); 2.2 Trauma torácico"
 Saída:
+Bloco: Unidade 2 – Trauma
 Trauma, Atendimento inicial (ATLS)
 Trauma, Trauma torácico
 
@@ -944,29 +948,38 @@ PROGRAMA
 function aiModal(){modal(`<h2>Montar a lista com IA</h2>
   <ol class="aist"><li><b>Copie o programa inteiro</b> que você quer estudar: edital, ementa da disciplina, cronograma do curso ou índice do material.</li>
   <li><b>Copie o prompt abaixo</b> e cole em qualquer IA (Claude, ChatGPT, Gemini…). No final, onde está “[cole aqui o programa completo]”, cole o seu programa.</li>
-  <li><b>Copie a resposta da IA</b> e cole em “Colar lista de temas”. Cada linha vira um tema, com área e prioridade.</li></ol>
+  <li><b>Copie a resposta da IA</b> e cole em “Colar lista de temas”. Cada linha vira um tema, com área e prioridade, e as linhas “Bloco:” separam os blocos.</li></ol>
   <label class="f">Prompt<textarea id="aiP" readonly style="min-height:260px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(AIPROMPT)}</textarea></label>
   <p class="mut sm" style="margin:0">Dica: confira a lista antes de importar. Se a IA juntar ou pular temas, peça para ela refazer seguindo as regras.</p>
   <div class="mrow"><button class="btn" data-act="aiBack">Voltar para colar a lista</button><button class="btn p" data-act="aiCopy">Copiar prompt</button></div>`,'w')}
 function importModal(){const c=myC();
-  modal(`<h2>Colar lista de temas</h2><p class="mut sm" style="margin:0">Um tema por linha, no formato <b>Área, Tema, Prioridade</b>. A área e a prioridade são opcionais: tudo antes da primeira vírgula vira a área (criada se não existir), e a prioridade vai no fim (Muito alta, Alta, Média, Baixa ou Bônus). Colunas copiadas de uma planilha (Área, Tema, Prioridade) também funcionam.</p>
+  modal(`<h2>Colar lista de temas</h2><p class="mut sm" style="margin:0">Um tema por linha, no formato <b>Área, Tema, Prioridade</b>. A área e a prioridade são opcionais: tudo antes da primeira vírgula vira a área (criada se não existir), e a prioridade vai no fim (Muito alta, Alta, Média, Baixa ou Bônus). Para separar em blocos, escreva uma linha <b>Bloco: Nome</b> (com data opcional: <b>Bloco: Semana 1, 04/01/2027</b>) antes dos temas dele; o bloco é criado se não existir. Colunas copiadas de uma planilha (Área, Tema, Prioridade ou Bloco, Área, Tema, Prioridade) também funcionam.</p>
   <div class="g3"><label class="f">Área padrão<select id="ma"><option value="">Sem área</option>${c.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label>
-  <label class="f">Bloco<select id="mb" onchange="document.getElementById('mnw').hidden=this.value!=='__new'"><option value="${NB}">— Sem bloco —</option>${c.blocks.filter(b=>b.id!==NB).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}<option value="__new">Novo bloco…</option></select></label>
+  <label class="f">Bloco padrão<select id="mb" onchange="document.getElementById('mnw').hidden=this.value!=='__new'"><option value="${NB}">— Sem bloco —</option>${c.blocks.filter(b=>b.id!==NB).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}<option value="__new">Novo bloco…</option></select></label>
   <label class="f">Prioridade padrão<select id="mp"><option value="">—</option>${Object.entries(PRIN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
   <label class="f" id="mnw" hidden>Nome do novo bloco<input type="text" id="mn" value="Bloco ${c.blocks.filter(b=>b.id!==NB).length+1}"></label></div>
   <button class="btn s" data-act="aiHelp" style="align-self:flex-start">✨ Como montar a lista com IA</button>
-  <textarea id="ml" style="min-height:200px" placeholder="Cardiologia, Insuficiência cardíaca, Muito alta&#10;Cardiologia, Arritmias, Média&#10;Infectologia, Sepse&#10;Choque"></textarea>
+  <textarea id="ml" style="min-height:200px" placeholder="Bloco: Semana 1, 04/01/2027&#10;Cardiologia, Insuficiência cardíaca, Muito alta&#10;Cardiologia, Arritmias, Média&#10;Bloco: Semana 2&#10;Infectologia, Sepse&#10;Choque"></textarea>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Adicionar temas</button></div>`,'',()=>{
     const lines=$('#ml').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Cole pelo menos um tema');return}
-    const mv=$('#mb').value;let b=mv===NB?nbBlock(c):c.blocks.find(x=>x.id===mv);if(!b){b={id:'b'+uid(),name:$('#mn').value.trim()||'Bloco '+(c.blocks.length+1),items:[]};c.blocks.push(b)}
-    let np=0;for(const l of lines){const r=parseTopic(l);let a=$('#ma').value,p=$('#mp').value;if(r.an){let ar=c.areas.find(x=>norm(x.name)===norm(r.an));if(!ar){ar={id:'a'+uid(),name:r.an};c.areas.push(ar)}a=ar.id}if(r.p){p=r.p;np++}
-      if(r.t)b.items.push({id:'c'+uid(),t:r.t,a,p})}
-    ui.openB=ui.openB||new Set();ui.openB.add(String(b.id));b.items.forEach(i=>ui.openB.add('a:'+i.a));save('conteudos');mclose();render();toast(lines.length+' temas adicionados'+(np?' · '+np+' com prioridade':''))})}
+    const mv=$('#mb').value;const b0=()=>{let x=mv===NB?nbBlock(c):c.blocks.find(y=>y.id===mv);if(!x){x={id:'b'+uid(),name:$('#mn').value.trim()||'Bloco '+(c.blocks.length+1),items:[]};c.blocks.push(x)}return x};
+    const byName=(n,d)=>{let x=c.blocks.find(y=>y.id!==NB&&norm(y.name)===norm(n));if(!x){x={id:'b'+uid(),name:n,items:[]};c.blocks.push(x);nbk++}if(d)x.d=d;touched.add(x);return x};
+    let b=null,nbk=0;const touched=new Set();const cur=()=>{if(!b){b=b0();touched.add(b)}return b};
+    let np=0,nt=0;for(const l of lines){const bh=parseBlockLine(l);if(bh){b=byName(bh.n,bh.d);continue}
+      let r=parseTopic(l);if(r.bn){b=byName(r.bn,'')}let a=$('#ma').value,p=$('#mp').value;if(r.an){let ar=c.areas.find(x=>norm(x.name)===norm(r.an));if(!ar){ar={id:'a'+uid(),name:r.an};c.areas.push(ar)}a=ar.id}if(r.p){p=r.p;np++}
+      if(r.t){cur().items.push({id:'c'+uid(),t:r.t,a,p});nt++}}
+    if(!nt){toast('Nenhum tema encontrado na lista');return}
+    ui.openB=ui.openB||new Set();touched.forEach(x=>{ui.openB.add(String(x.id));x.items.forEach(i=>ui.openB.add('a:'+i.a))});save('conteudos');mclose();render();toast(nt+' temas adicionados'+(nbk?' · '+nbk+(nbk>1?' blocos novos':' bloco novo'):'')+(np?' · '+np+' com prioridade':''))})}
+function parseBlockLine(l){const m=l.match(/^\s*(?:#+\s*|bloco\s*[:\-–]\s*)(.+)$/i);if(!m)return null;let n=m[1].replace(/\t+/g,' ').trim(),d='';
+  const dm=n.match(/[,;\s]\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*$/)||n.match(/[,;\s]\s*(\d{4})-(\d{2})-(\d{2})\s*$/);
+  if(dm){let y,mo,da;if(dm[0].includes('-')){[y,mo,da]=[dm[1],dm[2],dm[3]]}else{da=dm[1];mo=dm[2];y=dm[3].length===2?'20'+dm[3]:dm[3]}
+    const iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');if(!isNaN(new Date(iso+'T12:00')))d=iso;n=n.slice(0,dm.index).replace(/[,;\s]+$/,'')}
+  return n?{n,d}:null}
 const PRIW={'muito alta':'D','altissima':'D','diamante':'D','alta':'A','media':'M','baixa':'B','bonus':'X'};
 function parseTopic(l){let f=l.includes('\t')?l.split('\t').map(x=>x.trim()):null;let an='',t='',p='';
-  if(f){f=f.filter((x,i)=>x||i<f.length-1);const pw=PRIW[norm(f[f.length-1]||'')];if(pw&&f.length>1){p=pw;f.pop()}if(f.length>1){an=f[0];t=f.slice(1).join(' ')}else t=f[0]||''}
+  let bn='';if(f){f=f.filter((x,i)=>x||i<f.length-1);const pw=PRIW[norm(f[f.length-1]||'')];if(pw&&f.length>1){p=pw;f.pop()}if(f.length>2){bn=f[0];f=f.slice(1)}if(f.length>1){an=f[0];t=f.slice(1).join(' ')}else t=f[0]||''}
   else{let s=l;const k=s.lastIndexOf(',');if(k>0){const pw=PRIW[norm(s.slice(k+1).trim())];if(pw){p=pw;s=s.slice(0,k)}}const j=s.indexOf(',');if(j>0){an=s.slice(0,j).trim();t=s.slice(j+1).trim()}else t=s.trim()}
-  return{an,t,p}}
+  return{an,t,p,bn}}
 
 /* ---------- configurações ---------- */
 const dynDark=()=>{const h=new Date().getHours();return h>=18||h<5};
@@ -1067,7 +1080,7 @@ const CTX={
       ...Object.entries(DOM).map(([k,[l]])=>({l:((S.dom||{})[id]===k?'✓ ':'')+'Domínio: '+l,f:()=>domSet(id,(S.dom||{})[id]===k?null:k)})),'-',
       {l:'Excluir conteúdo',d:1,f:()=>confirmBox('Excluir “'+c.t+'”?',()=>delItem(id))}]]},
   cron:t=>{const id=t.dataset.id;const c=myList().find(x=>x.id===id);if(!c)return null;const ds={dataset:{id}};
-    return[c.name,[{l:'Abrir',f:()=>A.cronMode({dataset:{v:id}})},{l:'Editar nome e data da prova',f:()=>A.cronRen(ds)},{l:'Duplicar',f:()=>A.cronDup(ds)},'-',{l:'Restaurar (esvaziar)',d:1,f:()=>A.cronRestore(ds)},{l:'Excluir programa',d:1,f:()=>A.cronDel(ds)}]]},
+    return[c.name,[{l:'Abrir',f:()=>A.cronMode({dataset:{v:id}})},{l:'Editar nome e data da prova',f:()=>A.cronRen(ds)},{l:'Duplicar',f:()=>A.cronDup(ds)},{l:'Exportar programa (arquivo)',f:()=>A.progExport(ds)},'-',{l:'Restaurar (esvaziar)',d:1,f:()=>A.cronRestore(ds)},{l:'Excluir programa',d:1,f:()=>A.cronDel(ds)}]]},
   erro:t=>{const id=t.dataset.id;const e=S.erros.find(x=>x.id===id);if(!e)return null;return[e.tema||'Erro',[{l:'Editar',f:()=>erroModal(id)},{l:e.dom?'Reativar (ainda erro)':'Marcar como dominado',f:()=>{e.dom=!e.dom;e.acertos=e.dom?3:0;snd(e.dom?'done':'undo');save('erros');render()}},'-',{l:'Excluir',d:1,f:()=>{S.erros=S.erros.filter(x=>x.id!==id);snd('del');save('erros');render();toastUndo('Erro excluído')}}]]},
   blk:t=>{const g=t.dataset.b;const D=cronData();const isA=g.startsWith('a:');const B=isA?null:D.blocks.find(b=>b.id===g);
     const items=isA?D.blocks.flatMap(b=>b.items).filter(c=>c.a===g.slice(2)):(B?B.items:[]);const name=isA?(D.am[g.slice(2)]||'Sem área'):B?.name;
@@ -1323,6 +1336,7 @@ function batchBar(){if(!ui.selMode)return'';const n=ui.sel.size;
 let dl=null;
 async function offerFile(filename,data,mime){try{dl=dl||await window.claude?.use?.('downloads')}catch(e){dl=null}
   if(dl){try{await dl.save({filename,data,mimeType:mime});toast('Arquivo pronto: '+filename);return}catch(e){}}
+  if(!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:(mime||'text/plain')+';charset=utf-8'}));const x=document.createElement('a');x.href=u;x.download=filename;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Arquivo baixado: '+filename);return}catch(e){}}
   modal(`<h2>${esc(filename)}</h2><p class="mut sm" style="margin:0">Não foi possível baixar direto aqui. Copie o conteúdo abaixo e salve num arquivo com esse nome.</p><textarea style="min-height:260px;font-size:12px" readonly>${esc(data)}</textarea><div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`,'w')}
 function icsAgenda(){const ev=S.agenda.slice().sort((a,b)=>a.data<b.data?-1:1);const esc2=x=>String(x||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mystdy.me//Agenda//PT','CALSCALE:GREGORIAN'];
@@ -1583,7 +1597,7 @@ const A={
   icsExport:()=>offerFile('agenda-mystdy.ics',icsAgenda(),'text/calendar'),
   csvExport:()=>offerFile('programa-mystdy.csv',csvCron(),'text/csv'),
   csvImport:()=>csvModal(),
-  progExport:()=>{const c=myC();offerFile((c.name||'programa').replace(/[^\w\-]+/g,'-').toLowerCase()+'.mystdy.json',JSON.stringify({mystdyPrograma:1,programa:c},null,1),'application/json')},
+  progExport:t=>{const c=(t&&t.dataset&&t.dataset.id&&myList().find(x=>x.id===t.dataset.id))||myC();if(!c){toast('Abra um programa próprio para exportar');return}offerFile((c.name||'programa').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()+'.mystdy.json',JSON.stringify({mystdyPrograma:1,programa:c},null,1),'application/json')},
   progImport:()=>{const f=document.getElementById('progFile');f.value='';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{progImportText(await file.text())}catch(e){toast('Não consegui ler o arquivo')}};f.click()},
   qt:t=>{const add=+t.dataset.m;const h=$('#ch'),m=$('#cm');if(!h)return;const tot=add?num(h.value)*60+num(m.value)+add:0;h.value=Math.floor(tot/60);m.value=tot%60},
   replan:()=>replanModal(),weekPlan:()=>weekModal(),
