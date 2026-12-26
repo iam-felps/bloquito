@@ -342,7 +342,7 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .cpoi{width:20px;display:inline-grid;place-items:center}.cpoi svg{width:17px;height:17px}.cpg{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:6px}.cpg label{display:grid;gap:3px;font-size:12px;color:var(--mut);flex:1;min-width:120px}
 .cpl{display:grid;gap:3px;font-size:12px;color:var(--mut);padding:4px 6px}.cpdays{display:flex;gap:4px;flex-wrap:wrap;padding:4px 6px}.cph{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:8px 8px 2px}
 .cplist{display:grid;gap:0;max-height:220px;overflow:auto}#cplq{margin:4px}.cpo input[type=checkbox]{accent-color:var(--b)}
-@media(max-width:640px){.cppop{left:8px!important;right:8px;width:auto;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom));max-height:52vh;border-radius:16px}}.tkx{display:flex!important;gap:8px;flex-wrap:wrap}.tklb{color:#c47fe8}
+@media(max-width:640px){.cppop{left:8px!important;right:8px;width:auto;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom));max-height:52vh;border-radius:16px}}.cpnw{position:relative}.cpnw .cpn{width:100%}.cphl{position:absolute;inset:0;pointer-events:none;white-space:pre;overflow:hidden;color:var(--ink)}.cpnw input.cpn{position:relative;color:transparent!important;caret-color:var(--ink);background:transparent!important}.cpnw input.cpn::placeholder{color:var(--mut)}.cphl mark{background:color-mix(in srgb,var(--b) 22%,transparent);color:var(--b);border-radius:4px}.cphl mark.sp-prio{background:color-mix(in srgb,#e5484d 20%,transparent);color:#e5484d}.cphl mark.sp-lab{background:color-mix(in srgb,#c47fe8 22%,transparent);color:#c47fe8}.cphl mark.sp-sec{background:color-mix(in srgb,var(--g) 22%,transparent);color:var(--g)}.cphl mark.sp-dl{background:color-mix(in srgb,var(--r) 18%,transparent);color:var(--r)}.cphl mark.sp-rec,.cphl mark.sp-time,.cphl mark.sp-turn{background:color-mix(in srgb,#a970ff 22%,transparent);color:#a970ff}.cpai{padding:0 10px;font-size:15px}.cpai:not(.set){filter:grayscale(1);opacity:.6}.tkx{display:flex!important;gap:8px;flex-wrap:wrap}.tklb{color:#c47fe8}
 .pbbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbpre{border-style:dashed}.pbnew{border:1px dashed var(--ln);border-radius:9px;width:30px;height:30px}.dprl{display:grid;gap:6px;margin:6px 0}.dprw{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.2fr) 118px 118px 30px;gap:6px;align-items:center}.dprw select,.dprw input{min-width:0}@media(max-width:600px){.dprw{grid-template-columns:1fr 1fr 30px}.dprw .dpT{grid-column:1/3}.dprw .dpS,.dprw .dpE{grid-row:2}}
 .tbs{display:grid;gap:12px;align-content:start}.tbs .card{padding:12px 14px}
 .dsum .dsr{display:flex;align-items:center;gap:12px}.dsum .dsr b{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}.dsum .dsr span{font-size:12px;color:var(--mut)}
@@ -1607,6 +1607,57 @@ function evModal(id,date){const e=(id&&S.agenda.find(x=>x.id===id))||{titulo:'',
   <div class="g3"><label class="f">Data<input type="date" id="ed" value="${e.data}"></label><label class="f">Tipo<select id="ey">${['Prova','Inscrição','Resultado','Encontro','Outro'].map(o=>`<option ${o===e.tipo?'selected':''}>${o}</option>`).join('')}</select></label></div>
   <label class="f">Observação<input type="text" id="eo" maxlength="120" value="${esc(e.nota)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
     const t=$('#et').value.trim();if(!t){toast('Dê um título');return}const o={titulo:t,data:$('#ed').value||TODAY(),tipo:$('#ey').value,nota:$('#eo').value.trim()};if(id)Object.assign(e,o);else S.agenda.push({id:uid(),...o});save('core');mclose();render()})}
+/* ===== Reconhecimento inteligente (estilo Todoist) ===== */
+const deacc=s=>s.toLowerCase().replace(/[áàâãä]/g,'a').replace(/[éèêë]/g,'e').replace(/[íìîï]/g,'i').replace(/[óòôõö]/g,'o').replace(/[úùûü]/g,'u').replace(/ç/g,'c');
+const SPW={segunda:0,terca:1,quarta:2,quinta:3,sexta:4,sabado:5,domingo:6};
+const SPM={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+const SP_DX="(?:depois de amanha|amanha|hoje|hj|(?:(?:na|no|nesta|neste|para|pra) )?(?:proxim[oa] |prox )?(?:segunda|terca|quarta|quinta|sexta)(?:-feira)?(?: que vem)?|(?:(?:na|no|neste|nesta|para|pra) )?(?:proxim[oa] |prox )?(?:sabado|domingo)(?: que vem)?|(?:(?:em|para|pra|no dia|dia) )?\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|(?:no )?dia \\d{1,2}(?: de [a-z]{3,9})?|\\d{1,2} de (?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*|\\d{1,2} (?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*|(?:em|daqui a|daqui) \\d{1,3} (?:dias?|semanas?|mes(?:es)?)|(?:na )?semana que vem|(?:na )?proxima semana|(?:no |neste |nesse )?fim de semana|fds|(?:no )?mes que vem|(?:no )?proximo mes)";
+function spDate(x){x=x.trim();const t=TODAY();if(/^(hoje|hj)$/.test(x))return t;if(x==='amanha')return addD(t,1);if(x==='depois de amanha')return addD(t,2);
+  let m=x.match(/(proxim[oa] |prox )?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?( que vem)?$/);if(m){const w=SPW[m[2]];let d=t;while(dow(d)!==w)d=addD(d,1);if((m[1]||m[3])&&d===t)d=addD(d,7);else if(m[3]&&addD(t,0)<=d&&dow(t)<=w&&false)d=addD(d,7);return d}
+  m=x.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)$/);if(m)return parseDateBR(m[1]);
+  m=x.match(/dia (\d{1,2})(?: de ([a-z]{3,9}))?$/);if(m){const dd=+m[1];if(dd<1||dd>31)return null;let y=+t.slice(0,4),mo=m[2]?SPM[m[2].slice(0,3)]:+t.slice(5,7);if(!mo)return null;let r=`${y}-${pad(mo)}-${pad(dd)}`;if(r<t){if(m[2])y++;else{mo++;if(mo>12){mo=1;y++}}r=`${y}-${pad(mo)}-${pad(dd)}`}return r}
+  m=x.match(/^(\d{1,2}) (?:de )?([a-z]{3})/);if(m&&SPM[m[2]]){let y=+t.slice(0,4);let r=`${y}-${pad(SPM[m[2]])}-${pad(+m[1])}`;if(r<t)r=`${y+1}-${pad(SPM[m[2]])}-${pad(+m[1])}`;return r}
+  m=x.match(/(\d{1,3}) (dias?|semanas?|mes(?:es)?)$/);if(m){const n=+m[1];if(m[2].startsWith('dia'))return addD(t,n);if(m[2].startsWith('semana'))return addD(t,7*n);const dt=new Date(t+'T12:00:00');dt.setMonth(dt.getMonth()+n);return dt.toISOString().slice(0,10)}
+  if(/semana que vem|proxima semana/.test(x)){let d=addD(t,1);while(dow(d)!==0)d=addD(d,1);return d}
+  if(/fim de semana|fds/.test(x)){let d=t;while(dow(d)!==5)d=addD(d,1);return d}
+  if(/mes que vem|proximo mes/.test(x)){const dt=new Date(t.slice(0,8)+'01T12:00:00');dt.setMonth(dt.getMonth()+1);return dt.toISOString().slice(0,10)}
+  return null}
+function smartParse(raw,opt={}){const s=deacc(raw||'');const out={f:{},spans:[]};const used=new Array(s.length).fill(false);
+  const B='(?<![\\p{L}\\d@#/])',E='(?![\\p{L}\\d])';
+  const take=(re,kind,fn)=>{const r=new RegExp(re,'giu');let m;while((m=r.exec(s))){const st=m.index,en=st+m[0].length;if(!m[0].trim()){r.lastIndex++;continue}let bad=false;for(let i=st;i<en;i++)if(used[i]){bad=true;break}if(bad)continue;const v=fn(m);if(v===false)continue;for(let i=st;i<en;i++)used[i]=true;out.spans.push({s:st,e:en,k:kind})}};
+  // recorrência
+  take(B+"todo dia (\\d{1,2})(?: de cada mes)?"+E,'rec',m=>{const n=+m[1];if(n<1||n>31)return false;out.f.rec={kind:'month',days:[],mday:n,text:''}});
+  take(B+"(?:todos os dias|todo dia|diariamente|cada dia)"+E,'rec',()=>{out.f.rec={kind:'day',days:[],mday:0,text:''}});
+  take(B+"(?:todo dia util|todos os dias uteis|dias uteis|de segunda a sexta|seg a sex)"+E,'rec',()=>{out.f.rec={kind:'weekday',days:[],mday:0,text:''}});
+  take(B+"(?:toda|todas as|todo|todos os|a cada) ((?:(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)s?(?:-feiras?)?(?:,\\s*|\\s+e\\s+)?)+)"+E,'rec',m=>{const ds=[...m[1].matchAll(/segunda|terca|quarta|quinta|sexta|sabado|domingo/g)].map(x=>SPW[x[0]]);if(!ds.length)return false;out.f.rec={kind:'days',days:[...new Set(ds)],mday:0,text:''}});
+  take(B+"(?:toda semana|todas as semanas|semanalmente)"+E,'rec',()=>{out.f.rec={kind:'week',days:[],mday:0,text:''}});
+  take(B+"(?:todo mes|todos os meses|mensalmente)"+E,'rec',()=>{out.f.rec={kind:'month',days:[],mday:0,text:''}});
+  // prazo
+  take(B+"(?:prazo(?: ate| para| pra|:)?|ate|entregar ate|deadline) ("+SP_DX+")"+E,'dl',m=>{const d=spDate(m[1]);if(!d)return false;out.f.deadline=d});
+  take("\\{([^}]{1,40})\\}",'dl',m=>{const d=spDate(deacc(m[1]));if(!d)return false;out.f.deadline=d});
+  // data
+  take(B+SP_DX+E,'date',m=>{const d=spDate(m[0]);if(!d)return false;if(out.f.date)return false;out.f.date=d});
+  // hora
+  take(B+"(?:(?:as|a|ao|pelas|pelo) )?(?:(\\d{1,2}):(\\d{2})|(\\d{1,2})h(\\d{2})?(?:min)?|(\\d{1,2})\\s?(am|pm))"+E,'time',m=>{let h,mi=0;if(m[1]!=null){h=+m[1];mi=+m[2]}else if(m[3]!=null){h=+m[3];mi=m[4]?+m[4]:0}else{h=+m[5];if(m[6]==='pm'&&h<12)h+=12;if(m[6]==='am'&&h===12)h=0}if(h>23||mi>59||out.f.time)return false;out.f.time=pad(h)+':'+pad(mi)});
+  take(B+"(?:as|pelas) (\\d{1,2})(?![\\d\\/:h])"+E,'time',m=>{const h=+m[1];if(h>23||out.f.time)return false;out.f.time=pad(h)+':00'});
+  take(B+"(?:ao |as |a )?(meio[- ]dia|meia[- ]noite)"+E,'time',m=>{if(out.f.time)return false;out.f.time=m[1].startsWith('meio')?'12:00':'00:00'});
+  // turno (só local)
+  if(!opt.td)take(B+"(?:de|a|pela|na|durante a) (manha|tarde|noite)"+E,'turn',m=>{out.f.turn={manha:'m',tarde:'t',noite:'n'}[m[1]]});
+  // prioridade
+  take(B+"(?:p([1-4]))"+E,'prio',m=>{out.f.prio=+m[1]});
+  take("(?<![!\\p{L}])(!{1,3})(?![!\\p{L}])",'prio',m=>{out.f.prio=4-m[1].length});
+  take(B+"urgente"+E,'prio',()=>{if(out.f.prio)return false;out.f.prio=1});
+  // etiquetas
+  take("(?<![\\p{L}\\d])@([\\p{L}\\d_-]{1,40})",'lab',m=>{(out.f.labels||(out.f.labels=[])).push(raw.slice(m.index+1,m.index+m[0].length))});
+  // seção: nomes existentes (com espaço) primeiro
+  const secs=(opt.secs||[]).slice().sort((a,b)=>b.length-a.length);
+  for(const sc of secs){const n=deacc(sc).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let hit=false;take("(?<![\\p{L}\\d])[#/]"+n+E,'sec',()=>{if(out.f.list!=null||hit)return false;hit=true;out.f.list=sc})}
+  take("(?<![\\p{L}\\d])#([\\p{L}\\d_-]{1,30})",'sec',m=>{if(out.f.list!=null)return false;const v=raw.slice(m.index+1,m.index+m[0].length);out.f.list=secs.find(x=>deacc(x)===deacc(v))||v});
+  // nome limpo
+  out.spans.sort((a,b)=>a.s-b.s);let name='',p=0;out.spans.forEach(sp=>{name+=raw.slice(p,sp.s);p=sp.e});name+=raw.slice(p);out.name=name.replace(/\s{2,}/g,' ').replace(/\s+([,.;:])/g,'$1').trim();
+  return out}
+function spHL(raw,spans){let h='',p=0;spans.forEach(sp=>{h+=esc(raw.slice(p,sp.s))+`<mark class="sp-${sp.k}">${esc(raw.slice(sp.s,sp.e))}</mark>`;p=sp.e});return h+esc(raw.slice(p))+' '}
+
 /* ===== Compositor de tarefas (estilo Todoist) ===== */
 let CP=null;
 const CPI={cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',flag:'<path d="M5 21V4h11l-1.5 4L16 12H5"/>',bell:'<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.6M5 4l2.5 2M19 4l-2.5 2"/>',tag:'<path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.4"/>',pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',dl:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5h4"/>',box:'<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',rep:'<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>'};
@@ -1621,16 +1672,22 @@ function cpFromTask(k){const r={kind:'none',days:[],mday:0,text:''};
   else if(k.mode==='rec'){if(k.rk==='month'){r.kind='month';r.mday=k.mday}else{const d=tDays(k).slice().sort().join();r.kind=d==='0,1,2,3,4,5,6'?'day':d==='0,1,2,3,4'?'weekday':'days';r.days=tDays(k).slice()}}
   return{name:k.name||'',notes:k.notes||'',date:k.mode==='rec'&&!k.td?'':(k.date||''),time:k.time||'',rec:r,prio:k.prio||4,rems:(k.rems||[]).map(x=>({...x})),labels:(k.labels||[]).slice(),deadline:k.deadline||'',list:k.list||'',turn:k.turn||'',loc:k.loc?{...k.loc}:null}}
 function taskModal(id){const k0=id?TK().find(x=>x.id===id):null;if(id&&!k0)return;
-  CP={id,k:k0,d:k0?cpFromTask(k0):{name:'',notes:'',date:ui.tab==='tarefas'?(subCur('tarefas')==='quadro'?'':TODAY()):ui.day,time:'',rec:{kind:'none',days:[],mday:0,text:''},prio:4,rems:[],labels:[],deadline:'',list:ui.tkAddCol||ui.tkList||'',turn:'',loc:null},pop:null};
-  modal(`<div class="cpw"><input type="text" id="tn" class="cpn" value="${esc(CP.d.name)}" maxlength="200" placeholder="Nome da tarefa" autocomplete="off"><textarea id="tno" class="cpd" rows="1" maxlength="2000" placeholder="Descrição">${esc(CP.d.notes)}</textarea>
+  CP={id,k:k0,d:k0?cpFromTask(k0):{name:'',notes:'',date:ui.tab==='tarefas'?(subCur('tarefas')==='quadro'?'':TODAY()):ui.day,time:'',rec:{kind:'none',days:[],mday:0,text:''},prio:4,rems:[],labels:[],deadline:'',list:ui.tkAddCol||ui.tkList||'',turn:'',loc:null},pop:null,parse:!id};
+  modal(`<div class="cpw"><div class="cpnw"><div class="cpn cphl" id="cphl" aria-hidden="true"></div><input type="text" id="tn" class="cpn" value="${esc(CP.d.name)}" maxlength="200" placeholder="ex.: Revisar cardio amanhã 19h p1 @estudo #Geral" autocomplete="off" spellcheck="false"></div><textarea id="tno" class="cpd" rows="1" maxlength="2000" placeholder="Descrição">${esc(CP.d.notes)}</textarea>
    <div class="cpchips" id="cpchips"></div>
-   <div class="cpfoot"><div id="cpsec"></div><span class="sp"></span>${id?'<button class="btn d s" data-act="taskDel" data-id="'+id+'">Excluir</button>':''}<button class="btn s" data-act="mx">Cancelar</button><button class="btn p s" data-act="msave">${id?'Salvar':'Adicionar tarefa'}</button></div></div>`,'cpm',()=>cpSave());
-  cpRender();const n=$('#tn');n.focus();n.setSelectionRange(n.value.length,n.value.length);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cpSave()}});
+   <div class="cpfoot"><div id="cpsec"></div><button type="button" class="cpc cpai ${CP.parse?'set':''}" data-act="cpAI" data-tip="Reconhecer datas, horas, prioridade, @etiquetas e #seções no nome">✨</button><span class="sp"></span>${id?'<button class="btn d s" data-act="taskDel" data-id="'+id+'">Excluir</button>':''}<button class="btn s" data-act="mx">Cancelar</button><button class="btn p s" data-act="msave">${id?'Salvar':'Adicionar tarefa'}</button></div></div>`,'cpm',()=>cpSave());
+  const n=$('#tn');const upd=()=>{cpParse();cpRender()};n.addEventListener('input',upd);n.addEventListener('scroll',()=>{const h=$('#cphl');if(h)h.scrollLeft=n.scrollLeft});n.addEventListener('keyup',()=>{const h=$('#cphl');if(h)h.scrollLeft=n.scrollLeft});cpParse();cpRender();n.focus();n.setSelectionRange(n.value.length,n.value.length);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cpSave()}});
   const ta=$('#tno');const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px'};ta.addEventListener('input',grow);grow()}
+function cpParse(){const n=$('#tn'),h=$('#cphl');if(!n)return;const raw=n.value;if(!CP.parse){CP.P=null;if(h)h.innerHTML=esc(raw)+' ';return}CP.P=smartParse(raw,{td:tdOn(),secs:tkLists()});if(h){h.innerHTML=spHL(raw,CP.P.spans);h.scrollLeft=n.scrollLeft}}
+function cpEff(){const d={...CP.d,rec:{...CP.d.rec}};const P=CP.P;if(!P)return d;const f=P.f;if(f.date){d.date=f.date}if(f.time)d.time=f.time;if(f.rec){d.rec=f.rec;if(f.rec.kind==='month'&&!f.rec.mday)d.rec={...f.rec,mday:+(d.date||TODAY()).slice(8)}}if(f.prio)d.prio=f.prio;if(f.labels)d.labels=[...new Set([...d.labels,...f.labels])];if(f.list!=null)d.list=f.list;if(f.deadline)d.deadline=f.deadline;if(f.turn)d.turn=f.turn;if(f.time&&!f.date&&!d.date&&d.rec.kind==='none')d.date=TODAY();return d}
+const CPK={date:['date','time','rec','turn'],prio:['prio'],lab:['lab'],dl:['dl'],sec:['sec'],rem:[],loc:[]};
+function cpStrip(key){const n=$('#tn');if(!n||!CP.P)return;const kinds=CPK[key]||[];const sp=CP.P.spans.filter(x=>kinds.includes(x.k)||(key==='date'&&false));if(!sp.length)return;const eff=cpEff();
+  if(key==='date'){CP.d.date=eff.date;CP.d.time=eff.time;CP.d.rec=eff.rec;CP.d.turn=eff.turn}else if(key==='prio')CP.d.prio=eff.prio;else if(key==='lab')CP.d.labels=eff.labels;else if(key==='dl')CP.d.deadline=eff.deadline;else if(key==='sec')CP.d.list=eff.list;
+  let v=n.value;sp.slice().sort((a,b)=>b.s-a.s).forEach(x=>{v=v.slice(0,x.s)+v.slice(x.e)});n.value=v.replace(/\s{2,}/g,' ');cpParse()}
 function cpChip(key,ic,label,val,col,clear){return `<button type="button" class="cpc ${val?'set':''}" data-act="cpPop" data-k="${key}" ${col?`style="--cc:${col}"`:''}>${cpIco(ic)}<span>${val?esc(val):label}</span>${val&&clear?`<i class="cpx" data-act="cpClr" data-k="${key}" aria-label="Limpar">×</i>`:''}</button>`}
-function cpRender(){const d=CP.d,h=$('#cpchips');if(!h)return;const td=tdOn();
+function cpRender(){const d=cpEff(),h=$('#cpchips');if(!h)return;const td=tdOn();
   const dv=d.date?(tkWhen(d.date)+(d.time?' '+d.time:'')):(d.rec.kind!=='none'?'':'');const rv=cpRecLabel(d.rec,d.date);
-  const dateVal=[dv,rv].filter(Boolean).join(' · ');const dcol=d.date&&d.date<TODAY()?'var(--r)':d.date===TODAY()?'var(--g)':d.date?'#a970ff':'';
+  const dateVal=[dv,rv&&d.time&&!d.date?rv+' '+d.time:rv,d.turn&&!tdOn()?TNAME[d.turn]:''].filter(Boolean).join(' · ');const dcol=d.date&&d.date<TODAY()?'var(--r)':d.date===TODAY()?'var(--g)':d.date?'#a970ff':'';
   h.innerHTML=cpChip('date',d.rec.kind!=='none'?'rep':'cal','Data',dateVal,dcol,1)+cpChip('prio','flag','Prioridade',d.prio<4?'P'+d.prio:'',PCOL[d.prio],1)+
    cpChip('rem','bell','Lembretes',d.rems.length?d.rems.length+(d.rems.length>1?' lembretes':' lembrete'):'','',1)+cpChip('lab','tag','Etiquetas',d.labels.length?d.labels.map(x=>'@'+x).join(' '):'','',1)+
    (td?cpChip('loc','pin','Local',d.loc?d.loc.name:'','',1):'')+cpChip('dl','dl','Prazo',d.deadline?tkWhen(d.deadline):'',d.deadline?'var(--r)':'',1);
@@ -1638,7 +1695,7 @@ function cpRender(){const d=CP.d,h=$('#cpchips');if(!h)return;const td=tdOn();
   if(CP.pop)cpPopShow(CP.pop,true)}
 function tdProjName(){const p=TD.projects.find(x=>x.id===tdPid());return p?(p.inbox_project?'Entrada':p.name):'Todoist'}
 function cpPopClose(){CP&&(CP.pop=null);document.getElementById('cppop')?.remove()}
-function cpPopShow(k,keep){const btn=document.querySelector(`#modal .cpc[data-k="${k}"]`);if(!btn)return;let p=document.getElementById('cppop');if(!p){p=document.createElement('div');p.id='cppop';p.className='cppop';document.body.appendChild(p)}CP.pop=k;
+function cpPopShow(k,keep){if(!keep)cpStrip(k);const btn=document.querySelector(`#modal .cpc[data-k="${k}"]`);if(!btn)return;let p=document.getElementById('cppop');if(!p){p=document.createElement('div');p.id='cppop';p.className='cppop';document.body.appendChild(p)}CP.pop=k;
   const d=CP.d,T=TODAY();const sat=(()=>{let x=T;while(dow(x)!==5)x=addD(x,1);return x})(),mon=(()=>{let x=addD(T,1);while(dow(x)!==0)x=addD(x,1);return x})();
   const q=(v,l,ic,sub)=>`<button type="button" class="cpo" data-act="cpSet" data-f="date" data-v="${v}">${ic?`<span class="cpoi">${ic}</span>`:''}<span>${l}</span><small>${sub||''}</small></button>`;
   let h='';
@@ -1666,7 +1723,7 @@ function cpPopShow(k,keep){const btn=document.querySelector(`#modal .cpc[data-k=
   const lq=p.querySelector('#cplq');if(lq){lq.focus();lq.addEventListener('input',()=>{const s=norm(lq.value);p.querySelectorAll('.cplist .cpo').forEach(o=>o.hidden=s&&!norm(o.textContent).includes(s))});lq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();A.cpLabNew()}})}
   const r=btn.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';const below=r.bottom+6;p.style.top=(below+p.offsetHeight>innerHeight-8?Math.max(8,r.top-p.offsetHeight-6):below)+'px'}
 document.addEventListener('pointerdown',e=>{if(!CP||!CP.pop)return;if(e.target.closest('#cppop,.cpc'))return;cpPopClose()},true);
-function cpSave(){const d=CP.d;d.name=$('#tn').value.trim();d.notes=$('#tno').value.trim();if(!d.name){toast('Dê um nome à tarefa');$('#tn').focus();return}
+function cpSave(){cpParse();const raw=$('#tn').value;const eff=cpEff();Object.assign(CP.d,eff);const d=CP.d;d.name=(CP.P?CP.P.name:raw).trim()||raw.trim();d.notes=$('#tno').value.trim();if(!d.name){toast('Dê um nome à tarefa');$('#tn').focus();return}
   const r=d.rec;if(r.kind==='days'&&!r.days.length){toast('Escolha os dias da repetição');return}if(r.kind==='custom'&&!r.text.trim()){toast('Escreva a repetição');return}
   const id=CP.id,k=CP.k;const rec=r.kind!=='none';
   if(tdOn()){cpSaveTd(d,k);cpPopClose();mclose();tdMapReset();save('core');render();toast(k?'Tarefa atualizada':'Tarefa criada');return}
@@ -1812,7 +1869,7 @@ function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const pend=k=>k.mode==='once'?!tkOnceDone(k):true;
   const ord=(a,b)=>{const da=a.mode==='once'?(a.date||'9999'):'9998',db=b.mode==='once'?(b.date||'9999'):'9998';return da<db?-1:da>db?1:tkSort(a,b)};
   const card=k=>{let dd=k.mode==='once'?k.date:t;let done=!!dd&&taskDone(k,dd);if(k.rec&&taskDone(k,t)){dd=t;done=true}const over=k.mode==='once'&&k.date&&k.date<t;
-    const when=k.mode==='once'?(k.date?`<small class="${over?'tkod':k.date===t?'tkt':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${k.rec?'↻ ':''}${k.rec&&done?'feita hoje · próxima '+tkWhen(k.date).toLowerCase():tkWhen(k.date)}${k.rec&&k.dueStr&&!done?' · '+esc(k.dueStr):''}${k.turn?' · '+TNAME[k.turn]:''}</small>`:''):`<small>↻ ${esc(daysLabel(k))}${k.turn?' · '+TNAME[k.turn]:''}${dd?(done?' · feita hoje':' · hoje'):''}</small>`;
+    const when=k.mode==='once'?(k.date?`<small class="${over?'tkod':k.date===t?'tkt':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${k.rec?'↻ ':''}${k.rec&&done?'feita hoje · próxima '+tkWhen(k.date).toLowerCase():tkWhen(k.date)}${k.rec&&k.dueStr&&!done?' · '+esc(k.dueStr):''}${k.turn?' · '+TNAME[k.turn]:''}</small>`:''):`<small>↻ ${esc(daysLabel(k))}${k.turn?' · '+TNAME[k.turn]:''}${done?' · feita hoje':tDue(k,t)?' · hoje':''}</small>`;
     return `<div class="tkcard p${k.prio||4} ${done?'ok':''}" draggable="true" data-tkd="${k.id}" data-ctx="task" data-id="${k.id}" data-date="${dd||''}"><button class="tkc" ${dd?`data-act="task" data-id="${k.id}" data-date="${dd}"`:`data-act="tkDoneND" data-id="${k.id}"`} aria-label="${done?'Desmarcar':'Concluir'}">${done?'✓':''}</button><button class="tkn" data-act="tkEdit" data-id="${k.id}"><b>${esc(k.name)}</b>${when}${(()=>{const x=tkExtra(k);return x?'<small class="tkx">'+x+'</small>':''})()}${k.notes?'<small class="tkno">'+esc(k.notes.split('\n')[0].slice(0,80))+'</small>':''}</button></div>`};
   const col=(c,i)=>{const ks=TK().filter(k=>(k.list||'')===c&&pend(k)).sort(ord);const add=ui.tkAddCol===c;
     return `<section class="tkcol" data-col="${esc(c)}" data-i="${i}"><header><h3>${c?esc(c):'<span class="mut">Sem seção</span>'}<span class="mut"> ${ks.length}</span></h3>${c?`<button class="ib sm" data-act="tkSecMenu" data-col="${esc(c)}" aria-label="Opções da seção">⋮</button>`:''}</header>
@@ -1833,16 +1890,15 @@ function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;c
   b.addEventListener('drop',e=>{const c=e.target.closest('.tkcol[data-col]');if(!drag||!c)return;e.preventDefault();const k=TK().find(x=>x.id===drag);drag=null;if(k&&(k.list||'')!==c.dataset.col){k.list=c.dataset.col;save('core');render();toastUndo('Movida para '+(k.list||'Sem seção'))}})}
 function tkSecRename(old){if(tdOn()){textModal('Renomear seção','Nome',old,v=>{v=v.trim();const sc=tdSecs().find(x=>x.name===old);if(!v||!sc||v===old)return;sc.name=v;tdMapReset();tdSync([tdCmd('section_update',{id:sc.id,name:v})]);render()});return}modal(`<h2>Renomear seção</h2><label class="f">Nome<input type="text" id="tsn" maxlength="30" value="${esc(old)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{const n=$('#tsn').value.trim();if(!n||n===old){mclose();return}if(tkLists().includes(n)){toast('Já existe uma seção com esse nome');return}
   TK().forEach(k=>{if(k.list===old)k.list=n});S.prefs.tkSecs=tkLists().map(x=>x===old?n:x);save('core');mclose();render()});setTimeout(()=>{const i=$('#tsn');i&&(i.focus(),i.select())},30)}
-function tkQuick(q,forceList){let x=' '+String(q||'').trim()+' ';if(!x.trim())return false;let date=forceList!==undefined?'':TODAY(),prio=4,list=forceList!==undefined?forceList:(ui.tkList||''),turn='';
-  const pm=x.match(/\s(?:p([1-4])|(!{1,3}))(?=\s)/i);if(pm){prio=pm[1]?+pm[1]:4-pm[2].length;x=x.replace(pm[0],' ')}
-  const lm=x.match(/\s#([\wÀ-ú-]{1,30})(?=\s)/);if(lm){list=tkLists().find(l=>norm(l)===norm(lm[1]))||lm[1];x=x.replace(lm[0],' ')}
-  const labels=[];x=x.replace(/\s@([\wÀ-ú-]{1,30})(?=\s)/g,(m,l)=>{labels.push(l);return ' '});let time='';const hm=x.match(/\s(?:às |as |a )?(\d{1,2})(?:h|:)(\d{2})?(?=\s)/i);if(hm&&+hm[1]<24){time=String(hm[1]).padStart(2,'0')+':'+(hm[2]||'00');x=x.replace(hm[0],' ')}
-  const nd=x.match(/\ssem data(?=\s)/i);if(nd){date='';x=x.replace(nd[0],' ')}
-  const dr=x.match(/\s(depois de amanh[ãa]|hoje|amanh[ãa]|(?:segunda|ter[çc]a|quarta|quinta|sexta)(?:-feira)?|s[áa]bado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|dia \d{1,2}(?:\/\d{1,2})?)(?=\s|$)/i);if(dr){const d=parseDayWord(dr[1]);if(d){date=d;x=x.replace(dr[0],' ')}}
-  const tm=x.match(/\s(?:de |à |a )?(manh[ãa]|tarde|noite)(?=\s*$)/i);if(tm){turn={manha:'m',tarde:'t',noite:'n'}[norm(tm[1])];x=x.replace(tm[0],' ')}
-  const name=x.replace(/\s+/g,' ').trim();if(!name){toast('Escreva o nome da tarefa');return false}
-  tkPush({id:uid(),name,mode:'once',date,turn,days:[],prio,list,notes:'',labels,time,created:TODAY()});if(labels.length&&!tdOn())S.prefs.tkLabels=[...new Set([...(S.prefs.tkLabels||[]),...labels])];save('core');render();
-  toastUndo('Tarefa criada'+(date?' · '+tkWhen(date):' · sem data')+(prio<4?' · P'+prio:'')+(list?' · #'+list:''));setTimeout(()=>document.querySelector('.tkadd input')?.focus(),30);return true}
+function tkQuick(q,forceList){const raw=String(q||'').trim();if(!raw)return false;let nd=false;let r=raw.replace(/(^|\s)sem data(?=\s|$)/i,()=>{nd=true;return ' '});
+  const P=smartParse(r,{td:tdOn(),secs:tkLists()});const f=P.f;const name=P.name;if(!name){toast('Escreva o nome da tarefa');return false}
+  const rec=f.rec;let date=f.date||(nd||forceList!==undefined?'':TODAY());if(f.time&&!date&&!rec)date=TODAY();const list=f.list!=null?f.list:(forceList!==undefined?forceList:(ui.tkList||''));const prio=f.prio||4,labels=f.labels||[],time=f.time||'',turn=f.turn||'';
+  let o={id:uid(),name,mode:'once',date,turn,days:[],prio,list,notes:'',labels,time,deadline:f.deadline||'',created:TODAY()};
+  if(rec){const days=rec.kind==='day'?[...ALLD]:rec.kind==='weekday'?[0,1,2,3,4]:rec.kind==='week'?[dow(date||TODAY())]:rec.kind==='days'?rec.days:[];
+    if(tdOn()){CP={d:{name,notes:'',date:f.date||'',time,rec:rec.kind==='month'&&!rec.mday?{...rec,mday:+(date||TODAY()).slice(8)}:rec,prio,rems:[],labels,deadline:f.deadline||'',list,turn:'',loc:null}};cpSaveTd(CP.d,null);CP=null;tdMapReset();save('core');render();toastUndo('Tarefa recorrente criada');setTimeout(()=>document.querySelector('.tkcadd input,.tkadd input')?.focus(),30);return true}
+    o={...o,mode:'rec',date:'',days,rk:rec.kind==='month'?'month':'',mday:rec.kind==='month'?(rec.mday||+(date||TODAY()).slice(8)):0,start:f.date||''}}
+  tkPush(o);if(labels.length&&!tdOn())S.prefs.tkLabels=[...new Set([...(S.prefs.tkLabels||[]),...labels])];save('core');render();
+  toastUndo('Tarefa criada'+(rec?' · '+cpRecLabel(rec,date).toLowerCase():date?' · '+tkWhen(date):' · sem data')+(time?' '+time:'')+(prio<4?' · P'+prio:'')+(list?' · #'+list:''));setTimeout(()=>document.querySelector('.tkcadd input,.tkadd input')?.focus(),30);return true}
 window.tkQuick=(q,l)=>tkQuick(q,l);
 function histModal(){const t=TODAY();const start=addD(wk(t),-7*25);
   const grid=k=>{let s='';for(let d=start;d<=addD(wk(t),6);d=addD(d,1)){s+=d>t?'<i class="f"></i>':!tDue(k,d)?`<i class="off" title="${br(d)} · fora dos dias da tarefa"></i>`:`<i class="${(S.taskLog[d]||[]).includes(k.id)?'on':''}" title="${br(d)}"></i>`}return s};
@@ -2726,7 +2782,7 @@ const A={
   tdImport:()=>{const L=S.tasks.slice();confirmBox('Criar estas '+L.length+' tarefas no Todoist? As recorrentes vão com a repetição; as locais continuam guardadas, mas deixam de aparecer enquanto o Todoist estiver ligado.',()=>{const secs=new Set(tdSecs().map(x=>x.name));const cm=[];[...new Set(L.map(k=>k.list).filter(Boolean))].forEach(n=>{if(!secs.has(n)){const tmp=tdUuid();TD.sections.push({id:tmp,name:n,project_id:tdPid(),section_order:999});cm.push(tdCmd('section_add',{name:n,project_id:tdPid()},tmp))}});tdMapReset();
     L.forEach(k=>{if(k.mode==='once'&&k.date&&taskDone(k,k.date))return;const tmp=tdUuid();const sid=tdSecId(k.list);const due=k.mode==='rec'?{string:tdRecStr(tDays(k)),lang:'en'}:k.date?{date:k.date}:null;const args={content:k.name,project_id:tdPid(),priority:5-(k.prio||4)};if(k.notes)args.description=k.notes;if(sid)args.section_id=sid;if(due)args.due=due;TD.items.push({id:tmp,...args,section_id:sid,due:due?{...due,date:k.date||TODAY(),is_recurring:k.mode==='rec'}:null});cm.push(tdCmd('item_add',args,tmp))});tdMapReset();tdSync(cm);toast('Enviando para o Todoist…');render()})},
   cpPop:t=>{if(CP&&CP.pop===t.dataset.k){cpPopClose();return}cpPopShow(t.dataset.k)},
-  cpClr:(t,e)=>{const k=t.dataset.k,d=CP.d;if(k==='date'){d.date='';d.time='';d.rec={kind:'none',days:[],mday:0,text:''}}else if(k==='prio')d.prio=4;else if(k==='rem')d.rems=[];else if(k==='lab')d.labels=[];else if(k==='dl')d.deadline='';else if(k==='loc')d.loc=null;cpPopClose();cpRender()},
+  cpClr:(t,e)=>{const k=t.dataset.k,d=CP.d;cpStrip(k);if(k==='date'){d.date='';d.time='';d.rec={kind:'none',days:[],mday:0,text:''}}else if(k==='prio')d.prio=4;else if(k==='rem')d.rems=[];else if(k==='lab')d.labels=[];else if(k==='dl')d.deadline='';else if(k==='loc')d.loc=null;cpPopClose();cpRender()},
   cpSet:t=>{const f=t.dataset.f,v=t.dataset.v;CP.d[f]=f==='prio'?+v:v;if(f!=='date'||!v)cpPopClose();cpRender();if(f==='date'&&v)cpPopClose()},
   cpDay:t=>{const a=CP.d.rec.days,v=+t.dataset.v,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);cpRender()},
   cpRemAdd:t=>{const m=+t.dataset.v;if(!CP.d.rems.some(r=>r.t==='rel'&&r.m===m))CP.d.rems.push({t:'rel',m});cpRender()},
@@ -2736,6 +2792,7 @@ const A={
   cpLabNew:()=>{const q=($('#cplq')||{}).value||'';const v=q.trim().replace(/^@/,'').replace(/\s+/g,'_');if(!v){$('#cplq')?.focus();return}if(!CP.d.labels.includes(v))CP.d.labels.push(v);if(!tdOn())S.prefs.tkLabels=[...new Set([...(S.prefs.tkLabels||[]),v])];else if(!(TD.labels||[]).some(l=>l.name===v)){const tmp=tdUuid();(TD.labels||(TD.labels=[])).push({id:tmp,name:v});tdSync([tdCmd('label_add',{name:v},tmp)])}cpRender()},
   cpLocHere:()=>{if(!navigator.geolocation){toast('Localização indisponível');return}toast('Obtendo localização…');navigator.geolocation.getCurrentPosition(p=>{const L=CP.d.loc||{name:'',trig:'on_enter',r:100};L.lat=p.coords.latitude;L.lng=p.coords.longitude;L.name=($('#cpln')||{}).value||L.name;CP.d.loc=L;cpRender()},()=>toast('Não consegui sua localização'),{enableHighAccuracy:true,timeout:10000})},
   cpLocOk:()=>{const L=CP.d.loc||{trig:'on_enter',r:100};L.name=($('#cpln')||{}).value.trim()||'Local';L.trig=($('#cplt')||{}).value||'on_enter';if(L.lat==null){toast('Use “Usar minha localização” primeiro');return}CP.d.loc=L;cpPopClose();cpRender()},
+  cpAI:t=>{CP.parse=!CP.parse;t.classList.toggle('set',CP.parse);cpParse();cpRender();$('#tn')?.focus()},
   taskAdd:()=>taskModal(),tkEdit:t=>taskModal(t.dataset.id),tkFl:t=>{ui.tkList=t.dataset.v;render()},
   tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;if(k.td){tdToggle(k.id,TODAY());return}k.date=TODAY();save('core');A.task({dataset:{id:k.id,date:k.date}})},
   taskClean:()=>{const n=TK().filter(k=>k.mode==='once'&&k.date&&taskDone(k,k.date)).length;if(!n){toast('Nenhuma tarefa pontual concluída');return}confirmBox('Excluir '+n+' tarefa(s) pontual(is) já concluída(s)?',()=>{if(tdOn()){TD.done=[];tdSave();tdMapReset()}S.tasks=S.tasks.filter(k=>!(k.mode==='once'&&k.date&&taskDone(k,k.date)));save('core');render()})},
