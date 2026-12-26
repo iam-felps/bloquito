@@ -1,5 +1,5 @@
-// mystdy.me — service worker: sempre tenta a rede primeiro (para pegar a versão nova) e usa a cópia guardada sem internet.
-const C='mystdy-v1';
+// Bloquito — service worker: sempre tenta a rede primeiro (para pegar a versão nova) e usa a cópia guardada sem internet.
+const C='bloquito-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png'])).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;

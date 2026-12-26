@@ -1,4 +1,4 @@
-# mystdy.me
+# Bloquito
 
 Plataforma pessoal de estudos: rotinas semanais, programas de conteúdo, relógio (Pomodoro, Cronômetro, Flowmodoro e Timer), provas, agenda, relatórios e estatísticas.
 
