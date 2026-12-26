@@ -308,7 +308,22 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
 .vtabs a:hover{background:var(--sf2);color:var(--ink)}.vtabs a.on{background:var(--bs);color:var(--b)}
 .vtabs .vt{display:flex;align-items:center;gap:10px}.vtabs svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .vtabs kbd{font-size:11px;padding:3px 6px;min-width:20px}
-@media(max-width:900px){.vtabs{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.vtabs kbd{display:none}}
+#mbar,.bnav{display:none}
+@media(max-width:900px){
+ .vtabs,.tabs{display:none!important}
+ .side{display:none}body.mside-open .side{display:grid}
+ #mbar{display:block}.lgx{display:none}
+ .mstog{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:12px;background:var(--sf);border:1px solid var(--ln);font-size:14px;text-align:left}
+ .mstog>span:first-child{flex:1}.mstog .mut{font-size:12.5px}.mstog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}
+ body.mside-open .wrap>.side{margin-bottom:4px}
+ .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;color:var(--mut);text-decoration:none;font-size:10px;font-weight:600;letter-spacing:-.15px;min-width:0}
+ .bnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .bnav a.on{color:var(--b);background:var(--bs)}
+ .toasts,#toasts{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
 .cb.rv{border-style:dashed;border-color:var(--b)}.bd.rvb{background:var(--bs);color:var(--b)}.bd.nb{background:var(--ys);color:var(--y)}
 .sb{width:24px;height:24px;border-radius:50%;border:2px solid var(--b);display:grid;place-items:center}.crow.sel{background:var(--bs)}.crow.sel .sb{background:var(--b)}.crow.sel .sb::after{content:"✓";color:var(--onb);font-weight:800;font-size:13px}
 .batch{position:sticky;top:64px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sf);border:1px solid var(--b);border-radius:12px;padding:8px 10px;margin-bottom:10px;box-shadow:0 6px 18px #0001}
@@ -408,9 +423,11 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
   <span class="stat" id="stat">Carregando…</span>
 </header>
 <div class="wrap">
+  <div id="mbar"></div>
   <aside class="side" id="side"></aside>
   <main><nav class="tabs" id="tabs"></nav><div id="view"></div></main>
 </div>
+<nav class="bnav" id="bnav" aria-label="Seções"></nav>
 <div id="modal"></div>
 <script>
 {
@@ -454,6 +471,7 @@ function tabsCtx(k){const it=[];const T=TOOLS.find(x=>x[0]===k);
   const end=e=>{if(!D)return;const{el,side}=D;D=null;el.classList.remove('wdrag');document.documentElement.classList.remove('wdragging');const vis=[...side.querySelectorAll('.wg')].map(x=>x.dataset.w);const o=sideCfg().order;const rest=o.filter(k=>!vis.includes(k));
     const tabsI=o.indexOf('tabs');const nw=[...vis];rest.forEach(k=>{const i=o.indexOf(k);nw.splice(Math.min(i,nw.length),0,k)});if(JSON.stringify(nw)!==JSON.stringify(o)){S.prefs.sideOrder=nw;save('core');snd&&snd('drop')}render()};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+function mSideOpen(){try{return localStorage.getItem('mystdy-mside')==='1'}catch(e){return false}}
 function wMove(k,n){const o=sideCfg().order;const vis=o.filter(x=>x!=='tabs'&&!sideCfg().off[x]);const i=vis.indexOf(k),j=i+n;if(j<0||j>=vis.length)return;const a=o.indexOf(k),b=o.indexOf(vis[j]);[o[a],o[b]]=[o[b],o[a]];S.prefs.sideOrder=o;save('core');render()}
 function offToolsModal(){const off=TOOLS.filter(([k])=>!toolOn(k));
   modal(`<h2>Ferramentas desligadas</h2><p class="mut sm" style="margin:0">Elas estão escondidas, mas os dados continuam guardados. Abra uma vez para consultar ou ligue de novo.</p>
@@ -633,6 +651,8 @@ function render(){
   if(!S.lousas.find(l=>l.id===ui.edL))ui.edL=S.lousas[0]?.id||null;
   applyTheme();charts.clear();ro.disconnect();
   const sideTabs=(S.prefs.tabsPos||'side')==='side';const tl=TABS.filter(t=>tabOn(t[0]));
+  {const SH={config:'Ajustes',relatorio:'Relatórios',conteudos:'Conteúdos'};const bn=$('#bnav');if(bn)bn.innerHTML=tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''} data-ctx="tab" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg><span>${SH[k]||l}</span></a>`).join('');bn&&(bn.style.gridTemplateColumns=`repeat(${tl.length},minmax(0,1fr))`);
+   const mo=mSideOpen();document.body.classList.toggle('mside-open',mo);const mb=$('#mbar');if(mb){const d=ui.day,dd=doneDay(d),md=metaDay(d);mb.innerHTML=`<button class="mstog" data-act="mSide" aria-expanded="${mo}"><span><b>${d===TODAY()?'Hoje':DN[dow(d)]+' '+br(d)}</b> · ${fmtM(dd)}${md?' / '+fmtM(md):''}</span><span class="mut">${mo?'Esconder painel':'Mostrar painel'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${mo?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`}}
   $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-ctx="tab" data-k="${k}">${l}</a>`).join('');
   ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções" data-ctx="tabs">${tl.map(([k,l])=>{const kb='';return `<a href="#${k}" data-ctx="tab" data-k="${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>`}).join('')}</nav>`:'';
   renderSide();renderNext();
@@ -727,7 +747,7 @@ function tbModal(d,pre,id){const B=tbList(d);const b=id?B.find(x=>x.id===id):nul
     if(!b)(S.tblk[d]||=[]).push(nb);tbApply(d,nb,1);save('logs');mclose();render();toast(b?'Bloco atualizado':act(a).name+' · '+hm(s)+'–'+hm(e))});
   ui._tb={d,id}}
 function tbDel(d,id){const B=tbList(d);const i=B.findIndex(x=>x.id===id);if(i<0)return;const b=B[i];tbApply(d,b,-1);B.splice(i,1);if(!B.length)delete S.tblk[d];save('logs');render()}
-function vRotinaW(){const it=[['sem','Semana'],...(on('meudia')?[['dia','Meu dia']]:[]),['rot','Rotinas'],['atr','Atribuir às semanas']];const c=it.some(x=>x[0]===ui.sub_rot)?ui.sub_rot:'sem';
+function vRotinaW(){const it=[['sem','Semana'],...(on('meudia')?[['dia','Meu dia']]:[]),['rot','Rotinas'],['atr','Atribuir<span class="lgx"> às semanas</span>']];const c=it.some(x=>x[0]===ui.sub_rot)?ui.sub_rot:'sem';
   return seg('sub_rot',it,c)+(c==='dia'?vDia():c==='rot'?vLousas():c==='atr'?vAtribuir():vRotina())}
 function vDia(){const d=ui.day,t=TODAY();const B=tbList(d).slice().sort((x,y)=>x.s-y.s);
   const tot=B.reduce((n,b)=>n+(act(b.a)?.type==='prod'?b.e-b.s:0),0),all=B.reduce((n,b)=>n+b.e-b.s,0);const by={};B.forEach(b=>{if(act(b.a))by[b.a]=(by[b.a]||0)+b.e-b.s});
@@ -2019,6 +2039,7 @@ const A={
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
   rmode:t=>{ui.rmode=t.dataset.v;render()},
   seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},
+  mSide:()=>{const o=!mSideOpen();try{localStorage.setItem('mystdy-mside',o?'1':'0')}catch(e){}render();if(o)window.scrollTo({top:0,behavior:'smooth'})},
   dayLog:t=>dayLogModal(t.dataset.date||ui.day),
   dayLogDel:t=>{const d=ui._dl;dayLogDel(d,t.dataset.k);render();dayLogModal(d);toastUndo('Registro removido')},
   dayLogClear:()=>{const d=ui._dl;confirmBox('Apagar todos os registros e blocos de '+br(d)+'?',()=>{delete S.logs[d];delete S.tblk[d];save('logs');mclose();render();toastUndo('Registros do dia apagados')})},
