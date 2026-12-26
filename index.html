@@ -244,10 +244,10 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .tip.peek{background:var(--ys);color:var(--ink)}
 .ak .akbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:4px 0 6px}.ak .akbig div{display:flex;flex-direction:column}.ak .akbig b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.ak .akbig span{font-size:11.5px;color:var(--mut);font-weight:600}
 .akc{display:flex;gap:6px;flex-wrap:wrap}.akc span{display:inline-flex;align-items:baseline;gap:4px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:99px;background:var(--sf2)}.akc i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
-.akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#c2410c,#ff8f6b)}.akr{color:light-dark(#15803d,#4ade80)}
+.akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#dc2626,#ff6b6b)}.akr{color:light-dark(#15803d,#4ade80)}
 .hak{position:relative;margin-inline-start:6px;display:flex}.hakb{display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .hakb:hover,.hak.open .hakb{background:var(--sf2)}.hakb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;color:var(--mut)}
-.hakb.mut{color:var(--mut)}.hakv{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}.hakv.z{color:var(--mut);font-weight:600}.hakv.ok{color:var(--g)}
+.hakb.mut{color:var(--mut)}.hakv{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}.hakv.z{color:var(--mut);font-weight:600}.hakv.ok{color:var(--g)}.hakn{display:flex;gap:7px;font-size:13.5px;font-variant-numeric:tabular-nums}.hakn b{font-weight:800}
 .hakp{position:absolute;top:100%;right:0;padding-top:8px;width:300px;z-index:60;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s}
 .hakp>.card{margin:0;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:70vh;overflow:auto}
 @media(hover:hover){.hak:hover .hakp,.hak:focus-within .hakp{opacity:1;visibility:visible;transform:none;transition-delay:.08s}}
@@ -1267,8 +1267,8 @@ function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
 function hakRender(){const h=document.getElementById('hak');if(!h)return;const c=akC(),L=c.last,dev=akDev();
   const stale=!L||L.day!==akDayKey();const pend=stale?null:L.lrn+L.rev+(c.noNew?0:L.nw);const off=ui.akErr==='off'&&dev;
   const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2.5"/><path d="M4.5 7.5v10a3 3 0 0 0 3 3h8"/></svg>';
-  const val=!L?'':off||stale?'<b class="hakv z">–</b>':pend===0&&L.done>0?'<b class="hakv ok">✓</b>':`<b class="hakv">${pend}</b>`;
-  const lab=!L?'Anki: conectar':off?'Anki desconectado':stale?'Anki: sem leitura hoje':`Anki: ${pend} cards para hoje`;
+  const val=!L?'':off||stale?'<b class="hakv z">–</b>':pend===0&&L.done>0?'<b class="hakv ok">✓</b>':`<span class="hakn"><b class="akn">${L.nw}</b><b class="akl">${L.lrn}</b><b class="akr">${L.rev}</b></span>`;
+  const lab=!L?'Anki: conectar':off?'Anki desconectado':stale?'Anki: sem leitura hoje':`Anki: ${L.nw} novos, ${L.lrn} aprendendo, ${L.rev} para revisar`;
   const wasOpen=h.classList.contains('open');
   h.innerHTML=`<button class="hakb${off||!L?' mut':''}" data-act="hakT" aria-label="${lab}" aria-haspopup="true">${ico}${val}</button><div class="hakp" role="dialog" aria-label="Anki">${ankiHTML()}</div>`;
   h.classList.toggle('open',wasOpen)}
