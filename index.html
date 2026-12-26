@@ -69,7 +69,7 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.01em}h3{font-size:14px;font-w
 .btn.d{color:var(--r)}
 .btn.s{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
 .ib{width:36px;height:36px;border-radius:9px;display:inline-grid;place-items:center;border:1px solid var(--ln);background:var(--sf);font-weight:700}
-input[type=text],input[type=password],input[type=url],input[type=search],input[type=number],input[type=date],select,textarea{border:1px solid var(--ln);background:var(--sf);border-radius:9px;padding:8px 10px;font-size:16px;min-height:40px;width:100%}
+input:not([type]),input[type=time],input[type=text],input[type=password],input[type=url],input[type=search],input[type=number],input[type=date],select,textarea{border:1px solid var(--ln);background:var(--sf);border-radius:9px;padding:8px 10px;font-size:16px;min-height:40px;width:100%}
 textarea{min-height:90px;resize:vertical}
 label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .sw{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);cursor:pointer}
@@ -301,7 +301,7 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .pbck{position:absolute;left:6px;top:5px;width:16px;height:16px;border-radius:5px;border:2px solid var(--c);display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;background:transparent}
 .tbb.pb.done .pbck{background:var(--c)}.tbb.sm .pbck{top:50%;margin-top:-8px}
 .tbb.mv{opacity:.85;box-shadow:0 8px 20px #0004;z-index:4;cursor:grabbing}
-.tbleft{display:grid;gap:10px;min-width:0}.pbempty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}.pbempty>div{display:flex;gap:6px;flex-wrap:wrap}
+.tbleft{display:grid;gap:10px;min-width:0}.pbbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbpre{border-style:dashed}.pbnew{border:1px dashed var(--ln);border-radius:9px;width:30px;height:30px}.dprl{display:grid;gap:6px;margin:6px 0}.dprw{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.2fr) 118px 118px 30px;gap:6px;align-items:center}.dprw select,.dprw input{min-width:0}@media(max-width:600px){.dprw{grid-template-columns:1fr 1fr 30px}.dprw .dpT{grid-column:1/3}.dprw .dpS,.dprw .dpE{grid-row:2}}
 .tbs{display:grid;gap:12px;align-content:start}.tbs .card{padding:12px 14px}
 .dsum .dsr{display:flex;align-items:center;gap:12px}.dsum .dsr b{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}.dsum .dsr span{font-size:12px;color:var(--mut)}
 .dsg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dsg b{font-size:17px;font-weight:800;display:block}.dsg span{font-size:11.5px;color:var(--mut)}
@@ -614,11 +614,11 @@ function defaults(){
   const l={id:uid(),name:'Rotina base',grid,metaDia:[0,0,0,0,0,0,0],porTurno:false,metaTurno:{},upd:TODAY()};
   const assign={},assignUpd={};let w=wk(TODAY());for(let i=0;i<12;i++){assign[w]=l.id;assignUpd[w]=TODAY();w=addD(w,7)}
   return {acts,lousas:[l],assign,assignUpd,tasks:[],areas:['Cirurgia','Clínica','GO','Pediatria','Preventiva'],
-    faixas:{y:65,g:75},agenda:[],reports:{},prefs:{theme:'dark',briefOff:true,tools:{...TOOLDEF},migAnki:1,migFlash:1,migY27:1,migKeys2:1,tabsPos:'side'},metaOv:{},folgas:{},itemTime:{},dom:{},qlog:[],tblk:{},dplan:{},dtpl:{},logs:{},taskLog:{},provas:[],seen:{},plan:{},cronMode:'',myCrons:[],mc:{edit:{},del:{},add:{},bname:{}},revs:{},notes:{},motivos:{},erros:[],qs:{},mreports:{}};
+    faixas:{y:65,g:75},agenda:[],reports:{},prefs:{theme:'dark',briefOff:true,tools:{...TOOLDEF},migAnki:1,migFlash:1,migY27:1,migKeys2:1,tabsPos:'side'},metaOv:{},folgas:{},itemTime:{},dom:{},qlog:[],tblk:{},dplan:{},dtpl:{},dpre:[],logs:{},taskLog:{},provas:[],seen:{},plan:{},cronMode:'',myCrons:[],mc:{edit:{},del:{},add:{},bname:{}},revs:{},notes:{},motivos:{},erros:[],qs:{},mreports:{}};
 }
 let S=defaults();
 let LS_HAD=false;try{const raw=localStorage.getItem('lousa-v1');const ls=JSON.parse(raw||'null');if(ls&&ls.acts){S=Object.assign(defaults(),ls);LS_HAD=true}}catch(e){}
-const DOCS={core:['acts','lousas','assign','assignUpd','tasks','areas','faixas','agenda','reports','prefs','metaOv','mreports','folgas'],logs:['logs','taskLog','motivos','qlog','tblk','dplan','dtpl'],provas:['provas'],conteudos:['seen','plan','cronMode','myCron','myCrons','mc','revs','notes','qs','itemTime','dom'],erros:['erros']};
+const DOCS={core:['acts','lousas','assign','assignUpd','tasks','areas','faixas','agenda','reports','prefs','metaOv','mreports','folgas'],logs:['logs','taskLog','motivos','qlog','tblk','dplan','dtpl','dpre'],provas:['provas'],conteudos:['seen','plan','cronMode','myCron','myCrons','mc','revs','notes','qs','itemTime','dom'],erros:['erros']};
 let db=null,base=null,saveT=null;const dirty=new Set();
 const STICO={busy:'<path d="M12 3a9 9 0 1 0 9 9" class="spin"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-3.5"/>',
   local:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/><path d="M9.5 10.5l1.8 1.8 3.2-3.2"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',off:'<path d="M7 18h10a4 4 0 0 0 1.5-7.7M6.1 9.5A4.25 4.25 0 0 0 7 18"/><path d="M4 4l16 16"/>'};
@@ -991,6 +991,24 @@ function pbFromRotina(d){const l=lousaFor(d);if(!l){toast('Sem rotina neste dia'
   for(const[tk]of TURNS){const ids=(l.grid[di+'-'+tk]||[]).filter(id=>act(id));if(!ids.length)continue;let[s0,e0]=TURNR[tk];if(tk==='t')s0=Math.max(s0,turnT()*60);if(tk==='n')s0=Math.max(s0,turnN()*60);const len=Math.max(15,Math.floor((e0-s0)/ids.length/15)*15);
     ids.forEach((id,i)=>{const s1=s0+i*len,e1=s1+len;if(laneFree(pbList(d),s1,e1)){(S.dplan[d]||=[]).push({id:uid(),t:'',a:id,s:s1,e:e1,done:false,src:''});n++}})}return n}
 function pbCopy(from,to,onlyOpen){const L=pbList(from).filter(b=>!onlyOpen||!b.done);let n=0;for(const b of L){if(!laneFree(pbList(to),b.s,b.e))continue;(S.dplan[to]||=[]).push({id:uid(),t:b.t,a:b.a,s:b.s,e:b.e,done:false,src:b.src&&b.src.startsWith('task:')?'':b.src});n++}return n}
+function dpreApply(d,id){const m=(S.dpre||[]).find(x=>x.id===id);if(!m)return;let n=0,k=0;for(const b of m.b){if(!laneFree(pbList(d),b.s,b.e)){k++;continue}(S.dplan[d]||=[]).push({id:uid(),t:b.t||'',a:b.a||'',s:b.s,e:b.e,done:false,src:''});n++}
+  save('logs');render();if(n)toastUndo(n+' blocos de “'+m.name+'”'+(k?' · '+k+' ignorados (horário ocupado)':''));else toast('Os horários desse modelo já estão ocupados')}
+function dpreRow(b){const acts=S.acts.slice().sort((x,y)=>(x.type==='prod'?0:1)-(y.type==='prod'?0:1));return `<div class="dprw"><select data-keep class="dpA" aria-label="Atividade"><option value="">Atividade…</option>${acts.map(a=>`<option value="${a.id}" ${a.id===b.a?'selected':''}>${esc(a.name)}</option>`).join('')}</select><input class="dpT" maxlength="80" placeholder="O quê (opcional)" value="${esc(b.t||'')}"><input type="time" class="dpS" step="300" value="${b.s!=null?hm(b.s):''}" aria-label="Início"><input type="time" class="dpE" step="300" value="${b.e!=null?hm(Math.min(b.e,1439)):''}" aria-label="Fim"><button class="ib sm" type="button" onclick="this.parentNode.remove()" aria-label="Remover bloco">×</button></div>`}
+function dpreModal(id){const m=id?(S.dpre||[]).find(x=>x.id===id):null;const cur=pbList(ui.day);const B=m?m.b:cur.length?cur.map(b=>({t:b.t,a:b.a,s:b.s,e:b.e})):[{s:8*60,e:10*60}];
+  modal(`<h2>${m?'Editar modelo':'Novo modelo'}</h2>${!m&&cur.length?'<p class="mut sm" style="margin:0">Começa com o plano deste dia. Ajuste como quiser.</p>':''}
+  <label class="f">Nome<input id="dpN" maxlength="40" value="${esc(m?.name||'')}" placeholder="ex.: Dia de plantão, Sábado de simulado"></label>
+  <div class="dprl" id="dpL">${B.slice().sort((x,y)=>x.s-y.s).map(dpreRow).join('')}</div>
+  <button class="btn s" type="button" id="dpAdd">+ Bloco</button>
+  <div class="mrow">${m?'<button class="btn d" type="button" id="dpDel">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'w',()=>{
+    const name=$('#dpN').value.trim();if(!name){toast('Dê um nome ao modelo');$('#dpN').focus();return}
+    const b=[];for(const r of document.querySelectorAll('#dpL .dprw')){const a=r.querySelector('.dpA').value,t=r.querySelector('.dpT').value.trim(),sv=r.querySelector('.dpS').value,ev=r.querySelector('.dpE').value;if(!a&&!t&&!sv&&!ev)continue;
+      if(!sv||!ev){toast('Preencha início e fim de cada bloco');return}let s1=toMin(sv),e1=toMin(ev);if(e1===0&&s1>0)e1=1440;if(e1<=s1){toast('O fim precisa ser depois do início');return}if(!a&&!t){toast('Escolha a atividade de cada bloco');return}
+      if(b.some(x=>s1<x.e&&e1>x.s)){toast('Há blocos com horários sobrepostos');return}b.push({t,a,s:s1,e:e1})}
+    if(!b.length){toast('Adicione pelo menos um bloco');return}b.sort((x,y)=>x.s-y.s);
+    if(m)Object.assign(m,{name,b});else (S.dpre||(S.dpre=[])).push({id:uid(),name,b});save('logs');mclose();render();toastUndo(m?'Modelo atualizado':'Modelo “'+name+'” criado')});
+  document.getElementById('dpAdd').onclick=()=>{const rows=[...document.querySelectorAll('#dpL .dprw')];const last=rows.length?toMin(rows[rows.length-1].querySelector('.dpE').value):8*60;const s0=Math.min(last||480,1380);document.getElementById('dpL').insertAdjacentHTML('beforeend',dpreRow({s:s0,e:Math.min(s0+60,1439)}));document.querySelector('#dpL .dprw:last-child .dpA').focus()};
+  const del=document.getElementById('dpDel');if(del)del.onclick=()=>{S.dpre=S.dpre.filter(x=>x.id!==id);save('logs');mclose();render();toastUndo('Modelo excluído')};
+  setTimeout(()=>{if(!m)document.getElementById('dpN')?.focus()},30)}
 function pbTplApply(d){const T=(S.dtpl||{})[dow(d)]||[];let n=0;for(const b of T){if(!laneFree(pbList(d),b.s,b.e))continue;(S.dplan[d]||=[]).push({id:uid(),t:b.t,a:b.a,s:b.s,e:b.e,done:false,src:''});n++}return n}
 function pbMenu(btn){const d=ui.day,wd=DL[dow(d)].split('-')[0].toLowerCase(),T=(S.dtpl||{})[dow(d)]||[],L=pbList(d),r=btn.getBoundingClientRect();
   ctxOpen(r.left,r.bottom+4,'Planejar '+DN[dow(d)]+' '+br(d),[
@@ -1019,7 +1037,7 @@ function vDia(){const d=ui.day,t=TODAY();const LN=dLanes();const B=tbList(d).sli
   if(nowM>=0)g+=`<div class="tbnow" style="top:${nowM/60*TBH}px"></div>`;
   const w0=wk(d);const strip=[0,1,2,3,4,5,6].map(i=>{const x=addD(w0,i);const pm=prodM(pbList(x)),dm=doneDay(x);return `<button class="dsd ${x===d?'on':''} ${x===t?'today':''}" data-act="dayPick" data-date="${x}"><span>${DN[i]}</span><b>${+x.slice(8)}</b><i><u style="width:${pm?Math.min(100,dm/pm*100):dm?100:0}%"></u></i></button>`}).join('');
   const T=(S.dtpl||{})[dow(d)]||[];const wd=DL[dow(d)].split('-')[0].toLowerCase();
-  const empty=LN.p&&!P.length?`<div class="pbempty card"><b>Dia sem plano</b><div>${T.length?`<button class="btn s p" data-act="pbTpl">Modelo de ${wd}</button>`:''}${lousaFor(d)?'<button class="btn s" data-act="pbRot">Da rotina</button>':''}${pbList(addD(d,-1)).length?'<button class="btn s" data-act="pbYest">Copiar ontem</button>':''}</div></div>`:'';
+  const pre=S.dpre||[];const empty=LN.p?`<div class="pbbar">${lousaFor(d)?'<button class="btn s" data-act="pbRot">Da rotina</button>':''}${T.length?`<button class="btn s" data-act="pbTpl">Modelo de ${wd}</button>`:''}${!P.length&&pbList(addD(d,-1)).length?'<button class="btn s" data-act="pbYest">Copiar ontem</button>':''}${pre.map(m=>`<button class="btn s pbpre" data-act="pbPre" data-id="${m.id}" data-ctx="dpre" data-tip="${m.b.length} blocos · ${m.b.length?hm(Math.min(...m.b.map(x=>x.s)))+'–'+hm(Math.max(...m.b.map(x=>x.e))%1440):''} · botão direito para editar">${esc(m.name)}</button>`).join('')}<button class="ib sm pbnew" data-act="pbPreNew" aria-label="Criar modelo" data-tip="Criar modelo">+</button></div>`:'';
   const tasks=on('tasks')?dueOn(d):[],tl=S.taskLog[d]||[],aulas=on('conteudos')?(S.plan[d]||[]).filter(id=>itemById(id)):[],evs=(S.agenda||[]).filter(e=>e.data===d);
   const nxt=(S.agenda||[]).filter(e=>e.tipo==='Prova'&&e.data>d).sort((a,b)=>a.data<b.data?-1:1)[0];
   const sched=src=>P.some(b=>b.src===src);
@@ -1768,7 +1786,7 @@ function metaModal(){const d=ui.day,l=lousaFor(d),cur=metaDay(d)/60;
   modal(`<h2>Meta do dia</h2><p class="mut" style="margin:0">${DL[dow(d)]}, ${brY(d)}</p><label class="f">Horas líquidas<input type="number" min="0" step="0.5" id="mh" value="${cur}"></label>
   <div class="mrow">${S.metaOv[d]!=null?'<button class="btn" data-act="mvClear">Voltar ao padrão</button>':''}${l?`<button class="btn" data-act="mvAll">Toda ${DN[dow(d)].toLowerCase()} da rotina</button>`:''}<button class="btn p" data-act="msave">Só este dia</button></div>`,'',()=>{
     S.metaOv[d]=num($('#mh').value);save('core');mclose();render()})}
-function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.tblk){S.tblk={};ch=true}if(!S.dplan){S.dplan={};ch=true}if(!S.dtpl){S.dtpl={};ch=true}if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
+function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.tblk){S.tblk={};ch=true}if(!S.dplan){S.dplan={};ch=true}if(!S.dtpl){S.dtpl={};ch=true}if(!Array.isArray(S.dpre)){S.dpre=[];ch=true}if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
   if(!S.prefs.tools){S.prefs.tools={...TOOLDEF};if(S.prefs.vision===false)S.prefs.tools.vision=false;ch=true}
   if(!S.prefs.theme){S.prefs.theme='auto';ch=true}
   S.metaOv=S.metaOv||{};S.seen=S.seen||{};S.plan=S.plan||{};S.revs=S.revs||{};S.notes=S.notes||{};S.motivos=S.motivos||{};S.erros=S.erros||[];S.qs=S.qs||{};S.mreports=S.mreports||{};
@@ -1818,6 +1836,11 @@ function ctxOpen(x,y,title,items){ctxClose();snd('open');items=items.filter(Bool
   ctxEl=el;el.querySelector('button')?.focus()}
 const seenToggle=id=>{if(S.seen[id]){setSeen(id,false);snd('undo')}else{setSeen(id,true);snd('done');toastAct('Aula vista','Registrar questões',()=>qModal(id))}save('conteudos');render()};
 const CTX={
+  dpre:t=>{const id=t.dataset.id,m=(S.dpre||[]).find(x=>x.id===id);if(!m)return null;const i=S.dpre.indexOf(m);
+    return[m.name,[{l:'Aplicar neste dia',f:()=>dpreApply(ui.day,id)},{l:'Editar…',f:()=>dpreModal(id)},{l:'Substituir pelo plano deste dia',f:()=>{const L=pbList(ui.day);if(!L.length){toast('Este dia não tem plano');return}m.b=L.map(b=>({t:b.t,a:b.a,s:b.s,e:b.e}));save('logs');render();toastUndo('Modelo atualizado')}},
+      {l:'Duplicar',f:()=>{S.dpre.splice(i+1,0,{id:uid(),name:m.name+' (cópia)',b:m.b.map(x=>({...x}))});save('logs');render()}},'-',
+      i>0?{l:'Mover para a esquerda',f:()=>{S.dpre.splice(i-1,0,S.dpre.splice(i,1)[0]);save('logs');render()}}:null,i<S.dpre.length-1?{l:'Mover para a direita',f:()=>{S.dpre.splice(i+1,0,S.dpre.splice(i,1)[0]);save('logs');render()}}:null,'-',
+      {l:'Excluir modelo',d:1,f:()=>{S.dpre.splice(i,1);save('logs');render();toastUndo('Modelo excluído')}}]]},
   item:t=>{const id=t.dataset.id;const c=itemById(id);if(!c)return null;const pd=planOf(id),isT=pd===TODAY();
     return[c.t,[{l:'Editar conteúdo',f:()=>itemModal(null,id)},{l:S.seen[id]?'Marcar como não visto':'Marcar como visto',f:()=>seenToggle(id)},'-',
       {l:isT?'Tirar de hoje':'Estudar hoje',f:()=>planToday(id,isT?null:TODAY())},{l:'Planejar para outro dia…',f:()=>planModal(id)},'-',{l:'Registrar questões…',f:()=>qModal(id)},{l:S.notes[id]?'Ver/editar anotações':'Anotações…',f:()=>noteModal(id)},pd&&!isT?{l:'Tirar do planejamento',f:()=>planToday(id,null)}:null,'-',
@@ -2424,6 +2447,7 @@ const A={
   subGo:t=>{const tb=t.dataset.t;ui[SUBS[tb].k]=t.dataset.v;if(location.hash==='#'+tb)render();else location.hash=tb},
   ckRetro:()=>{const n=new Date(),e=n.getHours()*60+n.getMinutes(),s=Math.max(0,Math.floor((e-60)/5)*5);ui.tbLast=$('#ckAct')?.value&&$('#ckAct').value!=='__new'?$('#ckAct').value:ckP().act;tbModal(TODAY(),{s,e})},
   dayPick:t=>{ui.day=t.dataset.date;render()},laneT:t=>{const L=dLanes();const k=t.dataset.k;L[k]=!L[k];if(!L.p&&!L.r)L[k==='p'?'r':'p']=true;S.prefs.dayLanes=L;save('core');render()},pbMenu:t=>pbMenu(t),pbDone:t=>pbToggle(ui.day,t.dataset.id),pbDelM:()=>{const x=ui._pb;mclose();if(x){pbDel(x.d,x.id);toastUndo('Bloco do plano excluído')}},
+  pbPre:t=>dpreApply(ui.day,t.dataset.id),pbPreNew:()=>dpreModal(),
   pbTpl:()=>{const n=pbTplApply(ui.day);save('logs');render();toastUndo(n+' blocos do modelo aplicados')},pbRot:()=>{const n=pbFromRotina(ui.day);save('logs');render();if(n)toastUndo(n+' blocos planejados da rotina')},
   pbYest:()=>{const n=pbCopy(addD(ui.day,-1),ui.day);save('logs');render();toastUndo(n+' blocos copiados de ontem')},
   pbSched:t=>{const src=t.dataset.src,d=ui.day;let o;if(src.startsWith('task:')){const k=S.tasks.find(x=>x.id===src.slice(5));if(!k)return;o={t:k.name,src,len:30}}else{const c=itemById(src.slice(5));if(!c)return;const st=S.acts.find(a=>/estudo|aula/i.test(a.name)&&a.type==='prod')||S.acts.find(a=>a.type==='prod');o={t:c.t,a:st?.id||'',src,len:60}}
