@@ -1652,7 +1652,7 @@ async function tdSync(cmds,full){if(cmds&&cmds.length){TD.q=[...(TD.q||[]),...cm
     if(j.sync_token)TD.st=j.sync_token;
     const cut=addD(TODAY(),-60);TD.done=(TD.done||[]).filter(x=>(x.closedAt||'')>=cut&&!TD.items.some(i=>i.id===x.id));
     TD.at=Date.now();tdSave();tdMapReset();ui.tdState='ok';ok=true;
-    if(bad.length){toast('O Todoist recusou '+bad.length+' alteração(ões)');tdSync(null,true)}
+    if(bad.length){const e=sst[bad[0].uuid]||{};const msg=(typeof e==='object'?(e.error||e.error_tag||JSON.stringify(e)):String(e));TD.errs=[{at:Date.now(),type:bad[0].type,msg,args:bad[0].args},...(TD.errs||[])].slice(0,10);tdSave();toast('O Todoist recusou: '+msg);tdSync(null,true)}
     if(Object.keys(map).length)save('logs');
   }finally{tdBusy=null;tdStat();if(ui.tab==='tarefas'||ui.tab==='dia'||ui.tab==='calendario'||ui.tab==='rotina'||ui.tab==='config')render();if(tdAgain){tdAgain=false;tdSync()}}return ok})();
   return tdBusy}
@@ -1682,7 +1682,7 @@ function tdDoneSet(k,done,d,prevDue){const it=TD.items.find(x=>x.id===k.td)||(TD
   if(done){if(k.rec){tdSync([tdCmd('item_close',{id:k.td})])}else{TD.items=TD.items.filter(x=>x.id!==k.td);TD.done=[{...it,closedAt:d},...(TD.done||[]).filter(x=>x.id!==k.td)].slice(0,300);tdSync([tdCmd('item_close',{id:k.td})])}}
   else{if(k.rec){if(prevDue){it.due=prevDue;tdSync([tdCmd('item_update',{id:k.td,due:prevDue})])}}else{TD.done=(TD.done||[]).filter(x=>x.id!==k.td);const c={...it};delete c.closedAt;c.checked=false;if(!TD.items.some(x=>x.id===k.td))TD.items.push(c);tdSync([tdCmd('item_uncomplete',{id:k.td})])}}
   tdMapReset()}
-function tdToggle(id,d){const k=TK().find(x=>x.id===id);if(!k)return;const a=(S.taskLog[d]||=[]);const i=a.indexOf(id);const it=TD.items.find(x=>x.id===k.td);TD.recPrev=TD.recPrev||{};let prevDue=it&&it.due?JSON.parse(JSON.stringify(it.due)):null;if(i<0&&k.rec&&prevDue)TD.recPrev[k.td]=prevDue;if(i>=0&&k.rec&&TD.recPrev[k.td]){prevDue=TD.recPrev[k.td];delete TD.recPrev[k.td]}
+function tdToggle(id,d){const k=TK().find(x=>x.id===id);if(!k){toast('Não achei essa tarefa; sincronizando de novo…');tdSync(null,true);return}const a=(S.taskLog[d]||=[]);const i=a.indexOf(id);const it=TD.items.find(x=>x.id===k.td);TD.recPrev=TD.recPrev||{};let prevDue=it&&it.due?JSON.parse(JSON.stringify(it.due)):null;if(i<0&&k.rec&&prevDue)TD.recPrev[k.td]=prevDue;if(i>=0&&k.rec&&TD.recPrev[k.td]){prevDue=TD.recPrev[k.td];delete TD.recPrev[k.td]}
   if(i<0){a.push(id);tdDoneSet(k,true,d);snd('done');vib();ui._pulse='task:'+id;setTimeout(()=>{ui._pulse=null},900)}else{a.splice(i,1);tdDoneSet(k,false,d,prevDue);snd('undo')}
   save('logs');const done=i<0;ui._tdInv={n:undoStack.length,t:Date.now(),f:()=>tdDoneSet(k,!done,d,prevDue)};render();if(done){lastSaveT=Date.now();toast(k.rec?'Feita hoje · próxima vez já está no Todoist':'Tarefa concluída')}}
 let tdTimer=null;function tdAuto(){clearInterval(tdTimer);if(!tdOn())return;tdTimer=setInterval(()=>{if(!document.hidden)tdSync()},180000)}
@@ -1695,9 +1695,10 @@ function tdCfgHTML(){const has=!!tdTok(),on=tdOn();const P=TD.projects||[];
   `<p class="sm" style="margin:0 0 8px">${on?'As tarefas do Bloquito agora são as do Todoist: o que você muda aqui vai para lá e vice-versa.':'Token salvo neste aparelho, mas a integração está desligada.'}</p>
    <div class="g3"><label class="f">Projeto<select data-ch="tdProj" data-keep>${P.map(x=>`<option value="${esc(x.id)}" ${x.id===tdPid()?'selected':''}>${esc(x.inbox_project?'Entrada':x.name)}</option>`).join('')}</select></label></div>
    <div class="mrow" style="justify-content:flex-start;margin-top:8px">${on?'<button class="btn s" data-act="tdNow">Sincronizar agora</button>':'<button class="btn s p" data-act="tdEnable">Ligar</button>'}${S.tasks.length&&on?`<button class="btn s" data-act="tdImport">Enviar minhas ${S.tasks.length} tarefas locais</button>`:''}<button class="btn s d" data-act="tdOff">Desconectar</button></div>`}
+  ${(TD.errs||[]).length?`<details style="margin-top:8px"><summary class="mut sm">Últimos erros do Todoist (${TD.errs.length})</summary>${TD.errs.map(e=>`<div class="sm mut" style="margin-top:4px">${new Date(e.at).toLocaleString('pt-BR')} · ${esc(e.type)} · ${esc(e.msg)}</div>`).join('')}</details>`:''}
   ${S.prefs.td&&S.prefs.td.on&&!has?'<p class="sm" style="margin:8px 0 0;color:var(--y)">A integração está ligada em outro aparelho. Cole o token aqui para usar neste também.</p>':''}</section>`}
 const tkLists=()=>{if(tdOn())return tdSecs().map(x=>x.name);const o=(S.prefs.tkSecs||[]).slice();S.tasks.forEach(k=>{if(k.list&&!o.includes(k.list))o.push(k.list)});return o};
-const tkOnceDone=k=>!!k.date&&taskDone(k,k.date);
+const tkOnceDone=k=>!!k.doneLocal||(!!k.date&&taskDone(k,k.date));
 const tkOver=()=>{const t=TODAY();return TK().filter(k=>k.mode==='once'&&k.date&&k.date<t&&!taskDone(k,k.date)).sort((a,b)=>a.date<b.date?-1:1)};
 const tkSort=(a,b)=>(a.prio||4)-(b.prio||4)||TORD[a.turn||'']-TORD[b.turn||'']||a.name.localeCompare(b.name,'pt');
 function tkWhen(d){const t=TODAY();if(!d)return'';if(d===t)return'Hoje';if(d===addD(t,1))return'Amanhã';if(d===addD(t,-1))return'Ontem';return DN[dow(d)]+' '+br(d)}
@@ -1726,7 +1727,7 @@ function tdBanner(){if(tdOn()){if(ui.tab==='tarefas'&&Date.now()-(TD.at||0)>3000
 function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const pend=k=>k.mode==='once'?!tkOnceDone(k):true;
   const ord=(a,b)=>{const da=a.mode==='once'?(a.date||'9999'):'9998',db=b.mode==='once'?(b.date||'9999'):'9998';return da<db?-1:da>db?1:tkSort(a,b)};
-  const card=k=>{let dd=k.mode==='once'?k.date:(tDue(k,t)?t:'');let done=!!dd&&taskDone(k,dd);if(k.rec&&taskDone(k,t)){dd=t;done=true}const over=k.mode==='once'&&k.date&&k.date<t;
+  const card=k=>{let dd=k.mode==='once'?k.date:t;let done=!!dd&&taskDone(k,dd);if(k.rec&&taskDone(k,t)){dd=t;done=true}const over=k.mode==='once'&&k.date&&k.date<t;
     const when=k.mode==='once'?(k.date?`<small class="${over?'tkod':k.date===t?'tkt':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${k.rec?'↻ ':''}${k.rec&&done?'feita hoje · próxima '+tkWhen(k.date).toLowerCase():tkWhen(k.date)}${k.rec&&k.dueStr&&!done?' · '+esc(k.dueStr):''}${k.turn?' · '+TNAME[k.turn]:''}</small>`:''):`<small>↻ ${esc(daysLabel(k))}${k.turn?' · '+TNAME[k.turn]:''}${dd?(done?' · feita hoje':' · hoje'):''}</small>`;
     return `<div class="tkcard p${k.prio||4} ${done?'ok':''}" draggable="true" data-tkd="${k.id}" data-ctx="task" data-id="${k.id}" data-date="${dd||''}"><button class="tkc" ${dd?`data-act="task" data-id="${k.id}" data-date="${dd}"`:`data-act="tkDoneND" data-id="${k.id}"`} aria-label="${done?'Desmarcar':'Concluir'}">${done?'✓':''}</button><button class="tkn" data-act="tkEdit" data-id="${k.id}"><b>${esc(k.name)}</b>${when}${k.notes?'<small class="tkno">'+esc(k.notes.split('\n')[0].slice(0,80))+'</small>':''}</button></div>`};
   const col=(c,i)=>{const ks=TK().filter(k=>(k.list||'')===c&&pend(k)).sort(ord);const add=ui.tkAddCol===c;
@@ -2028,7 +2029,7 @@ function metaModal(){const d=ui.day,l=lousaFor(d),cur=metaDay(d)/60;
   modal(`<h2>Meta do dia</h2><p class="mut" style="margin:0">${DL[dow(d)]}, ${brY(d)}</p><label class="f">Horas líquidas<input type="number" min="0" step="0.5" id="mh" value="${cur}"></label>
   <div class="mrow">${S.metaOv[d]!=null?'<button class="btn" data-act="mvClear">Voltar ao padrão</button>':''}${l?`<button class="btn" data-act="mvAll">Toda ${DN[dow(d)].toLowerCase()} da rotina</button>`:''}<button class="btn p" data-act="msave">Só este dia</button></div>`,'',()=>{
     S.metaOv[d]=num($('#mh').value);save('core');mclose();render()})}
-function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.tblk){S.tblk={};ch=true}if(!S.dplan){S.dplan={};ch=true}if(!S.dtpl){S.dtpl={};ch=true}if(!Array.isArray(S.dpre)){S.dpre=[];ch=true}S.dpre.forEach(m=>(m.b||(m.b=[])).forEach(b=>{if(!b.id){b.id=uid();ch=true}}));if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
+function migrate(){let ch=false;S.prefs=S.prefs||{};if(!S.tblk){S.tblk={};ch=true}if(!S.dplan){S.dplan={};ch=true}if(!S.dtpl){S.dtpl={};ch=true}if(!Array.isArray(S.dpre)){S.dpre=[];ch=true}(S.tasks||[]).forEach(k=>{if(k.mode==='once'&&!k.date){const d=Object.keys(S.taskLog||{}).sort().reverse().find(d=>(S.taskLog[d]||[]).includes(k.id));if(d){k.date=d;ch=true}}});S.dpre.forEach(m=>(m.b||(m.b=[])).forEach(b=>{if(!b.id){b.id=uid();ch=true}}));if(!S.prefs.migProg){S.prefs.migProg=1;ch=true;(S.myCrons||[]).forEach(c=>{c.name=c.name.replace(new RegExp('^Crono'+'grama próprio (\\d+)$'),'Programa próprio $1')})}
   if(!S.prefs.tools){S.prefs.tools={...TOOLDEF};if(S.prefs.vision===false)S.prefs.tools.vision=false;ch=true}
   if(!S.prefs.theme){S.prefs.theme='auto';ch=true}
   S.metaOv=S.metaOv||{};S.seen=S.seen||{};S.plan=S.plan||{};S.revs=S.revs||{};S.notes=S.notes||{};S.motivos=S.motivos||{};S.erros=S.erros||[];S.qs=S.qs||{};S.mreports=S.mreports||{};
@@ -2640,7 +2641,7 @@ const A={
   tdImport:()=>{const L=S.tasks.slice();confirmBox('Criar estas '+L.length+' tarefas no Todoist? As recorrentes vão com a repetição; as locais continuam guardadas, mas deixam de aparecer enquanto o Todoist estiver ligado.',()=>{const secs=new Set(tdSecs().map(x=>x.name));const cm=[];[...new Set(L.map(k=>k.list).filter(Boolean))].forEach(n=>{if(!secs.has(n)){const tmp=tdUuid();TD.sections.push({id:tmp,name:n,project_id:tdPid(),section_order:999});cm.push(tdCmd('section_add',{name:n,project_id:tdPid()},tmp))}});tdMapReset();
     L.forEach(k=>{if(k.mode==='once'&&k.date&&taskDone(k,k.date))return;const tmp=tdUuid();const sid=tdSecId(k.list);const due=k.mode==='rec'?{string:tdRecStr(tDays(k)),lang:'en'}:k.date?{date:k.date}:null;const args={content:k.name,project_id:tdPid(),priority:5-(k.prio||4)};if(k.notes)args.description=k.notes;if(sid)args.section_id=sid;if(due)args.due=due;TD.items.push({id:tmp,...args,section_id:sid,due:due?{...due,date:k.date||TODAY(),is_recurring:k.mode==='rec'}:null});cm.push(tdCmd('item_add',args,tmp))});tdMapReset();tdSync(cm);toast('Enviando para o Todoist…');render()})},
   taskAdd:()=>taskModal(),tkEdit:t=>taskModal(t.dataset.id),tkFl:t=>{ui.tkList=t.dataset.v;render()},
-  tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;k.date=TODAY();A.task({dataset:{id:k.id,date:k.date}})},
+  tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;if(k.td){tdToggle(k.id,TODAY());return}k.date=TODAY();save('core');A.task({dataset:{id:k.id,date:k.date}})},
   taskClean:()=>{const n=TK().filter(k=>k.mode==='once'&&k.date&&taskDone(k,k.date)).length;if(!n){toast('Nenhuma tarefa pontual concluída');return}confirmBox('Excluir '+n+' tarefa(s) pontual(is) já concluída(s)?',()=>{if(tdOn()){TD.done=[];tdSave();tdMapReset()}S.tasks=S.tasks.filter(k=>!(k.mode==='once'&&k.date&&taskDone(k,k.date)));save('core');render()})},
   tdPre:t=>{const v=t.dataset.v.split(',').map(Number);document.querySelectorAll('#modal input[name=td]').forEach(c=>c.checked=v.includes(+c.value))},
   taskHist:histModal,
