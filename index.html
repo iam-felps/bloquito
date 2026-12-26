@@ -1031,8 +1031,8 @@ function vDia(){const d=ui.day,t=TODAY();const LN=dLanes();const B=tbList(d).sli
 function tbInit(){const g=document.getElementById('tbg'),c=document.getElementById('tbc');if(!g)return;const d=g.dataset.date;animRings();
   if(ui._tbScroll!==d){ui._tbScroll=d;const all=[...tbList(d),...pbList(d)];const n=new Date();const first=all.length?Math.min(...all.map(b=>b.s)):(d===TODAY()?n.getHours()*60-120:7*60);c.scrollTop=Math.max(0,first/60*TBH-30)}else c.scrollTop=ui._tbTop||c.scrollTop;
   c.addEventListener('scroll',()=>{ui._tbTop=c.scrollTop},{passive:true});
-  const yRaw=ev=>{const r=g.getBoundingClientRect();return (ev.clientY-r.top)/TBH*60};
-  const yMin=ev=>Math.max(0,Math.min(1440,Math.round(yRaw(ev)/15)*15)),floorMin=ev=>Math.max(0,Math.min(1425,Math.floor(yRaw(ev)/15)*15));
+  const yRaw=ev=>{const r=g.getBoundingClientRect();const sc=(r.height/(g.offsetHeight||r.height))||1;return (ev.clientY-r.top)/sc/TBH*60};
+  const yMin=ev=>Math.max(0,Math.min(1440,Math.round(yRaw(ev)/15)*15)),floorMin=ev=>Math.max(0,Math.min(1425,Math.round(yRaw(ev)/15)*15));
   const laneOf=ev=>{if(g.classList.contains('onlyp'))return'p';if(g.classList.contains('onlyr'))return'r';const r=g.getBoundingClientRect();return (ev.clientX-r.left)<r.width/2?'p':'r'};
   const listOf=ln=>ln==='p'?pbList(d):tbList(d);
   let drag=null;
