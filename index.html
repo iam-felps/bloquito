@@ -244,6 +244,18 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .lki{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:14px;font-weight:800;color:#fff;background:hsl(var(--h) 55% 45%)}
 .dsb{width:100%;text-align:left;cursor:pointer;border-radius:8px}.dsb:hover{background:var(--sf2)}
 .dlr{display:grid;grid-template-columns:12px minmax(0,1fr) auto 30px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
+html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{user-select:none}
+.wg{position:relative}.wgrip{position:absolute;top:3px;left:50%;width:34px;height:12px;margin-left:-17px;border-radius:99px;z-index:2;cursor:grab;touch-action:none;opacity:0;transition:opacity .15s}
+.wgrip:after{content:'';position:absolute;left:9px;right:9px;top:5px;height:3px;border-radius:2px;background:var(--mut)}
+.wg:hover .wgrip,.wgrip:focus-visible{opacity:.55}.wgrip:hover{opacity:1!important}@media(hover:none){.wgrip{opacity:.35}}
+.wg.wdrag{opacity:.85;z-index:5}.wg.wdrag>.card,.wg.wdrag>section{box-shadow:0 10px 28px #0004;outline:2px solid var(--b)}.wg.wdrag .wgrip{cursor:grabbing;opacity:1}
+.qa{position:relative;margin-inline-start:auto;display:flex;align-items:center}.qab{display:flex;align-items:center;gap:2px}
+.qai{display:grid;place-items:center;width:34px;height:34px;border-radius:9px}.qai:hover{background:var(--sf2)}.qai .lkw,.qai .lki{width:22px;height:22px}.qai .lki{font-size:11px;border-radius:6px}.qai .lkw img{inset:2px;width:18px;height:18px}
+.qat{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--mut)}.qat:hover,.qat.on{background:var(--sf2);color:var(--ink)}.qat svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.qap{position:absolute;top:calc(100% + 8px);right:0;width:min(360px,calc(100vw - 24px));background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 36px #0004;padding:12px 12px 10px;z-index:60}
+.lkadd{border:1px dashed var(--ln)}.qap .lk,.qap .lk span{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.qap{animation:pop .2s cubic-bezier(.2,.8,.25,1) both;transform-origin:top right}}
+@media(max-width:700px){.qai{display:none}}
 .cadd{align-self:flex-start;margin-top:auto;width:22px;height:22px;border-radius:7px;border:1px dashed var(--ln);color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .cell:hover .cadd,.cadd:focus-visible{opacity:1}@media(hover:none){.cadd{opacity:.55}}
 .chip.ex{border-left-style:dashed;outline:1px dashed color-mix(in srgb,var(--c) 45%,transparent);outline-offset:-1px}.act.ex{outline:1px dashed var(--ln);outline-offset:-2px}
@@ -387,8 +399,8 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
 <header class="top">
   <div class="brand"><i></i><span><em style="font-style:italic;font-weight:600;margin-inline-end:.14em">my</em>stdy.me</span></div>
   <div class="next" id="next"></div>
+  <div class="qa" id="qa"></div>
   <span class="stat" id="stat">Carregando…</span>
-  <a class="btn s" href="#config">Configurações</a>
 </header>
 <div class="wrap">
   <aside class="side" id="side"></aside>
@@ -419,12 +431,25 @@ const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
 
 /* ---------- state ---------- */
-const TOOLS=[['tasks','Tarefas'],['conteudos','Conteúdos'],['provas','Provas'],['agenda','Agenda'],['relatorio','Relatório'],['estatisticas','Estatísticas']];
+const TOOLS=[['tasks','Tarefas'],['conteudos','Conteúdos'],['provas','Provas'],['meudia','Meu dia'],['agenda','Eventos e prazos'],['relatorio','Relatório da semana e do mês'],['estatisticas','Estatísticas'],['links','Acesso rápido']];
 const TOOLDEF=Object.fromEntries(TOOLS.map(t=>[t[0],true]));
 const toolOn=k=>(S.prefs.tools||TOOLDEF)[k]!==false;
 const on=k=>toolOn(k)||(typeof ui!=='undefined'&&ui.peek===k);
-const TPEEK={conteudos:['conteudos'],provas:['provas'],agenda:['calendario','sub_cal','ev'],relatorio:['relatorio','rmode','sem'],estatisticas:['relatorio','rmode','stats']};
-const TDESC={tasks:'Tarefas pontuais e recorrentes (widget na barra lateral)',conteudos:'Programas de estudo, temas e aulas',provas:'Notas e comentários das provas',agenda:'Eventos e prazos (dentro da aba Agenda)',relatorio:'Relatório da semana e do mês',estatisticas:'Gráficos e histórico (dentro de Relatórios)'};
+const TPEEK={meudia:['rotina','sub_rot','dia'],conteudos:['conteudos'],provas:['provas'],agenda:['calendario','sub_cal','ev'],relatorio:['relatorio','rmode','sem'],estatisticas:['relatorio','rmode','stats']};
+const TDESC={tasks:'Tarefas pontuais e recorrentes: widget na barra lateral e linha na Semana',conteudos:'Aba Conteúdos: programas, temas, aulas e questões',provas:'Aba Provas: notas por área e comentários',meudia:'Linha do tempo do dia, dentro de Semana',agenda:'Lista de provas e prazos, dentro da aba Agenda e no calendário',relatorio:'Relatório escrito da semana e revisão do mês, em Relatórios',estatisticas:'Gráficos e histórico, em Relatórios',links:'Botão no cabeçalho com seus sites e programas'};
+function tabsCtx(k){const it=[];const T=TOOLS.find(x=>x[0]===k);
+  if(k&&T&&toolOn(k))it.push({l:'Desligar '+T[1],f:()=>{S.prefs.tools={...TOOLDEF,...S.prefs.tools,[k]:false};save('core');if(ui.tab===k)location.hash='rotina';render();toastUndo(T[1]+' desligada')}});
+  const off=TOOLS.filter(([x])=>!toolOn(x));if(off.length){if(it.length)it.push('-');off.forEach(([x,n])=>{if(TPEEK[x])it.push({l:'Abrir '+n+' (desligada)',f:()=>A.toolPeek({dataset:{k:x}})});it.push({l:'Ligar '+n,f:()=>A.toolOnAgain({dataset:{k:x}})})})}
+  if(it.length)it.push('-');it.push({l:'Personalizar ferramentas…',f:()=>{ui.cfgTab='layout';location.hash='config';render()}});return['Ferramentas',it]}
+(function(){let D=null;
+  document.addEventListener('pointerdown',e=>{const g=e.target.closest('.wgrip');if(!g||e.button)return;e.preventDefault();const el=g.closest('.wg');const side=$('#side');D={el,side,id:e.pointerId,y0:e.clientY,sy:scrollY,st:side.scrollTop};el.classList.add('wdrag');document.documentElement.classList.add('wdragging');g.setPointerCapture(e.pointerId);hideTip&&hideTip()});
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const ws=[...D.side.querySelectorAll('.wg')].filter(x=>x!==D.el);
+    let before=null;for(const w of ws){const r=w.getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=w;break}}
+    const sy=scrollY,st=D.side.scrollTop;if(before){if(D.el.nextElementSibling!==before)D.side.insertBefore(D.el,before)}else{const last=ws[ws.length-1];if(last&&last.nextElementSibling!==D.el)last.after(D.el)}if(scrollY!==sy)scrollTo(scrollX,sy);if(D.side.scrollTop!==st)D.side.scrollTop=st});
+  const end=e=>{if(!D)return;const{el,side}=D;D=null;el.classList.remove('wdrag');document.documentElement.classList.remove('wdragging');const vis=[...side.querySelectorAll('.wg')].map(x=>x.dataset.w);const o=sideCfg().order;const rest=o.filter(k=>!vis.includes(k));
+    const tabsI=o.indexOf('tabs');const nw=[...vis];rest.forEach(k=>{const i=o.indexOf(k);nw.splice(Math.min(i,nw.length),0,k)});if(JSON.stringify(nw)!==JSON.stringify(o)){S.prefs.sideOrder=nw;save('core');snd&&snd('drop')}render()};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+function wMove(k,n){const o=sideCfg().order;const vis=o.filter(x=>x!=='tabs'&&!sideCfg().off[x]);const i=vis.indexOf(k),j=i+n;if(j<0||j>=vis.length)return;const a=o.indexOf(k),b=o.indexOf(vis[j]);[o[a],o[b]]=[o[b],o[a]];S.prefs.sideOrder=o;save('core');render()}
 function offToolsModal(){const off=TOOLS.filter(([k])=>!toolOn(k));
   modal(`<h2>Ferramentas desligadas</h2><p class="mut sm" style="margin:0">Elas estão escondidas, mas os dados continuam guardados. Abra uma vez para consultar ou ligue de novo.</p>
   ${off.length?off.map(([k,n])=>`<div class="lrow"><span><b>${n}</b><br><span class="mut sm">${TDESC[k]||''}</span></span><span style="margin-inline-start:auto;display:flex;gap:6px">${TPEEK[k]?`<button class="btn s" data-act="toolPeek" data-k="${k}">Abrir</button>`:''}<button class="btn s p" data-act="toolOnAgain" data-k="${k}">Ligar de novo</button></span></div>`).join(''):'<p class="mut">Nenhuma ferramenta desligada.</p>'}
@@ -564,8 +589,8 @@ function provaCalc(p){let a=0,t=0;for(const k of Object.keys(p.areas||{})){const
 function areaCalc(p,k){const x=p.areas?.[k];if(!x||!num(x.t))return null;const pct=num(x.a)/num(x.t)*100;
   return{a:num(x.a),t:num(x.t),pct}}
 const ui={sel:new Set(),tab:'rotina',day:TODAY(),onlyProd:false,month:TODAY().slice(0,7),edL:null,brush:null,pv:'tabela',pq:'',pFrom:'',pTo:'',pSort:'data',pInd:'pct',fut:true,rw:wk(TODAY())};
-const TABS=[['rotina','Minha semana'],['lousas','Minhas rotinas'],['calendario','Agenda'],['conteudos','Conteúdos'],['provas','Provas'],['relatorio','Relatórios'],['relogio','Relógio'],['config','Configurações']];
-const TALIAS={atribuir:['lousas','sub_lousas','atr'],agenda:['calendario','sub_cal','ev'],estatisticas:['relatorio','rmode','stats']};
+const TABS=[['rotina','Semana'],['calendario','Agenda'],['conteudos','Conteúdos'],['provas','Provas'],['relatorio','Relatórios'],['relogio','Relógio'],['config','Configurações']];
+const TALIAS={lousas:['rotina','sub_rot','rot'],atribuir:['rotina','sub_rot','atr'],agenda:['calendario','sub_cal','ev'],estatisticas:['relatorio','rmode','stats']};
 const TICON={"hoje":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>","relogio":"<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2M9 2h6M12 2v3\"/>","revisoes":"<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>","erros":"<path d=\"M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z\"/><path d=\"m10 10 4 4M14 10l-4 4\"/>","rotina": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18M8 2v4M16 2v4M7 13h10M7 17h6\"/>", "lousas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18M9 9v12M15 9v12\"/>", "calendario": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18M8 2v4M16 2v4\"/><circle cx=\"8\" cy=\"14\" r=\"1\"/><circle cx=\"12\" cy=\"14\" r=\"1\"/><circle cx=\"16\" cy=\"14\" r=\"1\"/><circle cx=\"8\" cy=\"18\" r=\"1\"/>", "atribuir": "<rect x=\"3\" y=\"4\" width=\"13\" height=\"16\" rx=\"3\"/><path d=\"M3 9h13M14 14h7M18 11l3 3-3 3\"/>", "conteudos": "<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 21h15M9 8l2 2 4-4\"/>", "provas": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 2h6v4H9zM9 13l2 2 4-4\"/>", "agenda": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l3 2M5 3 2 6M19 3l3 3\"/>", "relatorio": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "estatisticas": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "config": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
 const tabOn=k=>k==='relatorio'?(on('relatorio')||on('estatisticas')):!['provas','agenda','estatisticas','conteudos','revisoes','erros'].includes(k)||on(k);
 const toastBox=()=>{let b=document.getElementById('toasts');if(!b){b=document.createElement('div');b.id='toasts';b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b};
@@ -603,11 +628,10 @@ function render(){
   if(!S.lousas.find(l=>l.id===ui.edL))ui.edL=S.lousas[0]?.id||null;
   applyTheme();charts.clear();ro.disconnect();
   const sideTabs=(S.prefs.tabsPos||'side')==='side';const tl=TABS.filter(t=>tabOn(t[0]));
-  const nOff=TOOLS.filter(([k])=>!toolOn(k)).length;const moreBtn=nOff?`<button class="vmore" data-act="offTools" data-tip="Abrir ou religar ferramentas desligadas">⋯ Desligadas (${nOff})</button>`:'';
-  $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}">${l}</a>`).join('')+moreBtn;
-  ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções">${tl.map(([k,l])=>{const kb='';return `<a href="#${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>`}).join('')}${moreBtn}</nav>`:'';
+  $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-ctx="tab" data-k="${k}">${l}</a>`).join('');
+  ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções" data-ctx="tabs">${tl.map(([k,l])=>{const kb='';return `<a href="#${k}" data-ctx="tab" data-k="${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>`}).join('')}</nav>`:'';
   renderSide();renderNext();
-  document.body.dataset.tab=ui.tab;if(ui.tab==='rotina'&&ui.sub_rot==='dia')afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
+  {const q=$('#qa');if(q)q.innerHTML=qaHTML()}document.body.dataset.tab=ui.tab;if(ui.tab==='rotina'&&ui.sub_rot==='dia'&&on('meudia'))afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_rot||'')+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
   $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Dica: clique com o botão direito (no celular, toque e segure) em atividades, aulas, blocos, provas, rotinas, tarefas e dias para editar, mover ou excluir. Passe o mouse para ver detalhes; aperte ${esc(keyLabel(keyOf('help')))} para ver os atalhos.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;
   if(ui.peek&&!toolOn(ui.peek)){const n=(TOOLS.find(x=>x[0]===ui.peek)||[])[1];$('#view').insertAdjacentHTML('afterbegin',`<p class="tip peek">Você está vendo <b>${n}</b>, que está desligada. Ela some quando você sair daqui.<button data-act="toolOnAgain" data-k="${ui.peek}">Ligar de novo</button></p>`)}
@@ -643,10 +667,10 @@ function renderSide(){
   <div class="bar" style="margin-top:6px"><i style="width:${md?Math.min(100,dd/md*100):0}%"></i></div></section>`;
   P.motivo=motivoCard(d);P.cont=on('conteudos')?contToday(d):'';
   P.tarefas=on('tasks')?`<section class="card"><div class="h3row"><h3>Tarefas</h3><span><button class="btn s" data-act="taskHist">Histórico</button> <button class="ib" aria-label="Nova tarefa" data-act="taskAdd">+</button></span></div>${tasks}</section>`:'';
-  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;P.anki=ankiHTML();P.links=linksHTML();
-  const sc=sideCfg();$('#side').innerHTML=sc.order.filter(k=>k==='tabs'||!sc.off[k]).map(k=>P[k]||'').join('')}
-const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Conteúdos do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula'],['anki','Anki','Cards pendentes e feitos hoje, pelo AnkiConnect'],['links','Acesso rápido','Seus sites e programas favoritos, a um clique']];
-const SIDEPOS={links:2,hoje:3,agora:4,anki:5,quest:99};
+  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;P.anki=ankiHTML();
+  const sc=sideCfg();$('#side').innerHTML=sc.order.filter(k=>k==='tabs'||!sc.off[k]).map(k=>!P[k]?'':k==='tabs'?P[k]:`<div class="wg" data-w="${k}" data-ctx="widget"><button class="wgrip" aria-label="Arrastar para mudar a ordem" data-tip="Arraste para mudar a ordem · botão direito para mais opções"></button>${P[k]}</div>`).join('')}
+const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Conteúdos do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula'],['anki','Anki','Cards pendentes e feitos hoje, pelo AnkiConnect']];
+const SIDEPOS={hoje:2,agora:3,anki:4,quest:99};
 function sideCfg(){const ks=SIDEW.map(w=>w[0]);const o=(S.prefs.sideOrder||[]).filter(k=>ks.includes(k));ks.forEach(k=>{if(!o.includes(k)){const i=SIDEPOS[k];if(i!=null&&i<o.length)o.splice(i,0,k);else o.push(k)}});return{order:o,off:S.prefs.sideOff||{}}}
 function sideCfgHTML(){const sc=sideCfg();const W=Object.fromEntries(SIDEW.map(w=>[w[0],w]));const side=(S.prefs.tabsPos||'side')==='side';
   return sc.order.map((k,i)=>{const w=W[k];const lock=k==='tabs';const tool=k==='cont'&&!on('conteudos')?'Ferramenta Conteúdos desligada':k==='tarefas'&&!on('tasks')?'Ferramenta Tarefas desligada':lock&&!side?'As abas estão no topo':'';
@@ -698,7 +722,8 @@ function tbModal(d,pre,id){const B=tbList(d);const b=id?B.find(x=>x.id===id):nul
     if(!b)(S.tblk[d]||=[]).push(nb);tbApply(d,nb,1);save('logs');mclose();render();toast(b?'Bloco atualizado':act(a).name+' · '+hm(s)+'–'+hm(e))});
   ui._tb={d,id}}
 function tbDel(d,id){const B=tbList(d);const i=B.findIndex(x=>x.id===id);if(i<0)return;const b=B[i];tbApply(d,b,-1);B.splice(i,1);if(!B.length)delete S.tblk[d];save('logs');render()}
-function vRotinaW(){const c=ui.sub_rot==='dia'?'dia':'sem';return seg('sub_rot',[['sem','Semana'],['dia','Meu dia']],c)+(c==='dia'?vDia():vRotina())}
+function vRotinaW(){const it=[['sem','Semana'],...(on('meudia')?[['dia','Meu dia']]:[]),['rot','Rotinas'],['atr','Atribuir às semanas']];const c=it.some(x=>x[0]===ui.sub_rot)?ui.sub_rot:'sem';
+  return seg('sub_rot',it,c)+(c==='dia'?vDia():c==='rot'?vLousas():c==='atr'?vAtribuir():vRotina())}
 function vDia(){const d=ui.day,t=TODAY();const B=tbList(d).slice().sort((x,y)=>x.s-y.s);
   const tot=B.reduce((n,b)=>n+(act(b.a)?.type==='prod'?b.e-b.s:0),0),all=B.reduce((n,b)=>n+b.e-b.s,0);const by={};B.forEach(b=>{if(act(b.a))by[b.a]=(by[b.a]||0)+b.e-b.s});
   const nowM=d===t?new Date().getHours()*60+new Date().getMinutes():-1;
@@ -741,7 +766,7 @@ function vRotina(){
    <div class="sp"><button class="btn s ${S.prefs.wkCompact?'on':''}" data-act="wkCompact" aria-pressed="${!!S.prefs.wkCompact}" data-tip="Esconde turnos vazios e deixa as células mais baixas">Compacta</button><button class="btn s" data-act="weekPlan">Planejar semana</button><button class="ib" aria-label="Semana anterior" data-act="wkMv" data-n="-7">‹</button><button class="ib" aria-label="Próxima semana" data-act="wkMv" data-n="7">›</button>
    <select style="width:auto" data-ch="assignWeek" data-w="${w}" aria-label="Rotina da semana">${opts}</select></div></div>
    ${gsCard()}<div class="wkbar"><div class="row"><span>Meta semanal <b>${fmtM(mw)}</b></span><span>Feito <b>${fmtM(dw)}</b></span><span>${!mw?'Sem meta definida':dw>=mw?'Meta batida':'Faltam <b>'+fmtM(mw-dw)+'</b>'}</span></div><div class="bar"><i style="width:${mw?Math.min(100,dw/mw*100):0}%"></i></div></div>`;
-  if(!l)return h+`<div class="empty">Esta semana ainda não tem rotina. Escolha uma acima ou crie em <a href="#lousas">Minhas rotinas</a>.</div>`;
+  if(!l)return h+`<div class="empty">Esta semana ainda não tem rotina. Escolha uma acima ou crie em <a href="#lousas">Rotinas</a>.</div>`;
   const cmp=!!S.prefs.wkCompact;h+=`<div class="board ${cmp?'cmp':''}"><div></div>`;
   for(let i=0;i<7;i++){const d=addD(w,i),md=metaDay(d),dd=doneDay(d);
     h+=`<button class="h ${d===t?'today':''} ${d===ui.day?'sel':''} ${isFolga(d)?'folga':''}" data-ctx="day" data-act="pick" data-date="${d}">${DN[i]} ${br(d)}<small>${fmtM(dd)} / ${fmtM(md)}</small>${isFolga(d)?`<span class="ftag">${FN[FOLG()[d]]}</span>`:''}</button>`}
@@ -772,7 +797,7 @@ function vLousasW(){const c=ui.sub_lousas==='atr'?'atr':'rot';return seg('sub_lo
 function vCalW(){const ok=on('agenda');const c=ok&&ui.sub_cal==='ev'?'ev':'cal';return (ok?seg('sub_cal',[['cal','Calendário'],['ev','Eventos e prazos']],c):'')+(c==='ev'?vAgenda():vCal())}
 function vLousas(){
   const l=S.lousas.find(x=>x.id===ui.edL);
-  let h=`<div class="hd"><div><h2>Minhas rotinas</h2><p class="mut sm" style="margin:4px 0 0">Cada rotina vale para uma semana. Crie quantas quiser e escolha qual vale em cada semana em “Atribuir às semanas”, logo acima.</p></div></div>
+  let h=`<div class="hd"><div><h2>Rotinas</h2><p class="mut sm" style="margin:4px 0 0">Cada rotina vale para uma semana. Crie quantas quiser e escolha qual vale em cada semana em “Atribuir às semanas”, logo acima.</p></div></div>
   <div class="pills" style="margin-bottom:12px">${S.lousas.map(x=>`<button class="pill ${x.id===ui.edL?'on':''}" data-ctx="lousa" data-act="edPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="pill" data-act="lNew">+ Nova rotina</button></div>`;
   if(!l)return h+`<div class="empty">Crie sua primeira rotina.</div>`;
   const pal=tp=>S.acts.filter(a=>a.type===tp).map(a=>`<span class="chip ${ui.brush===a.id?'sel':''}" draggable="true" data-drag="pal" data-ctx="pal" data-id="${a.id}" style="--c:${esc(a.color)}"><button data-act="brush" data-id="${a.id}">${esc(a.name)}</button></span>`).join('');
@@ -952,6 +977,11 @@ function lnkIcon(l){const L=esc((l.name||'?').trim().charAt(0).toUpperCase()),h=
   const fb=`<b class="lki" style="--h:${h}" aria-hidden="true">${L}</b>`;if(!lnkWeb(l.url))return fb;let o='';try{o=new URL(l.url).origin}catch(e){return fb}
   return `<span class="lkw" aria-hidden="true">${fb}<img src="${esc(o)}/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth>1)this.classList.add('ok')" onerror="this.remove()"></span>`}
 function lnkGuess(u){if(!u)return'';let b=lnkWeb(u)?lnkHost(u).split('.').filter(x=>!['app','web','m','mail','docs'].includes(x))[0]||lnkHost(u):u.split(':')[0];b=b||'';return (b.charAt(0).toUpperCase()+b.slice(1)).slice(0,24)}
+function qaHTML(){if(!on('links'))return'';const L=lnkList();const lk=(l,big)=>`<a class="${big?'lk':'qai'}" href="${esc(l.url)}" ${lnkWeb(l.url)?'target="_blank" rel="noopener noreferrer"':''} data-ctx="lnk" data-id="${l.id}" ${big?'':`data-tip="${esc(l.name)}" aria-label="${esc(l.name)}"`}>${lnkIcon(l)}${big?`<span>${esc(l.name)}</span>`:''}</a>`;
+  return `<div class="qab">${L.slice(0,6).map(l=>lk(l)).join('')}<button class="qat ${ui.qaOpen?'on':''}" data-act="qaT" aria-expanded="${!!ui.qaOpen}" aria-label="Acesso rápido" data-tip="Acesso rápido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></button></div>
+  ${ui.qaOpen?`<div class="qap" role="dialog" aria-label="Acesso rápido"><div class="h3row"><h3>Acesso rápido</h3><span class="mut sm">botão direito para editar</span></div>
+   <div class="lkg">${L.map(l=>lk(l,1)).join('')}<button class="lk lkadd" data-act="lnkAdd"><b class="lki" style="background:var(--sf2);color:var(--mut)">+</b><span>Adicionar</span></button></div>
+   ${L.length?'':'<p class="mut sm" style="margin:8px 0 0">Guarde aqui os sites e programas que você abre todo dia: banco de questões, Drive, Notion…</p>'}</div>`:''}`}
 function linksHTML(){const L=lnkList();
   return `<section class="card lks"><div class="h3row"><h3>Acesso rápido</h3><button class="ib" aria-label="Adicionar atalho" data-act="lnkAdd" data-tip="Adicionar site ou programa">+</button></div>
   ${L.length?`<div class="lkg">${L.map(l=>`<a class="lk" href="${esc(l.url)}" ${lnkWeb(l.url)?'target="_blank" rel="noopener noreferrer"':''} data-ctx="lnk" data-id="${l.id}" data-tip="${esc(l.url)}">${lnkIcon(l)}<span>${esc(l.name)}</span></a>`).join('')}</div>`
@@ -1108,7 +1138,7 @@ function taskModal(id){const k=id?S.tasks.find(x=>x.id===id):{name:'',mode:'once
   <div id="tRec" ${once?'hidden':''}><div class="f">Repetir nos dias<div class="pills" style="margin-top:4px">${DN.map((d,i)=>opt('td',i,d,ds.includes(i))).join('')}</div></div>
   <div class="pills" style="margin-top:8px"><button class="btn s" data-act="tdPre" data-v="0,1,2,3,4,5,6">Todos os dias</button><button class="btn s" data-act="tdPre" data-v="0,1,2,3,4">Seg a sex</button><button class="btn s" data-act="tdPre" data-v="5,6">Fins de semana</button></div></div>
   <label class="f">Turno<select id="ttu"><option value="">Qualquer horário</option>${TURNS.map(([v,l])=>`<option value="${v}" ${k.turn===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  <p class="mut sm" style="margin:0">Com turno definido, a tarefa também aparece na grade de Minha semana.</p>
+  <p class="mut sm" style="margin:0">Com turno definido, a tarefa também aparece na grade de Semana.</p>
   <div class="mrow">${id?'<button class="btn d" data-act="taskDel" data-id="'+id+'">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Criar tarefa'}</button></div>`,'',()=>{
     const n=$('#tn').value.trim();if(!n){toast('Dê um nome');return}const mode=document.querySelector('#modal input[name=tm]:checked').value;const turn=$('#ttu').value;let o;
     if(mode==='once'){const date=$('#tdt').value;if(!date){toast('Escolha o dia');return}o={name:n,mode,date,turn,days:[]}}
@@ -1152,7 +1182,7 @@ function vCont(){const t=TODAY();const D=cronData();const all=D.blocks.flatMap(b
   const q=norm(ui.cq||'').trim(),fa=ui.ca||'',fp=ui.cp||'',fs=ui.cs||'';const filt=!!(q||fa||fp||fs);const byArea=ui.cg!=='bloco'||!hasBlocks();const PC=own()?myC():null;const pdn=progDays(PC);
   const seenN=all.filter(c=>S.seen[c.id]).length;const today=(S.plan[t]||[]).filter(id=>itemById(id));
   let h=`<div class="hd"><div><h2>Conteúdos</h2><p class="mut sm" style="margin:4px 0 0">${own()?esc(PC.name)+(PC.date?` · prova em ${br(PC.date)} (${pdn>1?'faltam '+pdn+' dias':pdn===1?'amanhã':pdn===0?'hoje':'já passou'})`:'')+'. Organize por áreas e temas; blocos são opcionais.':''} Marque o que já viu e use “Estudar hoje” para planejar o dia. Botão direito numa aula ou bloco para editar, mover ou excluir.</p></div></div>
-  <div class="pills" style="margin-bottom:12px">${myList().map(c=>`<button class="pill ${own()&&myC().id===c.id?'on':''}" data-ctx="cron" data-id="${esc(c.id)}" data-act="cronMode" data-v="${esc(c.id)}" data-tip="${esc(c.name)}${c.date?' · prova em '+br(c.date):''} — clique duas vezes para editar">${esc(c.name)}</button>`).join('')}<button class="pill" data-act="cronNew">+ Novo programa</button></div>${(()=>{const n=lateList().length;return `<div class="mrow" style="justify-content:flex-start;margin:-2px 0 12px"><button class="btn s" data-act="weekPlan">Planejar minha semana</button>${n?`<button class="btn s" data-act="replan" style="border-color:var(--acc);color:var(--acc)">Replanejar atrasadas (${n})</button>`:''}</div>`})()}`;
+  <div class="pills" style="margin-bottom:12px">${myList().map(c=>`<button class="pill ${own()&&myC().id===c.id?'on':''}" data-ctx="cron" data-id="${esc(c.id)}" data-act="cronMode" data-v="${esc(c.id)}" data-tip="${esc(c.name)}${c.date?' · prova em '+br(c.date):''} — clique duas vezes para editar">${esc(c.name)}</button>`).join('')}<button class="pill" data-act="cronNew">+ Novo programa</button></div>${(()=>{const n=lateList().length;return `<div class="mrow" style="justify-content:flex-start;margin:-2px 0 12px"><button class="btn s" data-act="weekPlan">Planejar semana</button>${n?`<button class="btn s" data-act="replan" style="border-color:var(--acc);color:var(--acc)">Replanejar atrasadas (${n})</button>`:''}</div>`})()}`;
   if(own()&&!all.length&&!PC.areas.length)return h+`<div class="empty">Seu programa ainda está vazio.<br>Crie as áreas (ex.: Cirurgia Geral, Trauma) e adicione os temas que vão cair. Se quiser, agrupe em blocos depois.
     <div class="mrow" style="justify-content:center;margin-top:12px"><button class="btn p" data-act="areasEdit">+ Áreas</button><button class="btn" data-act="itemEdit">+ Conteúdo</button><button class="btn" data-act="importList">Colar lista de temas</button><button class="btn" data-act="progEdit" data-id="${esc(PC.id)}">Nome e data da prova</button></div></div>`;
   h+=`<div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" aria-label="Buscar conteúdos" placeholder="Buscar aula, área ou bloco…" value="${esc(ui.cq||'')}" data-ch="cq"><kbd>${esc(keyLabel(keyOf('search')))}</kbd></div>`;
@@ -1325,7 +1355,7 @@ function vConfig(){
    <div class="thg">${Object.entries(ALLTH).map(([k,[n,m,c]])=>`<button class="thb ${curTheme()===k?'on':''}" data-act="theme" data-v="${k}" aria-pressed="${curTheme()===k}"><i aria-hidden="true">${c.map(x=>`<u style="background:${x}"></u>`).join('')}</i>${n}<span class="mut" style="font-weight:500;font-size:11.5px">${m==='d'?'escuro':'claro'}</span></button>`).join('')}</div></div>
    ${srow('Posição das abas','Onde ficam os botões das seções do app.',`<div class="pills" id="tpos">${[['side','Barra lateral'],['top','Topo']].map(([k,v])=>`<button class="pill ${(S.prefs.tabsPos||'side')===k?'on':''}" data-act="tabsPos" data-v="${k}">${v}</button>`).join('')}</div>`)}
    ${srow('Resumo do dia ao abrir','Mostra uma vez por dia o que está planejado.',`<label class="tg2"><input type="checkbox" data-ch="briefOn" ${S.prefs.briefOff===false?'checked':''} aria-label="Mostrar o resumo do dia ao abrir"><i></i></label>`)}
-   ${srow('Primeiros passos','O guia de início em Minha semana.',`<label class="tg2"><input type="checkbox" data-ch="gsOn" ${S.prefs.gsOff?'':'checked'} aria-label="Mostrar os primeiros passos"><i></i></label>`)}
+   ${srow('Primeiros passos','O guia de início em Semana.',`<label class="tg2"><input type="checkbox" data-ch="gsOn" ${S.prefs.gsOff?'':'checked'} aria-label="Mostrar os primeiros passos"><i></i></label>`)}
    ${srow('Dica de uso no topo','A faixa que explica o botão direito e os atalhos.',`<label class="tg2"><input type="checkbox" data-ch="tipOn" ${S.prefs.tipOff?'':'checked'} aria-label="Mostrar a dica de uso"><i></i></label>`)}</section>
   <section class="card"><h3>Personalização</h3>
    ${srow('Cor de destaque','Botões, seleções e barras. “Do tema” usa a cor do tema escolhido.',`<div class="accs"><button class="th ${S.prefs.accent?'':'on'}" data-act="accent" data-v="" aria-label="Cor do tema" data-tip="Cor do tema"></button>${ACCENTS.map(c=>`<button class="${S.prefs.accent===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="${S.prefs.accent&&!ACCENTS.includes(S.prefs.accent)?'on':''}" data-tip="Escolher outra cor"><input type="color" data-ch="accentC" value="${S.prefs.accent||'#2563eb'}" aria-label="Escolher outra cor"></label></div>`)}
@@ -1340,16 +1370,16 @@ function vConfig(){
    ${srow('Sons ao concluir e abrir','',`<label class="tg2"><input type="checkbox" data-ch="sound" ${S.prefs.sound!==false?'checked':''} aria-label="Tocar sons"><i></i></label>`)}
    ${S.prefs.sound===false?'':srow('Som em cada clique','Um toque discreto a cada botão.',`<label class="tg2"><input type="checkbox" data-ch="clickSnd" ${S.prefs.clickSnd!==false?'checked':''} aria-label="Som em cada clique"><i></i></label>`)+srow('Volume','',`<input type="range" min="10" max="100" step="5" value="${S.prefs.vol??60}" data-ch="vol" style="width:160px;accent-color:var(--b)" aria-label="Volume dos sons">`)}</section>`,
   layout:`
-  <section class="card"><h3>Ferramentas</h3><p class="mut sm" style="margin:-6px 0 8px">Desligue o que você não usa; os dados ficam guardados.</p>
-   <div class="g3">${TOOLS.map(([k,v])=>`<label class="sw"><input type="checkbox" data-ch="tool" data-k="${k}" ${on(k)?'checked':''}>${v}</label>`).join('')}</div>
-   <label class="sw" style="margin-top:10px;${on('conteudos')?'':'opacity:.5'}"><input type="checkbox" data-ch="wkCont" ${S.prefs.wkCont!==false?'checked':''} ${on('conteudos')?'':'disabled'}>Mostrar os conteúdos planejados na Minha semana</label></section>
-  <section class="card"><h3>Barra lateral</h3><p class="mut sm" style="margin:-6px 0 8px">Escolha o que aparece na barra lateral e arraste (ou use as setas) para mudar a ordem.</p>
+  <section class="card"><h3>Ferramentas</h3><p class="mut sm" style="margin:-6px 0 4px">Desligue o que você não usa; os dados ficam guardados. Uma ferramenta desligada ainda pode ser aberta pelo botão direito nas abas.</p>
+   ${TOOLS.map(([k,v])=>srow(v,TDESC[k]||'',`${!toolOn(k)&&TPEEK[k]?`<button class="btn s" data-act="toolPeek" data-k="${k}" style="margin-inline-end:8px">Abrir</button>`:''}<label class="tg2"><input type="checkbox" data-ch="tool" data-k="${k}" ${toolOn(k)?'checked':''} aria-label="${esc(v)}"><i></i></label>`)).join('')}
+   ${srow('Conteúdos na Semana','Linha com as aulas planejadas para cada dia.',`<label class="tg2" style="${toolOn('conteudos')?'':'opacity:.5'}"><input type="checkbox" data-ch="wkCont" ${S.prefs.wkCont!==false?'checked':''} ${toolOn('conteudos')?'':'disabled'} aria-label="Conteúdos na Semana"><i></i></label>`)}</section>
+  <section class="card"><h3>Barra lateral</h3><p class="mut sm" style="margin:-6px 0 8px">Escolha o que aparece e arraste para mudar a ordem. Também dá para arrastar os widgets direto na barra lateral (pela alça no topo de cada um) e escondê-los pelo botão direito.</p>
    <div id="swlist">${sideCfgHTML()}</div><button class="btn s" style="margin-top:8px" data-act="sideReset">Restaurar padrão</button></section>`,
   metas:`
   <section class="card"><h3>Meta de horas do dia</h3>
    ${l?`<label class="f" style="max-width:320px">Rotina<select data-ch="cfgL">${S.lousas.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
    <div class="g3" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))">${DN.map((d,i)=>`<label class="f">${d} (h)<input type="number" min="0" step="0.5" value="${l.metaDia[i]||0}" data-ch="cfgMeta" data-d="${i}" ${l.porTurno?'disabled':''}></label>`).join('')}</div>
-   <p class="sm" style="margin:8px 0 0"><b>Total semanal: ${fmtM(l.metaDia.reduce((a,b)=>a+num(b),0)*60)}</b>${l.porTurno?' · <span class="mut">esta rotina usa meta por turno; edite em Minhas rotinas</span>':''}</p>`:'<p class="mut">Crie uma rotina primeiro.</p>'}
+   <p class="sm" style="margin:8px 0 0"><b>Total semanal: ${fmtM(l.metaDia.reduce((a,b)=>a+num(b),0)*60)}</b>${l.porTurno?' · <span class="mut">esta rotina usa meta por turno; edite em Rotinas</span>':''}</p>`:'<p class="mut">Crie uma rotina primeiro.</p>'}
    <h3 style="margin:16px 0 6px">Metas de dias específicos</h3><p class="mut sm" style="margin:0 0 8px">Para um plantão, prova ou dia de folga, sem mexer na rotina.</p>
    <div class="g3"><label class="f">Data<input type="date" id="ovD" value="${TODAY()}"></label><label class="f">Meta (h)<input type="number" min="0" step="0.5" id="ovH" value="4"></label><div style="display:flex;align-items:flex-end"><button class="btn p" data-act="ovAdd">Definir</button></div></div>
    ${ov.length?ov.map(([d,h])=>`<div class="lrow"><span>${DL[dow(d)]}, ${brY(d)}</span><b style="margin-inline-start:auto">${fmtM(num(h)*60)}</b><button class="ib" aria-label="Remover" data-act="ovDel" data-d="${d}">×</button></div>`).join(''):''}</section>`,
@@ -1435,6 +1465,11 @@ const CTX={
       {l:'Excluir conteúdo',d:1,f:()=>confirmBox('Excluir “'+c.t+'”?',()=>delItem(id))}]]},
   cron:t=>{const id=t.dataset.id;const c=myList().find(x=>x.id===id);if(!c)return null;const ds={dataset:{id}};
     return[c.name,[{l:'Abrir',f:()=>A.cronMode({dataset:{v:id}})},{l:'Editar nome e data da prova',f:()=>A.cronRen(ds)},{l:'Duplicar',f:()=>A.cronDup(ds)},{l:'Exportar programa (arquivo)',f:()=>A.progExport(ds)},'-',{l:'Restaurar (esvaziar)',d:1,f:()=>A.cronRestore(ds)},{l:'Excluir programa',d:1,f:()=>A.cronDel(ds)}]]},
+  tabs:()=>tabsCtx(null),tab:t=>tabsCtx(t.dataset.k),
+  widget:t=>{const k=t.dataset.w,o=sideCfg().order.filter(x=>x!=='tabs'),vis=o.filter(x=>!sideCfg().off[x]),i=vis.indexOf(k);const W=SIDEW.find(x=>x[0]===k);if(!W)return null;
+    const hid=SIDEW.filter(w=>w[0]!=='tabs'&&sideCfg().off[w[0]]);
+    return[W[1],[...(i>0?[{l:'Mover para cima',f:()=>wMove(k,-1)}]:[]),...(i<vis.length-1?[{l:'Mover para baixo',f:()=>wMove(k,1)}]:[]),{l:'Esconder da barra lateral',f:()=>{S.prefs.sideOff={...(S.prefs.sideOff||{}),[k]:true};save('core');render();toastUndo(W[1]+' escondido')}},
+      ...(hid.length?['-',...hid.map(w=>({l:'Mostrar '+w[1],f:()=>{const o2={...(S.prefs.sideOff||{})};delete o2[w[0]];S.prefs.sideOff=o2;save('core');render()}}))]:[]),'-',{l:'Personalizar barra lateral…',f:()=>{ui.cfgTab='layout';location.hash='config';render()}}]]},
   lnk:t=>{const id=t.dataset.id,L=lnkList(),i=L.findIndex(x=>x.id===id),l=L[i];if(!l)return null;return[l.name,[{l:'Abrir',f:()=>{if(lnkWeb(l.url))window.open(l.url,'_blank','noopener');else location.href=l.url}},{l:'Editar',f:()=>lnkModal(id)},...(i>0?[{l:'Mover para cima',f:()=>lnkMove(id,-1)}]:[]),...(i<L.length-1?[{l:'Mover para baixo',f:()=>lnkMove(id,1)}]:[]),'-',{l:'Remover',d:1,f:()=>lnkDel(id)}]]},
   tb:t=>{const id=t.dataset.tb;const d=ui.day;const b=tbList(d).find(x=>x.id===id);const a=b&&act(b.a);if(!a)return null;return[a.name+' · '+hm(b.s)+'–'+hm(b.e),[{l:'Editar bloco',f:()=>tbModal(d,null,id)},{l:'Duplicar logo depois',f:()=>{const len=b.e-b.s;const s=b.e,e=Math.min(1440,s+len);if(e<=s||!tbFree(d,s,e)){toast('Não há espaço livre logo depois');return}const nb={id:uid(),a:b.a,s,e,n:b.n||''};S.tblk[d].push(nb);tbApply(d,nb,1);save('logs');render()}},'-',{l:'Excluir bloco',d:1,f:()=>tbDel(d,id)}]]},
   erro:t=>{const id=t.dataset.id;const e=S.erros.find(x=>x.id===id);if(!e)return null;return[e.tema||'Erro',[{l:'Editar',f:()=>erroModal(id)},{l:e.dom?'Reativar (ainda erro)':'Marcar como dominado',f:()=>{e.dom=!e.dom;e.acertos=e.dom?3:0;snd(e.dom?'done':'undo');save('erros');render()}},'-',{l:'Excluir',d:1,f:()=>{S.erros=S.erros.filter(x=>x.id!==id);snd('del');save('erros');render();toastUndo('Erro excluído')}}]]},
@@ -1455,7 +1490,7 @@ const CTX={
     return[a.name+' · '+br(d),[{l:L?(a.type==='prod'?'Alterar tempo':'Desmarcar'):'Marcar como feita',f:()=>checkModal(d,k)},L&&a.type==='prod'?{l:'Desmarcar',f:()=>{delete S.logs[d][k];save('logs');render()}}:null,'-',
       {l:'Editar atividade',f:()=>actModal(id)},l&&tn!=='x'?{l:'Tirar deste turno na rotina “'+l.name+'”',f:()=>{const c=dow(d)+'-'+tn;l.grid[c]=(l.grid[c]||[]).filter(x=>x!==id);l.upd=TODAY();save('core');render()}}:null]]},
   day:t=>{const d=t.dataset.date;return[DL[dow(d)]+', '+brY(d),[{l:'Abrir este dia',f:()=>{ui.day=d;render()}},{l:'Ver o que contou na hora líquida',f:()=>dayLogModal(d)},...(on('agenda')?[{l:'Novo evento neste dia…',f:()=>evModal(null,d)},...S.agenda.filter(e=>e.data===d).map(e=>({l:'Editar “'+e.titulo+'”',f:()=>evModal(e.id)}))]:[]),{l:'Editar meta do dia',f:()=>{ui.day=d;render();metaModal()}},S.metaOv[d]!=null?{l:'Voltar a meta ao padrão',f:()=>{delete S.metaOv[d];save('core');render()}}:null,'-',...(isFolga(d)?[{l:'Tirar marcação de '+FN[FOLG()[d]].toLowerCase(),f:()=>{delete FOLG()[d];save('core');render()}}]:[{l:'Marcar como folga',f:()=>{FOLG()[d]='f';save('core');render();toast('Dia marcado como folga: o planejamento automático vai pulá-lo')}},{l:'Marcar como plantão',f:()=>{FOLG()[d]='p';save('core');render();toast('Dia marcado como plantão: o planejamento automático vai pulá-lo')}}])]]},
-  pal:t=>{const id=t.dataset.id;const a=act(id);if(!a)return null;return[a.name,[{l:'Editar atividade',f:()=>actModal(id)},ui.tab==='lousas'?{l:ui.brush===id?'Soltar pincel':'Usar como pincel',f:()=>{ui.brush=ui.brush===id?null:id;render()}}:null,
+  pal:t=>{const id=t.dataset.id;const a=act(id);if(!a)return null;return[a.name,[{l:'Editar atividade',f:()=>actModal(id)},(ui.tab==='rotina'&&ui.sub_rot==='rot')?{l:ui.brush===id?'Soltar pincel':'Usar como pincel',f:()=>{ui.brush=ui.brush===id?null:id;render()}}:null,
       {l:a.type==='prod'?'Tornar pessoal':'Tornar produtividade',f:()=>{a.type=a.type==='prod'?'pes':'prod';save('core');render()}},'-',{l:'Excluir atividade',d:1,f:()=>A.actDel({dataset:{id}})}]]},
   lchip:t=>{const l=S.lousas.find(x=>x.id===ui.edL);const c=t.dataset.cell,i=+t.dataset.i;const id=l?.grid[c]?.[i];const a=act(id);if(!a)return null;const tn=c.split('-')[1];
     return[a.name,[{l:'Copiar para todos os dias neste turno',f:()=>{for(let d=0;d<7;d++){const g=(l.grid[d+'-'+tn]||=[]);if(!g.includes(id))g.push(id)}l.upd=TODAY();save('core');render()}},
@@ -1537,7 +1572,10 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;co
   tipT=setTimeout(()=>{if(ctxEl||!document.contains(t))return;const h=f();if(!h)return;tipEl=document.createElement('div');tipEl.className='tipbox';tipEl.setAttribute('role','tooltip');tipEl.innerHTML=h;document.body.appendChild(tipEl);
     const r=t.getBoundingClientRect(),b=tipEl.getBoundingClientRect();let y=r.bottom+8;if(y+b.height>innerHeight-8)y=r.top-b.height-8;
     tipEl.style.left=Math.max(8,Math.min(r.left+r.width/2-b.width/2,innerWidth-b.width-8))+'px';tipEl.style.top=Math.max(8,y)+'px'},420)});
-document.addEventListener('pointerdown',hideTip,true);document.addEventListener('contextmenu',hideTip,true);window.addEventListener('scroll',hideTip,true);
+document.addEventListener('pointerdown',e=>{if(ui.qaOpen&&!e.target.closest('#qa')&&!e.target.closest('.ctx')){ui.qaOpen=false;const q=$('#qa');if(q)q.innerHTML=qaHTML()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.qaOpen){ui.qaOpen=false;const q=$('#qa');if(q)q.innerHTML=qaHTML()}});
+document.addEventListener('pointerdown',hideTip,true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-ctx=tab][data-k=rotina]');if(a&&ui.sub_rot&&ui.sub_rot!=='sem'){ui.sub_rot='sem';if(location.hash==='#rotina'){e.preventDefault();render()}}});document.addEventListener('contextmenu',hideTip,true);window.addEventListener('scroll',hideTip,true);
 
 /* ---------- revisão espaçada ---------- */
 const revInt=()=>{const a=(S.prefs.revInt||[1,7,30,90]).map(Number).filter(n=>n>0);return a.length?a:[1,7,30,90]};
@@ -1651,7 +1689,7 @@ function toastUndo(t){const e=document.createElement('div');e.className='toast';
 
 /* ---------- paleta de comandos ---------- */
 function palItems(){const L=[];TABS.filter(t=>tabOn(t[0])).forEach(([k,l])=>L.push({g:'Ir para',l,f:()=>{location.hash=k}}));
-  [['Nova tarefa',()=>taskModal()],['Nova prova',()=>provaModal()],['Novo evento na agenda',()=>evModal()],['Editar meta do dia',()=>metaModal()],['Planejar minha semana',()=>weekModal()],['Replanejar aulas atrasadas',()=>replanModal()],['Iniciar/pausar relógio',()=>ckToggle()],['Alternar modo claro/escuro',()=>KACT.theme()],['Desfazer última ação',undo],['Voltar para hoje',()=>KACT.today()],['Mostrar atalhos',helpModal]]
+  [['Nova tarefa',()=>taskModal()],['Nova prova',()=>provaModal()],['Novo evento na agenda',()=>evModal()],['Editar meta do dia',()=>metaModal()],['Planejar semana',()=>weekModal()],['Replanejar aulas atrasadas',()=>replanModal()],['Iniciar/pausar relógio',()=>ckToggle()],['Alternar modo claro/escuro',()=>KACT.theme()],['Desfazer última ação',undo],['Voltar para hoje',()=>KACT.today()],['Mostrar atalhos',helpModal]]
     .forEach(([l,f])=>L.push({g:'Ação',l,f}));
   allItems().forEach(c=>{const it=itemById(c.id);L.push({g:S.seen[c.id]?'Aula vista':'Aula',l:c.t,sub:it?.an,id:c.id,f:()=>{location.hash='conteudos';ui.cq=c.t;render()}})});
   S.provas.forEach(p=>L.push({g:'Prova',l:p.nome,f:()=>provaModal(p.id)}));S.agenda.forEach(e=>L.push({g:e.tipo==='Prova'?'Prova (agenda)':'Agenda',l:e.titulo,sub:brY(e.data),f:()=>evModal(e.id)}));myList().forEach(c=>L.push({g:'Programa',l:c.name,f:()=>{S.cronMode=c.id;save('conteudos');location.hash='conteudos';render()}}));S.tasks.forEach(k=>L.push({g:'Tarefa',l:k.name,f:()=>taskModal(k.id)}));
@@ -1733,7 +1771,7 @@ function pwDays(w){const T=TODAY();const W=S.prefs.perDayW||[];return DN.map((n,
 function pwSum(){const e=document.getElementById('pwSum');if(!e)return;let t=0;document.querySelectorAll('#pwD input[data-pd]:not([disabled])').forEach(x=>{const d=x.dataset.pd;const has=(S.plan[d]||[]).filter(y=>!S.seen[y]&&itemById(y)).length;t+=Math.max(0,Math.round(num(x.value))-has)});e.innerHTML=t?`até <b>${t}</b> ${t===1?'aula nova':'aulas novas'}`:'<span class="mut">nenhuma aula nova</span>'}
 function weekModal(){const t=TODAY();const w0=wk(ui.day<t?t:ui.day);
   const opts=[w0,addD(w0,7)];
-  modal(`<h2>Planejar minha semana</h2><p class="mut sm" style="margin:0">Pega as próximas aulas não vistas e ainda não planejadas do programa aberto e distribui pelos dias escolhidos.</p>
+  modal(`<h2>Planejar semana</h2><p class="mut sm" style="margin:0">Pega as próximas aulas não vistas e ainda não planejadas do programa aberto e distribui pelos dias escolhidos.</p>
   <label class="f">Semana<select id="pwW" data-ch="pwW">${opts.map((w,i)=>`<option value="${w}">${i?'Próxima':'Esta'} semana · ${br(w)} a ${br(addD(w,6))}</option>`).join('')}</select></label>
   <div class="f">Aulas em cada dia <span class="mut" style="font-weight:500">(0 = não planejar nesse dia; a conta inclui o que já está planejado)</span><div class="pwd" id="pwD">${pwDays(w0)}</div>
   <div class="pwall"><span class="mut sm">Mesma quantidade em todos:</span><input type="number" id="pwAll" min="0" max="20" value="${S.prefs.perDay||3}" aria-label="Quantidade para todos os dias"><button class="btn s" data-act="pwAll">Aplicar</button><span class="sm" id="pwSum" style="margin-left:auto"></span></div></div>
@@ -1965,7 +2003,8 @@ const A={
   dayLog:t=>dayLogModal(t.dataset.date||ui.day),
   dayLogDel:t=>{const d=ui._dl;dayLogDel(d,t.dataset.k);render();dayLogModal(d);toastUndo('Registro removido')},
   dayLogClear:()=>{const d=ui._dl;confirmBox('Apagar todos os registros e blocos de '+br(d)+'?',()=>{delete S.logs[d];delete S.tblk[d];save('logs');mclose();render();toastUndo('Registros do dia apagados')})},
-  lnkAdd:()=>lnkModal(),lnkDelM:()=>{const id=ui._lnk;mclose();if(id)lnkDel(id)},
+  qaT:()=>{ui.qaOpen=!ui.qaOpen;render()},
+  lnkAdd:()=>{ui.qaOpen=false;lnkModal()},lnkDelM:()=>{const id=ui._lnk;mclose();if(id)lnkDel(id)},
   paAdd:()=>{$('#paRows').insertAdjacentHTML('beforeend',paRow(''));const r=$('#paRows').lastElementChild;r&&r.querySelector('.pan').focus()},
   paDel:t=>{t.closest('.arow')?.remove()},
   akPull:()=>ankiPull(true),akPullM:()=>{mclose();ankiPull(true)},akHelp:()=>akHelpModal(),akCfg:()=>akCfgModal(),
@@ -2039,7 +2078,7 @@ const A={
   theme:t=>{S.prefs.theme=t.dataset.v;save('core');render()},
   metaEdit:metaModal,
   mvClear:()=>{delete S.metaOv[ui.day];save('core');mclose();render()},
-  mvAll:()=>{const l=lousaFor(ui.day);if(!l)return;const v=num($('#mh').value);if(l.porTurno){toast('Essa rotina usa meta por turno — edite em Minhas rotinas');return}l.metaDia[dow(ui.day)]=v;l.upd=TODAY();delete S.metaOv[ui.day];save('core');mclose();render()},
+  mvAll:()=>{const l=lousaFor(ui.day);if(!l)return;const v=num($('#mh').value);if(l.porTurno){toast('Essa rotina usa meta por turno — edite em Rotinas');return}l.metaDia[dow(ui.day)]=v;l.upd=TODAY();delete S.metaOv[ui.day];save('core');mclose();render()},
   ovAdd:()=>{const d=$('#ovD').value;if(!d)return;S.metaOv[d]=num($('#ovH').value);save('core');render();toast('Meta definida para '+br(d))},
   ovDel:t=>{delete S.metaOv[t.dataset.d];save('core');render()},
   bkCopy:()=>{const txt=JSON.stringify(S);navigator.clipboard.writeText(txt).then(()=>toast('Backup copiado')).catch(()=>{$('#bk').value=txt;$('#bk').select()})},
