@@ -1999,9 +1999,10 @@ function ckTick(){const sh=fmtClk(ckShown()),fr=ckFrac();const big=$('#ckBig');i
   if(tt)tt.textContent='Relógio'+lab;ckFav(sh,fr)}
 let favKey='',favDef=null;
 function cssCol(v){const e=document.createElement('i');e.style.color='var('+v+')';e.style.display='none';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c||'#4f7cff'}
-function ckFav(sh,fr){const link=document.querySelector('link[rel=icon]');if(!link)return;if(favDef==null)favDef=link.getAttribute('href');
+function setFav(href){document.querySelectorAll('link[rel~=icon]').forEach(l=>l.remove());const l=document.createElement('link');l.rel='icon';l.type='image/png';l.href=href;document.head.appendChild(l)}
+function ckFav(sh,fr){if(favDef==null){const l0=document.querySelector('link[rel~=icon]');favDef=l0?l0.getAttribute('href'):'icon-192.png'}
   const act=CK.run||ckEl()>0;const ph=CK.phase;const bn=document.querySelectorAll('.bnav a[href="#relogio"],.vtabs a[href="#relogio"]');bn.forEach(a=>{a.dataset.ph=act?(CK.run?(ph==='study'?'study':'break'):'paused'):''});
-  if(!act){if(favKey){favKey='';link.setAttribute('href',favDef);document.title='mystdy.me'}return}
+  if(!act){if(favKey){favKey='';setFav(favDef);document.title='mystdy.me'}return}
   const key=ph+'|'+CK.run+'|'+Math.round(fr*40)+'|'+sh;if(key===favKey)return;favKey=key;
   document.title=(CK.run?'':'⏸ ')+sh+' · '+(PHN[ph]||'Estudo')+' — mystdy.me';
   const col=!CK.run?'#8a8f98':cssCol(ph==='study'?'--b':'--g');
@@ -2009,7 +2010,7 @@ function ckFav(sh,fr){const link=document.querySelector('link[rel=icon]');if(!li
   x.lineWidth=8;x.strokeStyle='rgba(127,127,127,.35)';x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.stroke();
   x.strokeStyle=col;x.lineCap='round';x.beginPath();x.arc(32,32,26,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.02,fr||0));x.stroke();
   x.fillStyle=col;if(!CK.run){x.fillRect(22,20,7,24);x.fillRect(35,20,7,24)}else if(ph==='study'){x.beginPath();x.arc(32,32,11,0,Math.PI*2);x.fill()}else{x.beginPath();x.moveTo(24,20);x.lineTo(44,32);x.lineTo(24,44);x.closePath();x.globalAlpha=.0;x.fill();x.globalAlpha=1;x.font='bold 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('☕',32,34)}
-  try{link.setAttribute('href',c.toDataURL('image/png'))}catch(e){}}
+  try{setFav(c.toDataURL('image/png'))}catch(e){}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ckP().view==='foco'){setCkP({view:ckBack()});ckRender();render()}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ckP().view==='foco'){setCkP({view:ckBack()});ckRender();render()}});
 
