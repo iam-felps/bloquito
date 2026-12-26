@@ -158,7 +158,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .modal.w{width:min(860px,100%)}
 .mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
-.arow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:8px;align-items:center}
+.arow{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 32px;gap:8px;align-items:center;margin-bottom:6px}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
 .colors label{width:32px;height:32px;border-radius:50%;background:var(--c);cursor:pointer;display:grid;place-items:center}
 .colors input{position:absolute;opacity:0}.colors input:checked+span::after{content:"✓";color:#fff;font-weight:800}
@@ -543,7 +543,8 @@ const metaWeek=w=>{let m=0;for(let i=0;i<7;i++)m+=metaDay(addD(w,i));return m};
 function doneDay(date,onlyTurn){const L=S.logs[date]||{};let m=0;for(const k in L){const[t,id]=k.split(':');const a=act(id);if(a&&a.type==='prod'&&(!onlyTurn||t===onlyTurn))m+=L[k].m||0}return m}
 const doneWeek=w=>{let m=0;for(let i=0;i<7;i++)m+=doneDay(addD(w,i));return m};
 const pcls=p=>p==null?'z':p>=S.faixas.g?'g':p>=S.faixas.y?'y':'r';
-function provaCalc(p){let a=0,t=0;for(const k of S.areas){const x=p.areas?.[k];if(x&&num(x.t)){a+=num(x.a);t+=num(x.t)}}
+function provaAreas(){const o=[...S.areas];(S.provas||[]).forEach(p=>(p.alist||Object.keys(p.areas||{})).forEach(k=>{if(k&&!o.includes(k)&&p.areas?.[k]&&num(p.areas[k].t))o.push(k)}));return o}
+function provaCalc(p){let a=0,t=0;for(const k of Object.keys(p.areas||{})){const x=p.areas?.[k];if(x&&num(x.t)){a+=num(x.a);t+=num(x.t)}}
   if(!t){a=num(p.acertos);t=num(p.total)}const pct=t?a/t*100:null;
   return{a,t,pct}}
 function areaCalc(p,k){const x=p.areas?.[k];if(!x||!num(x.t))return null;const pct=num(x.a)/num(x.t)*100;
@@ -804,7 +805,7 @@ function vCal(){
 
 function provList(){let p=S.provas.slice();const q=ui.pq.toLowerCase();if(q)p=p.filter(x=>(x.nome||'').toLowerCase().includes(q));
   if(ui.pFrom)p=p.filter(x=>x.data>=ui.pFrom);if(ui.pTo)p=p.filter(x=>x.data<=ui.pTo);return p}
-function vProvas(){
+function vProvas(){const PA=provaAreas();
   const p=provList();
   let h=`<div class="hd"><div><h2>Provas</h2><p class="mut sm" style="margin:4px 0 0">Nota por grande área. Botão direito numa prova para editar, comentar ou excluir.</p></div>
   <div class="sp"><button class="btn s" data-act="faixas">Faixas de cor</button><button class="btn p" data-act="pEdit">+ Adicionar prova</button></div></div>
@@ -814,9 +815,9 @@ function vProvas(){
   if(ui.pv==='tabela'){
     const so={data:(a,b)=>a.data<b.data?1:-1,nota:(a,b)=>(provaCalc(b).pct??-1)-(provaCalc(a).pct??-1)}[ui.pSort]||((a,b)=>a.data<b.data?1:-1);p.sort(so);
     h+=`<div class="hd" style="margin:0 0 8px"><label class="f" style="width:200px">Ordenar<select data-ch="pSort"><option value="data">Data</option><option value="nota" ${ui.pSort==='nota'?'selected':''}>Nota</option></select></label></div>
-    <div class="tw"><table><thead><tr><th>Prova</th><th>Data</th><th class="n">Q</th><th class="n">Tempo</th>${S.areas.map(a=>`<th class="n">${esc(a)}</th>`).join('')}<th class="n">Nota</th><th></th></tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>Prova</th><th>Data</th><th class="n">Q</th><th class="n">Tempo</th>${PA.map(a=>`<th class="n">${esc(a)}</th>`).join('')}<th class="n">Nota</th><th></th></tr></thead><tbody>
     ${p.map(x=>{const c=provaCalc(x);return `<tr data-ctx="prova" data-id="${x.id}"><td><b>${esc(x.nome)}</b><br><span class="mut sm">${esc(x.tipo||'')}</span></td><td class="n">${brY(x.data)}</td><td class="n">${c.t||'—'}</td><td class="n">${x.tempo?fmtM(x.tempo):'—'}</td>
-      ${S.areas.map(a=>{const r=areaCalc(x,a);return `<td class="n">${r?`<span class="sc ${pcls(r.pct)}" title="${Math.round(r.pct)}%">${r.a}/${r.t}</span>`:'<span class="mut">—</span>'}</td>`}).join('')}
+      ${PA.map(a=>{const r=areaCalc(x,a);return `<td class="n">${r?`<span class="sc ${pcls(r.pct)}" title="${Math.round(r.pct)}%">${r.a}/${r.t}</span>`:'<span class="mut">—</span>'}</td>`}).join('')}
       <td class="n"><span class="sc ${pcls(c.pct)}">${c.pct!=null?c.pct.toFixed(1)+'%':'—'}</span></td>
       <td class="n"><button class="btn s" data-act="pCom" data-id="${x.id}" aria-label="Comentários">💬 ${(x.coms||[]).length}</button></td></tr>`}).join('')}
     </tbody></table></div><p class="mut sm">Passe o mouse sobre uma área para ver o %. Mostrando ${p.length} de ${S.provas.length}.</p>`}
@@ -824,14 +825,14 @@ function vProvas(){
     p.sort((a,b)=>a.data<b.data?-1:1);const labels=p.map(x=>x.nome);const C=['#2563eb','#e5484d','#db2777','#0891b2','#16a34a','#f59e0b','#7c3aed','#64748b'];
     if(p.length<2)return h+`<div class="empty">Os gráficos aparecem a partir de 2 provas.</div>`;
     {
-      const ser=[{name:'Geral',c:'var(--ink)',w:3,v:p.map(x=>provaCalc(x).pct)},...S.areas.map((a,i)=>({name:a,c:C[i%8],v:p.map(x=>areaCalc(x,a)?.pct??null),trend:false}))];
+      const ser=[{name:'Geral',c:'var(--ink)',w:3,v:p.map(x=>provaCalc(x).pct)},...PA.map((a,i)=>({name:a,c:C[i%8],v:p.map(x=>areaCalc(x,a)?.pct??null),trend:false}))];
       h+=`<div class="card"><h3>Desempenho geral e por área</h3><div class="legend">${ser.map(s=>`<span><i style="--c:${s.c}"></i>${esc(s.name)}</span>`).join('')}</div><div class="fig" id="ch0"></div></div>`;
       afterView.push(()=>lineChart($('#ch0'),{series:ser,labels,yMin:0,yMax:100,unit:'%',refs:[{y:S.faixas.g,label:'verde ≥'+S.faixas.g+'%',c:'var(--g)'}]}));
-      h+=`<div class="g2" style="margin-top:12px">${S.areas.map((a,i)=>`<div class="card"><h3>${esc(a)} — tendência</h3><div class="fig s" id="cha${i}"></div></div>`).join('')}</div>`;
-      S.areas.forEach((a,i)=>afterView.push(()=>lineChart($('#cha'+i),{series:[{name:a,c:C[i%8],v:p.map(x=>areaCalc(x,a)?.pct??null)}],labels,yMin:0,yMax:100,unit:'%',trend:true})));
+      h+=`<div class="g2" style="margin-top:12px">${PA.map((a,i)=>`<div class="card"><h3>${esc(a)} — tendência</h3><div class="fig s" id="cha${i}"></div></div>`).join('')}</div>`;
+      PA.forEach((a,i)=>afterView.push(()=>lineChart($('#cha'+i),{series:[{name:a,c:C[i%8],v:p.map(x=>areaCalc(x,a)?.pct??null)}],labels,yMin:0,yMax:100,unit:'%',trend:true})));
     }}
   else{
-    let A=0,T=0;const ps=p.slice().sort((a,b)=>a.data<b.data?-1:1);const rows=S.areas.map(a=>{let x=0,t=0;p.forEach(q=>{const r=areaCalc(q,a);if(r){x+=r.a;t+=r.t}});A+=x;T+=t;const v=ps.map(q=>areaCalc(q,a)?.pct).filter(v=>v!=null);const k=Math.min(3,Math.floor(v.length/2));const tr=k?v.slice(-k).reduce((s,x)=>s+x,0)/k-v.slice(-2*k,-k).reduce((s,x)=>s+x,0)/k:null;return{a,x,t,pct:t?x/t*100:null,tr,v}});
+    let A=0,T=0;const ps=p.slice().sort((a,b)=>a.data<b.data?-1:1);const rows=PA.map(a=>{let x=0,t=0;p.forEach(q=>{const r=areaCalc(q,a);if(r){x+=r.a;t+=r.t}});A+=x;T+=t;const v=ps.map(q=>areaCalc(q,a)?.pct).filter(v=>v!=null);const k=Math.min(3,Math.floor(v.length/2));const tr=k?v.slice(-k).reduce((s,x)=>s+x,0)/k-v.slice(-2*k,-k).reduce((s,x)=>s+x,0)/k:null;return{a,x,t,pct:t?x/t*100:null,tr,v}});
     const weak=rows.filter(r=>r.pct!=null).sort((a,b)=>a.pct-b.pct)[0];
     h+=`<div class="kpis"><div class="kpi"><span>Provas</span><b>${p.length}</b></div><div class="kpi"><span>Questões feitas</span><b>${T}</b></div><div class="kpi"><span>Acerto geral</span><b>${T?(A/T*100).toFixed(1)+'%':'—'}</b></div><div class="kpi"><span>Área para pulsar</span><b style="font-size:22px">${weak?esc(weak.a):'—'}</b></div></div>
     <div class="card">${rows.map(r=>`<div class="hrow"><b>${esc(r.a)}</b><div class="bar"><i style="width:${r.pct||0}%;background:var(--${pcls(r.pct)==='z'?'mut':pcls(r.pct)})"></i></div><span class="n" style="text-align:right">${r.pct!=null?r.pct.toFixed(1)+'%':'—'} <span class="mut sm">${r.x}/${r.t}</span></span></div>`).join('')}</div>
@@ -1012,18 +1013,30 @@ function actModal(id){const a=id?act(id):{name:'',color:COLORS[0],type:'prod'};
     if(id)Object.assign(a,{name:n,color:c,type:tp});else S.acts.push({id:uid(),name:n,color:c,type:tp});save('core');mclose();render()})}
 function textModal(title,label,val,fn){modal(`<h2>${esc(title)}</h2><label class="f">${esc(label)}<input type="text" id="tx" value="${esc(val)}" maxlength="60"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{const v=$('#tx').value.trim();if(!v)return;fn(v);mclose();render()})}
 function provaModal(id){const p=id?S.provas.find(x=>x.id===id):{nome:'',data:TODAY(),tipo:'Prova na íntegra',tempo:0,areas:{},media:'',dp:'',erros:''};
-  const ar=S.areas.map((a,i)=>{const x=p.areas?.[a]||{};return `<div class="arow"><b class="sm">${esc(a)}</b><input type="number" min="0" placeholder="acertos" aria-label="Acertos ${esc(a)}" id="pa${i}" value="${x.a??''}"><input type="number" min="0" placeholder="total" aria-label="Total ${esc(a)}" id="pt${i}" value="${x.t??''}"></div>`}).join('');
+  const al=id?(p.alist||Object.keys(p.areas||{})):(S.prefs.lastPA&&S.prefs.lastPA.length?S.prefs.lastPA:S.areas);
+  const ar=al.map(a=>paRow(a,p.areas?.[a])).join('');
+  const sets=[];const seen=new Set();const addSet=(n,l)=>{const k=l.join('|');if(l.length&&!seen.has(k)){seen.add(k);sets.push([n,l])}};addSet('Grandes áreas padrão',S.areas);
+  S.provas.slice().sort((x,y)=>x.data<y.data?1:-1).forEach(q=>{if(q.id!==id)addSet(q.nome,q.alist||Object.keys(q.areas||{}))});ui._paSets=sets;
   modal(`<h2>${id?'Editar':'Adicionar'} prova</h2>
   <div class="g3"><label class="f" style="grid-column:1/-1">Nome da prova<input type="text" id="pn" value="${esc(p.nome)}" placeholder="ex.: USP-SP 2026"></label>
   <label class="f">Data<input type="date" id="pdt" value="${p.data}"></label><label class="f">Tipo<select id="ptp">${['Prova na íntegra','Simulado','Teste de questões'].map(o=>`<option ${o===p.tipo?'selected':''}>${o}</option>`).join('')}</select></label>
   <label class="f">Tempo (h)<input type="number" min="0" id="th" value="${Math.floor((p.tempo||0)/60)}"></label><label class="f">Tempo (min)<input type="number" min="0" max="59" id="tm" value="${(p.tempo||0)%60}"></label></div>
-  <h3>Acertos por grande área</h3><div class="arow mut sm"><span></span><span>Acertos</span><span>Questões</span></div>${ar}
+  <div class="h3row" style="margin-top:6px"><h3>Áreas desta prova</h3>${sets.length>1?`<select id="paSet" aria-label="Copiar áreas de outra prova" style="width:auto;max-width:55%"><option value="">Usar as áreas de…</option>${sets.map(([n,l],i)=>`<option value="${i}">${esc(n)} (${l.length})</option>`).join('')}</select>`:''}</div>
+  <p class="mut sm" style="margin:0 0 6px">Edite os nomes, remova ou adicione áreas conforme a prova. Áreas sem total ficam de fora.</p>
+  <div class="arow pah mut sm"><span>Área</span><span>Acertos</span><span>Questões</span><span></span></div><div id="paRows">${ar}</div>
+  <button class="btn s" type="button" data-act="paAdd" style="margin-top:6px">+ Adicionar área</button>
   <label class="f">Questões erradas / temas<textarea id="per" placeholder="41 – RCIU; 53 e 57 – sangramento uterino anormal">${esc(p.erros||'')}</textarea></label>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar prova</button></div>`,'w',()=>{
     const nome=$('#pn').value.trim();if(!nome){toast('Dê um nome à prova');return}const areas={};
-    S.areas.forEach((a,i)=>{const t=$('#pt'+i).value;if(t!=='')areas[a]={a:num($('#pa'+i).value),t:num(t)}});
-    const o={nome,data:$('#pdt').value||TODAY(),tipo:$('#ptp').value,tempo:num($('#th').value)*60+num($('#tm').value),areas,erros:$('#per').value};
-    if(id)Object.assign(p,o);else S.provas.push({id:uid(),coms:[],...o});save('provas');mclose();render()})}
+    const alist=[];let bad='';document.querySelectorAll('#paRows .arow').forEach(r=>{const n=r.querySelector('.pan').value.trim();if(!n)return;if(alist.some(x=>norm(x)===norm(n))){bad=n;return}alist.push(n);const t=r.querySelector('.pat').value,a=r.querySelector('.paa').value;
+      if(t!==''){if(num(a)>num(t))bad=bad||('acertos maiores que o total em '+n);areas[n]={a:num(a),t:num(t)}}});
+    if(bad){toast(bad.startsWith('acertos')?'Confira: '+bad:'A área “'+bad+'” aparece duas vezes');return}
+    S.prefs.lastPA=alist;
+    const o={nome,data:$('#pdt').value||TODAY(),tipo:$('#ptp').value,tempo:num($('#th').value)*60+num($('#tm').value),areas,alist,erros:$('#per').value};
+    if(id)Object.assign(p,o);else S.provas.push({id:uid(),coms:[],...o});save('provas','core');mclose();render()});
+  const sel=document.getElementById('paSet');if(sel)sel.onchange=()=>{const st=ui._paSets[+sel.value];if(!st)return;const cur={};document.querySelectorAll('#paRows .arow').forEach(r=>{const n=r.querySelector('.pan').value.trim();if(n)cur[norm(n)]={a:r.querySelector('.paa').value,t:r.querySelector('.pat').value}});
+    $('#paRows').innerHTML=st[1].map(a=>paRow(a,cur[norm(a)])).join('');sel.value=''}}
+function paRow(a,x){x=x||{};return `<div class="arow"><input type="text" class="pan" value="${esc(a)}" placeholder="Nome da área" aria-label="Nome da área"><input type="number" min="0" class="paa" placeholder="acertos" aria-label="Acertos" value="${x.a??''}"><input type="number" min="0" class="pat" placeholder="total" aria-label="Total de questões" value="${x.t??''}"><button class="ib" type="button" data-act="paDel" aria-label="Remover área" data-tip="Remover área">×</button></div>`}
 function comModal(id){const p=S.provas.find(x=>x.id===id);if(!p)return;p.coms=p.coms||[];
   modal(`<h2>Comentários · ${esc(p.nome)}</h2>${p.erros?`<div class="sum"><b>Erros registrados</b><span style="white-space:pre-wrap">${esc(p.erros)}</span></div>`:''}
   ${p.coms.map((c,i)=>`<div class="sum"><span class="mut sm">${esc(c.d)}</span><span style="white-space:pre-wrap">${esc(c.t)}</span><button class="btn s d" style="justify-self:start" data-act="comDel" data-id="${id}" data-i="${i}">Excluir</button></div>`).join('')}
@@ -1303,7 +1316,7 @@ function vConfig(){
    ${myList().map(c=>{const ids=cronItemIds(c);return `<div class="lrow" data-ctx="cron" data-id="${esc(c.id)}"><span>${esc(c.name)}</span><span class="mut sm">${c.date?'prova em '+br(c.date)+' · ':''}${c.areas.length} ${c.areas.length===1?'área':'áreas'} · ${ids.length} ${ids.length===1?'tema':'temas'} · ${ids.filter(i=>S.seen[i]).length} vistos</span><span style="margin-inline-start:auto"><button class="btn s" data-act="progEdit" data-id="${esc(c.id)}">Editar</button> <button class="btn s" data-act="cronRestore" data-id="${esc(c.id)}">Restaurar</button> <button class="btn s d" data-act="cronDel" data-id="${esc(c.id)}">Excluir</button></span></div>`}).join('')||'<p class="mut sm" style="margin:0">Nenhum programa próprio ainda.</p>'}
    <p class="mut sm" style="margin:8px 0 0">Restaurar um programa próprio apaga as áreas, blocos e temas dele e o deixa vazio.</p>
    <div class="mrow" style="justify-content:flex-start;margin-top:10px"><button class="btn s" data-act="csvExport">Exportar programa aberto (CSV)</button><button class="btn s" data-act="csvImport">Importar CSV como novo programa</button><button class="btn s" data-act="progExport" data-tip="Guarda o programa aberto completo (áreas, blocos, datas, prioridades e links) num arquivo">Exportar programa aberto (arquivo)</button><button class="btn s" data-act="progImport">Importar programa (arquivo)</button><input type="file" id="progFile" accept=".json,application/json" hidden></div></section>
-  <section class="card"><h3>Provas</h3><label class="f">Grandes áreas (separe por vírgula)<input type="text" value="${esc(S.areas.join(', '))}" data-ch="areas"></label>
+  <section class="card"><h3>Provas</h3><label class="f">Áreas padrão das provas (separe por vírgula; cada prova pode ter as suas)<input type="text" value="${esc(S.areas.join(', '))}" data-ch="areas"></label>
    <div class="g3" style="margin-top:10px"><label class="f">Amarelo a partir de (%)<input type="number" value="${S.faixas.y}" data-ch="faixa" data-k="y"></label><label class="f">Verde a partir de (%)<input type="number" value="${S.faixas.g}" data-ch="faixa" data-k="g"></label></div></section>`,
   dados:`
   ${syHTML()}
@@ -1697,7 +1710,7 @@ function qModal(id){const c=itemById(id);if(!c)return;const L=S.qs[id]||[];const
 function weakData(){const byA={};for(const id in S.qs){const c=itemById(id);if(!c)continue;const q=qOf(id);if(!q.f)continue;const k=c.an||'Sem área';const o=byA[k]||={f:0,a:0,ids:[]};o.f+=q.f;o.a+=q.a;o.ids.push({id,pct:q.pct,f:q.f})}
   for(const q of S.qlog||[]){const k=Object.keys(byA).find(x=>norm(x)===norm(q.ar||'Sem área'))||(q.ar||'Sem área');const o=byA[k]||={f:0,a:0,ids:[]};o.f+=q.f;o.a+=q.a}
   const qa=Object.entries(byA).filter(([,o])=>o.f>=10).map(([k,o])=>({k,pct:o.a/o.f*100,n:o.f,src:'q',ids:o.ids.sort((a,b)=>a.pct-b.pct).map(x=>x.id)}));
-  const pv=S.areas.map(a=>{let x=0,t=0;const L=S.provas.slice().sort((p,q)=>p.data<q.data?-1:1);L.forEach(q=>{const r=areaCalc(q,a);if(r){x+=r.a;t+=r.t}});return{k:a,pct:t?x/t*100:null,n:t,src:'p'}}).filter(r=>r.pct!=null&&r.n>=10);
+  const pv=provaAreas().map(a=>{let x=0,t=0;const L=S.provas.slice().sort((p,q)=>p.data<q.data?-1:1);L.forEach(q=>{const r=areaCalc(q,a);if(r){x+=r.a;t+=r.t}});return{k:a,pct:t?x/t*100:null,n:t,src:'p'}}).filter(r=>r.pct!=null&&r.n>=10);
   return{qa:qa.sort((a,b)=>a.pct-b.pct).slice(0,3),pv:pv.sort((a,b)=>a.pct-b.pct).slice(0,3)}}
 function weakCard(){const W=weakData();if(!W.qa.length&&!W.pv.length)return '';
   const row=r=>`<div class="lrow"><span><b>${esc(r.k)}</b></span><span class="mut sm">${r.src==='q'?'questões por tema':'provas e simulados'} · ${r.n} questões</span><span class="sc ${pcls(r.pct)}" style="margin-inline-start:auto">${Math.round(r.pct)}%</span>${r.src==='q'&&r.ids.length?`<button class="btn s" data-act="weakPlan" data-k="${esc(r.k)}" data-tip="Planeja os 3 temas com menor acerto dessa área nos próximos dias de estudo">Planejar revisão</button>`:''}</div>`;
@@ -1900,6 +1913,8 @@ const A={
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
   rmode:t=>{ui.rmode=t.dataset.v;render()},
   seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},
+  paAdd:()=>{$('#paRows').insertAdjacentHTML('beforeend',paRow(''));const r=$('#paRows').lastElementChild;r&&r.querySelector('.pan').focus()},
+  paDel:t=>{t.closest('.arow')?.remove()},
   akPull:()=>ankiPull(true),akPullM:()=>{mclose();ankiPull(true)},akHelp:()=>akHelpModal(),akCfg:()=>akCfgModal(),
   akOpenT:()=>{ui.akOpen=!ui.akOpen},
   akCopyO:t=>{navigator.clipboard.writeText(t.dataset.v).then(()=>toast('Endereço copiado')).catch(()=>toast(t.dataset.v))},
