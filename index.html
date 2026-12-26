@@ -319,7 +319,7 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .tkcl{display:grid;gap:8px}
 .tkcard{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;cursor:grab}.tkcard:hover{border-color:color-mix(in srgb,var(--b) 40%,var(--ln))}.tkcard.drg{opacity:.4}
 .tkcard .tkc{margin-top:1px}.tkcard.p1{--pc:#e5484d}.tkcard.p2{--pc:#f5a524}.tkcard.p3{--pc:#3e8ef7}.tkcard.ok .tkc{background:var(--pc,var(--g));border-color:var(--pc,var(--g))}.tkcard.ok .tkn b{text-decoration:line-through;color:var(--mut)}
-.tkcard .tkn small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}.tkcard .tkn small svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}.tkno{opacity:.85}
+.tkcard .tkn small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}.tkcard .tkn small svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}.tkno{opacity:.85}.tkcard .tkn small.tkod{color:var(--r)}.tkcard .tkn small.tkt{color:var(--b)}
 .tkab{width:100%;padding:10px;border-radius:12px;border:0;background:var(--sf2);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer}.tkab:hover{background:var(--bs);color:var(--b)}
 .tknew .tkab{background:none;border:1.5px dashed var(--ln);color:var(--mut);margin-top:42px}
 .tkcadd{display:grid;gap:8px;padding:10px;background:var(--sf);border:1px solid var(--b);border-radius:12px}.tkcadd>div{display:flex;gap:6px;justify-content:flex-end}
@@ -334,7 +334,7 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .wkacc .wcol input,.wkacc .wcol select{display:none}
 @media(max-width:900px){.seg{display:flex;width:100%}.seg button{flex:1 1 0;min-width:0;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg .sgl{display:none}.seg .sgs{display:inline}
  .tkboard{grid-auto-columns:calc(100% - 28px);scroll-snap-type:x mandatory;margin:0 -2px}.tkdots{display:flex;justify-content:center;gap:6px;margin-top:4px}.tkdots i{width:6px;height:6px;border-radius:50%;background:var(--ln);font-style:normal;font-size:10px;line-height:6px;color:var(--mut);display:grid;place-items:center}.tkdots i:last-child{background:none;width:8px}.tkdots i.on{background:var(--ink)}.tknew .tkab{margin-top:0}}
-.pbbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbpre{border-style:dashed}.pbnew{border:1px dashed var(--ln);border-radius:9px;width:30px;height:30px}.dprl{display:grid;gap:6px;margin:6px 0}.dprw{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.2fr) 118px 118px 30px;gap:6px;align-items:center}.dprw select,.dprw input{min-width:0}@media(max-width:600px){.dprw{grid-template-columns:1fr 1fr 30px}.dprw .dpT{grid-column:1/3}.dprw .dpS,.dprw .dpE{grid-row:2}}
+.tdst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}.tdst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.tdst.busy svg{animation:spin 1s linear infinite}.tdst.ok{color:var(--g)}.tdst.off,.tdst.err,.tdst.auth{color:var(--r)}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:600px){.tdst span{display:none}}.pbbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbpre{border-style:dashed}.pbnew{border:1px dashed var(--ln);border-radius:9px;width:30px;height:30px}.dprl{display:grid;gap:6px;margin:6px 0}.dprw{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.2fr) 118px 118px 30px;gap:6px;align-items:center}.dprw select,.dprw input{min-width:0}@media(max-width:600px){.dprw{grid-template-columns:1fr 1fr 30px}.dprw .dpT{grid-column:1/3}.dprw .dpS,.dprw .dpE{grid-row:2}}
 .tbs{display:grid;gap:12px;align-content:start}.tbs .card{padding:12px 14px}
 .dsum .dsr{display:flex;align-items:center;gap:12px}.dsum .dsr b{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}.dsum .dsr span{font-size:12px;color:var(--mut)}
 .dsg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dsg b{font-size:17px;font-weight:800;display:block}.dsg span{font-size:11.5px;color:var(--mut)}
@@ -690,7 +690,7 @@ const STICO={busy:'<path d="M12 3a9 9 0 1 0 9 9" class="spin"/>',cloud:'<path d=
   local:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/><path d="M9.5 10.5l1.8 1.8 3.2-3.2"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',off:'<path d="M7 18h10a4 4 0 0 0 1.5-7.7M6.1 9.5A4.25 4.25 0 0 0 7 18"/><path d="M4 4l16 16"/>'};
 const setStat=t=>{const el=$('#stat');if(!el)return;const n=norm(t);const k=/…|\.\.\./.test(t)?'busy':/erro|invalido|vencido|nao encontrad/.test(n)?'warn':/sem conexao/.test(n)?'off':/sincronizado|nuvem/.test(n)?'cloud':'local';
   el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${STICO[k]}</svg>`;el.dataset.tip=t;el.setAttribute('aria-label',t);el.setAttribute('role','status');el.className='stat st-'+k};
-function save(...docs){if(typeof snapPush==='function')snapPush();if(!undoLockSafe())lastSaveT=Date.now();docs.forEach(d=>dirty.add(d));lsWrite();mirrorState();
+function save(...docs){if(docs.includes('core')&&typeof tdDiff==='function')try{tdDiff()}catch(e){console.error(e)}if(typeof snapPush==='function')snapPush();if(!undoLockSafe())lastSaveT=Date.now();docs.forEach(d=>dirty.add(d));lsWrite();mirrorState();
   if(sy)setSyPend([...syPend(),...docs]);clearTimeout(saveT);setStat('Salvando…');saveT=setTimeout(flush,sy?2500:600)}
 async function flush(){
   if(sy)return syFlush();
@@ -848,7 +848,7 @@ const tDays=k=>Array.isArray(k.days)&&k.days.length?k.days:ALLD;
 const TORD={m:0,t:1,n:2,'':3};const TNAME={m:'Manhã',t:'Tarde',n:'Noite'};
 const tDue=(k,d)=>{if(k.mode==='once')return k.date===d;const mv=k.mv||{};if(Object.values(mv).includes(d))return true;if(d in mv)return false;return tDays(k).includes(dow(d))};
 const tOrig=(k,d)=>{const mv=k.mv||{};for(const o in mv)if(mv[o]===d)return o;return d};
-const dueOn=d=>S.tasks.filter(k=>tDue(k,d)).sort((a,b)=>TORD[a.turn||'']-TORD[b.turn||'']);
+const dueOn=d=>TK().filter(k=>tDue(k,d)).sort((a,b)=>TORD[a.turn||'']-TORD[b.turn||'']);
 const schedLabel=k=>(k.mode==='once'?'Pontual · '+(k.date?DN[dow(k.date)]+', '+br(k.date):'sem data'):daysLabel(k))+(k.turn?' · '+TNAME[k.turn]:'');
 const taskDone=(k,d)=>(S.taskLog[d]||[]).includes(k.id);
 const daysLabel=k=>{const a=tDays(k).slice().sort();if(a.length===7)return'Todos os dias';if(a.join()==='0,1,2,3,4')return'Seg a sex';if(a.join()==='5,6')return'Fins de semana';return a.map(i=>DN[i]).join(', ')};
@@ -1262,7 +1262,7 @@ function vCal(){
   let start=wk(first);const last=iso(new Date(y,mo,0));let h='';let tot=0,met=0,bal=0,daysM=0,daysOk=0;
   const LY=calLay();const EV={};S.agenda.forEach(e=>{const pv=e.tipo==='Prova';if(pv?LY.prova:(LY.ev&&on('agenda')))(EV[e.data]||=[]).push({t:e.titulo,c:pv?'pv':'',tip:e.tipo+': '+e.titulo+(e.nota?' · '+e.nota:'')})});
   if(LY.prova&&on('provas'))(S.provas||[]).forEach(p=>{if(p.data&&!(EV[p.data]||[]).some(x=>x.t===p.nome)){const c=provaCalc(p);(EV[p.data]||=[]).push({t:p.nome,c:'pv pr',tip:'Prova feita: '+p.nome+(c.pct!=null?' · '+c.pct.toFixed(1)+'%':'')})}});
-  if(LY.tasks&&on('tasks'))S.tasks.forEach(k=>{if(k.mode==='once'&&k.date){const dn=taskDone(k,k.date);(EV[k.date]||=[]).push({t:k.name,c:'tk'+(dn?' dn':'')+(!dn&&k.date<t?' od':''),tip:'Tarefa'+(dn?' (feita)':'')+': '+k.name})}});
+  if(LY.tasks&&on('tasks'))TK().forEach(k=>{if(k.mode==='once'&&k.date){const dn=taskDone(k,k.date);(EV[k.date]||=[]).push({t:k.name,c:'tk'+(dn?' dn':'')+(!dn&&k.date<t?' od':''),tip:'Tarefa'+(dn?' (feita)':'')+': '+k.name})}});
   for(let w=start;w<=last;w=addD(w,7)){let wd=0;
     for(let i=0;i<7;i++){const d=addD(w,i);const evs=EV[d]||[];const inM=d.slice(0,7)===ui.month;const md=metaDay(d),dd=doneDay(d);
       const L=LY.ativ?S.logs[d]||{}:{};const dots=Object.keys(L).map(k=>act(k.split(':')[1])).filter(Boolean).map(a=>`<i style="--c:${esc(a.color)}"></i>`).join('');
@@ -1598,7 +1598,7 @@ function evModal(id,date){const e=(id&&S.agenda.find(x=>x.id===id))||{titulo:'',
   <div class="g3"><label class="f">Data<input type="date" id="ed" value="${e.data}"></label><label class="f">Tipo<select id="ey">${['Prova','Inscrição','Resultado','Encontro','Outro'].map(o=>`<option ${o===e.tipo?'selected':''}>${o}</option>`).join('')}</select></label></div>
   <label class="f">Observação<input type="text" id="eo" maxlength="120" value="${esc(e.nota)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
     const t=$('#et').value.trim();if(!t){toast('Dê um título');return}const o={titulo:t,data:$('#ed').value||TODAY(),tipo:$('#ey').value,nota:$('#eo').value.trim()};if(id)Object.assign(e,o);else S.agenda.push({id:uid(),...o});save('core');mclose();render()})}
-function taskModal(id){const k=id?S.tasks.find(x=>x.id===id):{name:'',mode:'once',date:ui.tab==='tarefas'?TODAY():ui.day,turn:'',days:[...ALLD],prio:4,list:ui.tkList||''};if(!k)return;const ds=tDays(k);const once=k.mode==='once';
+function taskModal(id){const k=id?TK().find(x=>x.id===id):{name:'',mode:'once',date:ui.tab==='tarefas'?TODAY():ui.day,turn:'',days:[...ALLD],prio:4,list:ui.tkList||''};if(!k)return;const ds=tDays(k);const once=k.mode==='once';
   const opt=(n,v,l,c)=>`<label class="pill" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="${n==='tm'?'radio':'checkbox'}" name="${n}" value="${v}" ${n==='tm'?'data-ch="tmode"':''} ${c?'checked':''} style="accent-color:var(--b)">${l}</label>`;
   modal(`<h2>${id?'Editar':'Nova'} tarefa</h2><label class="f">Nome<input type="text" id="tn" value="${esc(k.name)}" maxlength="60" placeholder="ex.: Prova na íntegra - ENAMED"></label>
   <div class="f">Quando<div class="pills" style="margin-top:4px">${opt('tm','once','Pontual',once)}${opt('tm','rec','Recorrente',!once)}</div></div>
@@ -1608,21 +1608,105 @@ function taskModal(id){const k=id?S.tasks.find(x=>x.id===id):{name:'',mode:'once
   <div class="g3"><label class="f">Prioridade<select id="tpr">${[[1,'P1 · urgente'],[2,'P2 · alta'],[3,'P3 · média'],[4,'P4 · normal']].map(([v,l])=>`<option value="${v}" ${(k.prio||4)===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="f">Seção<input type="text" id="tls" list="tlsL" maxlength="30" value="${esc(k.list||'')}" placeholder="ex.: Estudos"><datalist id="tlsL">${tkLists().map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label></div>
   <label class="f">Notas<textarea id="tno" rows="2" maxlength="1000" placeholder="Detalhes, links…">${esc(k.notes||'')}</textarea></label>
-  <label class="f">Turno<select id="ttu"><option value="">Qualquer horário</option>${TURNS.map(([v,l])=>`<option value="${v}" ${k.turn===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f" ${k.td?'hidden':''}>Turno<select id="ttu"><option value="">Qualquer horário</option>${TURNS.map(([v,l])=>`<option value="${v}" ${k.turn===v?'selected':''}>${l}</option>`).join('')}</select></label>
   
   <div class="mrow">${id?'<button class="btn d" data-act="taskDel" data-id="'+id+'">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Criar tarefa'}</button></div>`,'',()=>{
     const n=$('#tn').value.trim();if(!n){toast('Dê um nome');return}const mode=document.querySelector('#modal input[name=tm]:checked').value;const turn=$('#ttu').value;let o;
     const ext={prio:+($('#tpr').value||4),list:$('#tls').value.trim(),notes:$('#tno').value.trim()};
     if(mode==='once'){const date=$('#tdt').value;o={name:n,mode,date,turn,days:[],...ext}}
     else{const days=[...document.querySelectorAll('#modal input[name=td]:checked')].map(c=>+c.value);if(!days.length){toast('Escolha pelo menos um dia');return}o={name:n,mode,date:'',turn,days,...ext}}
-    if(id)Object.assign(k,o);else S.tasks.push({id:uid(),created:TODAY(),...o});save('core');mclose();render()})}
-const tkLists=()=>{const o=(S.prefs.tkSecs||[]).slice();S.tasks.forEach(k=>{if(k.list&&!o.includes(k.list))o.push(k.list)});return o};
+    if(id){if(k.td&&o.mode==='rec'){tdRecSet(k,o.days);Object.assign(k,{...o,mode:'once',date:k.date})}else Object.assign(k,o)}else tkPush({id:uid(),created:TODAY(),...o});save('core');mclose();render()})}
+/* ===== Todoist ===== */
+const TDK='bloquito-td-token',TDC='bloquito-td-cache';
+const tdUrl=()=>{try{return localStorage.getItem('bloquito-td-url')||'https://api.todoist.com/api/v1/sync'}catch(e){return'https://api.todoist.com/api/v1/sync'}};
+const tdTok=()=>{try{return localStorage.getItem(TDK)||''}catch(e){return''}};
+const tdOn=()=>!!(S.prefs.td&&S.prefs.td.on)&&!!tdTok();
+let TD=(()=>{try{return JSON.parse(localStorage.getItem(TDC)||'null')}catch(e){return null}})()||{};TD={st:'*',projects:[],sections:[],items:[],done:[],q:[],...TD};
+let TDM=null;const tdMapReset=()=>{TDM=null};
+function tdSave(){try{localStorage.setItem(TDC,JSON.stringify(TD))}catch(e){}}
+const tdUuid=()=>{try{return crypto.randomUUID()}catch(e){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}};
+const tdCmd=(type,args,temp)=>{const c={type,uuid:tdUuid(),args};if(temp)c.temp_id=temp;return c};
+function tdPid(){const p=S.prefs.td&&S.prefs.td.pid;if(p&&TD.projects.some(x=>x.id===p))return p;return (TD.projects.find(x=>x.inbox_project)||TD.projects[0]||{}).id||''}
+function tdSecs(){const p=tdPid();return TD.sections.filter(x=>x.project_id===p&&!x.is_deleted&&!x.is_archived).sort((a,b)=>(a.section_order||0)-(b.section_order||0))}
+const tdSecId=n=>n?(tdSecs().find(x=>x.name===n)||{}).id||null:null;
+function tdMk(it){const sc=tdSecs();const due=it.due;const o={id:'td:'+it.id,td:it.id,name:it.content||'',mode:'once',date:due&&due.date?String(due.date).slice(0,10):'',turn:'',days:[],prio:5-(it.priority||1),list:(sc.find(x=>x.id===it.section_id)||{}).name||'',notes:it.description||'',rec:!!(due&&due.is_recurring),dueStr:due&&due.string||''};o._s=JSON.stringify([o.name,o.date,o.prio,o.list,o.notes]);return o}
+function tdTasks(){if(TDM)return TDM;const p=tdPid();TDM=TD.items.filter(it=>it.project_id===p&&!it.checked&&!it.is_deleted).map(tdMk);
+  (TD.done||[]).filter(x=>x.project_id===p).forEach(x=>{if(!TDM.some(k=>k.td===x.id))TDM.push({...tdMk(x),doneLocal:true})});return TDM}
+const TK=()=>tdOn()?tdTasks():S.tasks;
+function tdMerge(arr,inc,dropChecked){(inc||[]).forEach(o=>{const i=arr.findIndex(x=>x.id===o.id);const del=o.is_deleted||(dropChecked&&o.checked)||o.is_archived;if(del){if(i>=0)arr.splice(i,1)}else if(i>=0)arr[i]=o;else arr.push(o)})}
+let tdBusy=null,tdAgain=false;
+async function tdSync(cmds,full){if(cmds&&cmds.length){TD.q=[...(TD.q||[]),...cmds];tdSave()}const tok=tdTok();if(!tok)return false;
+  if(tdBusy){tdAgain=true;return tdBusy}
+  tdBusy=(async()=>{let ok=false;try{
+    const q=(TD.q||[]).slice();const body=new URLSearchParams();body.set('sync_token',full?'*':(TD.st||'*'));body.set('resource_types',JSON.stringify(['projects','sections','items']));if(q.length)body.set('commands',JSON.stringify(q));
+    ui.tdState='busy';tdStat();
+    let r;try{r=await fetch(tdUrl(),{method:'POST',headers:{Authorization:'Bearer '+tok},body})}catch(e){ui.tdState='off';return}
+    if(r.status===401||r.status===403){ui.tdState='auth';return}
+    if(!r.ok){ui.tdState='err';ui.tdErrMsg='HTTP '+r.status;return}
+    const j=await r.json();
+    const map=j.temp_id_mapping||{};const rm=x=>map[x]||x;
+    if(Object.keys(map).length){TD.items.forEach(it=>{it.id=rm(it.id);if(it.section_id)it.section_id=rm(it.section_id)});TD.sections.forEach(x=>{x.id=rm(x.id)});(TD.done||[]).forEach(x=>{x.id=rm(x.id)});
+      for(const d in S.taskLog)S.taskLog[d]=S.taskLog[d].map(id=>id.startsWith('td:')&&map[id.slice(3)]?'td:'+map[id.slice(3)]:id);
+      (TD.q||[]).forEach(c=>{if(c.args){if(c.args.id)c.args.id=rm(c.args.id);if(c.args.section_id)c.args.section_id=rm(c.args.section_id)}})}
+    const sst=j.sync_status||{};const bad=q.filter(c=>sst[c.uuid]&&sst[c.uuid]!=='ok');
+    TD.q=(TD.q||[]).slice(q.length);
+    if(j.full_sync){TD.projects=(j.projects||[]).filter(x=>!x.is_deleted&&!x.is_archived);TD.sections=(j.sections||[]).filter(x=>!x.is_deleted);TD.items=(j.items||[]).filter(x=>!x.checked&&!x.is_deleted);
+      /* keep optimistic items still pending */}
+    else{tdMerge(TD.projects,j.projects);tdMerge(TD.sections,j.sections);tdMerge(TD.items,j.items,true)}
+    if(j.sync_token)TD.st=j.sync_token;
+    const cut=addD(TODAY(),-60);TD.done=(TD.done||[]).filter(x=>(x.closedAt||'')>=cut&&!TD.items.some(i=>i.id===x.id));
+    TD.at=Date.now();tdSave();tdMapReset();ui.tdState='ok';ok=true;
+    if(bad.length){toast('O Todoist recusou '+bad.length+' alteração(ões)');tdSync(null,true)}
+    if(Object.keys(map).length)save('logs');
+  }finally{tdBusy=null;tdStat();if(ui.tab==='tarefas'||ui.tab==='dia'||ui.tab==='calendario'||ui.tab==='rotina'||ui.tab==='config')render();if(tdAgain){tdAgain=false;tdSync()}}return ok})();
+  return tdBusy}
+function tdStat(){const e=document.getElementById('tdst');if(e)e.outerHTML=tdStatHTML()}
+function tdStatHTML(){const st=ui.tdState;const m=st==='busy'?'Sincronizando…':st==='off'?'Sem conexão com o Todoist':st==='auth'?'Token do Todoist inválido':st==='err'?'Erro no Todoist ('+(ui.tdErrMsg||'')+')':TD.at?'Todoist · '+(Date.now()-TD.at<60000?'agora':new Date(TD.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})):'Todoist';
+  return `<button class="tdst ${st||''}" id="tdst" data-act="tdNow" data-tip="${esc(m)}${(TD.q||[]).length?' · '+TD.q.length+' pendente(s)':''} · tocar para sincronizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span>${esc(m)}</span></button>`}
+function tdDue(date,k){if(!date)return null;if(k&&k.rec&&k.dueStr)return{date,string:k.dueStr,is_recurring:true};return{date}}
+function tdDiff(){if(!tdOn()||!TDM)return;const cmds=[],inv=[];const p=tdPid();
+  for(const k of TDM){if(k.doneLocal)continue;const now=JSON.stringify([k.name,k.date,k.prio,k.list,k.notes]);if(now===k._s)continue;const old=JSON.parse(k._s);const it=TD.items.find(i=>i.id===k.td);if(!it){k._s=now;continue}
+    const a={id:k.td},b={id:k.td};
+    if(k.name!==old[0]){a.content=k.name;b.content=old[0];it.content=k.name}
+    if(k.notes!==old[4]){a.description=k.notes;b.description=old[4];it.description=k.notes}
+    if(k.prio!==old[2]){a.priority=5-k.prio;b.priority=5-old[2];it.priority=a.priority}
+    if(k.date!==old[1]){a.due=tdDue(k.date,k);b.due=it.due||null;it.due=a.due}
+    if(Object.keys(a).length>1){cmds.push(tdCmd('item_update',a));inv.push(tdCmd('item_update',b))}
+    if(k.list!==old[3]){const sid=tdSecId(k.list),os=it.section_id;cmds.push(tdCmd('item_move',sid?{id:k.td,section_id:sid}:{id:k.td,project_id:p}));inv.push(tdCmd('item_move',os?{id:k.td,section_id:os}:{id:k.td,project_id:p}));it.section_id=sid}
+    k._s=now}
+  if(cmds.length){setTimeout(()=>{ui._tdInv={n:undoStack.length,t:Date.now(),f:()=>{inv.forEach(c=>{const it=TD.items.find(i=>i.id===c.args.id);if(it){const x=c.args;if('content'in x)it.content=x.content;if('description'in x)it.description=x.description;if('priority'in x)it.priority=x.priority;if('due'in x)it.due=x.due;if('section_id'in x)it.section_id=x.section_id;if('project_id'in x)it.section_id=null}});tdMapReset();tdSync(inv.map(c=>({...c,uuid:tdUuid()})))}}},0);tdSync(cmds)}}
+function tdRecStr(days){const E=['mon','tue','wed','thu','fri','sat','sun'];return days.length===7?'every day':'every '+days.slice().sort().map(i=>E[i]).join(', ')}
+function tdRecSet(k,days){const it=TD.items.find(i=>i.id===k.td);const due={string:tdRecStr(days),lang:'en'};if(it)it.due={...due,is_recurring:true,date:it.due&&it.due.date||TODAY()};tdMapReset();tdSync([tdCmd('item_update',{id:k.td,due})])}
+function tkPush(o){if(!tdOn()){S.tasks.push(o);return}const tmp=tdUuid();const p=tdPid();const sid=tdSecId(o.list);
+  const due=o.mode==='rec'?{string:tdRecStr(o.days||ALLD),lang:'en'}:o.date?{date:o.date}:null;
+  const it={id:tmp,content:o.name,description:o.notes||'',priority:5-(o.prio||4),project_id:p,section_id:sid,due:due?{...due,is_recurring:o.mode==='rec',date:o.date||TODAY()}:null,checked:false};TD.items.push(it);tdMapReset();
+  const args={content:o.name,project_id:p,priority:it.priority};if(o.notes)args.description=o.notes;if(sid)args.section_id=sid;if(due)args.due=due;tdSync([tdCmd('item_add',args,tmp)])}
+function tdDel(id){const tid=id.slice(3);TD.items=TD.items.filter(x=>x.id!==tid);TD.done=(TD.done||[]).filter(x=>x.id!==tid);tdMapReset();tdSync([tdCmd('item_delete',{id:tid})])}
+function tdDoneSet(k,done,d,prevDue){const it=TD.items.find(x=>x.id===k.td)||(TD.done||[]).find(x=>x.id===k.td);if(!it)return;
+  if(done){if(k.rec){tdSync([tdCmd('item_close',{id:k.td})])}else{TD.items=TD.items.filter(x=>x.id!==k.td);TD.done=[{...it,closedAt:d},...(TD.done||[]).filter(x=>x.id!==k.td)].slice(0,300);tdSync([tdCmd('item_close',{id:k.td})])}}
+  else{if(k.rec){if(prevDue){it.due=prevDue;tdSync([tdCmd('item_update',{id:k.td,due:prevDue})])}}else{TD.done=(TD.done||[]).filter(x=>x.id!==k.td);const c={...it};delete c.closedAt;c.checked=false;if(!TD.items.some(x=>x.id===k.td))TD.items.push(c);tdSync([tdCmd('item_uncomplete',{id:k.td})])}}
+  tdMapReset()}
+function tdToggle(id,d){const k=TK().find(x=>x.id===id);if(!k)return;const a=(S.taskLog[d]||=[]);const i=a.indexOf(id);const it=TD.items.find(x=>x.id===k.td);const prevDue=it&&it.due?JSON.parse(JSON.stringify(it.due)):null;
+  if(i<0){a.push(id);tdDoneSet(k,true,d);snd('done');vib();ui._pulse='task:'+id;setTimeout(()=>{ui._pulse=null},900)}else{a.splice(i,1);tdDoneSet(k,false,d,prevDue);snd('undo')}
+  save('logs');const done=i<0;ui._tdInv={n:undoStack.length,t:Date.now(),f:()=>tdDoneSet(k,!done,d,prevDue)};render()}
+let tdTimer=null;function tdAuto(){clearInterval(tdTimer);if(!tdOn())return;tdTimer=setInterval(()=>{if(!document.hidden)tdSync()},180000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tdOn()&&Date.now()-(TD.at||0)>30000)tdSync()});
+window.addEventListener('online',()=>{if(tdOn())tdSync()});
+setTimeout(()=>{if(tdOn()){tdSync();tdAuto()}},1200);
+function tdCfgHTML(){const has=!!tdTok(),on=tdOn();const P=TD.projects||[];
+  return `<section class="card"><div class="h3row"><h3>Todoist</h3>${on?tdStatHTML():''}</div>
+  ${!has?`<p class="mut sm" style="margin:0 0 8px">Cole o token do Todoist (Configurações › Integrações › Desenvolvedor, no Todoist). Ele fica só neste aparelho.</p><div class="mrow" style="justify-content:flex-start"><input type="password" id="tdTokIn" placeholder="Token do Todoist" autocomplete="off" style="flex:1;min-width:200px"><button class="btn p" data-act="tdConnect">Conectar</button></div>`:
+  `<p class="sm" style="margin:0 0 8px">${on?'As tarefas do Bloquito agora são as do Todoist: o que você muda aqui vai para lá e vice-versa.':'Token salvo neste aparelho, mas a integração está desligada.'}</p>
+   <div class="g3"><label class="f">Projeto<select data-ch="tdProj" data-keep>${P.map(x=>`<option value="${esc(x.id)}" ${x.id===tdPid()?'selected':''}>${esc(x.inbox_project?'Entrada':x.name)}</option>`).join('')}</select></label></div>
+   <div class="mrow" style="justify-content:flex-start;margin-top:8px">${on?'<button class="btn s" data-act="tdNow">Sincronizar agora</button>':'<button class="btn s p" data-act="tdEnable">Ligar</button>'}${S.tasks.length&&on?`<button class="btn s" data-act="tdImport">Enviar minhas ${S.tasks.length} tarefas locais</button>`:''}<button class="btn s d" data-act="tdOff">Desconectar</button></div>`}
+  ${S.prefs.td&&S.prefs.td.on&&!has?'<p class="sm" style="margin:8px 0 0;color:var(--y)">A integração está ligada em outro aparelho. Cole o token aqui para usar neste também.</p>':''}</section>`}
+const tkLists=()=>{if(tdOn())return tdSecs().map(x=>x.name);const o=(S.prefs.tkSecs||[]).slice();S.tasks.forEach(k=>{if(k.list&&!o.includes(k.list))o.push(k.list)});return o};
 const tkOnceDone=k=>!!k.date&&taskDone(k,k.date);
-const tkOver=()=>{const t=TODAY();return S.tasks.filter(k=>k.mode==='once'&&k.date&&k.date<t&&!taskDone(k,k.date)).sort((a,b)=>a.date<b.date?-1:1)};
+const tkOver=()=>{const t=TODAY();return TK().filter(k=>k.mode==='once'&&k.date&&k.date<t&&!taskDone(k,k.date)).sort((a,b)=>a.date<b.date?-1:1)};
 const tkSort=(a,b)=>(a.prio||4)-(b.prio||4)||TORD[a.turn||'']-TORD[b.turn||'']||a.name.localeCompare(b.name,'pt');
 function tkWhen(d){const t=TODAY();if(!d)return'';if(d===t)return'Hoje';if(d===addD(t,1))return'Amanhã';if(d===addD(t,-1))return'Ontem';return DN[dow(d)]+' '+br(d)}
 function tkRow(k,d){const t=TODAY();const dd=k.mode==='once'?k.date:d;const done=k.mode==='once'?tkOnceDone(k):!!dd&&taskDone(k,dd);const over=k.mode==='once'&&k.date&&k.date<t&&!done;const p=k.prio||4;
-  const meta=[k.mode==='once'?(k.date?`<span class="${over?'tkod':k.date===t?'tkt':''}">${over?'Atrasada · ':''}${tkWhen(k.date)}</span>`:'<span>Sem data</span>'):`<span>↻ ${esc(daysLabel(k))}</span>`,k.turn?`<span>${TNAME[k.turn]}</span>`:'',k.list?`<span class="tkl">#${esc(k.list)}</span>`:'',k.notes?'<span title="Tem notas">✎</span>':''].filter(Boolean).join('');
+  const meta=[k.mode==='once'?(k.date?`<span class="${over?'tkod':k.date===t?'tkt':''}">${over?'Atrasada · ':''}${k.rec?'↻ ':''}${tkWhen(k.date)}${k.rec&&k.dueStr?' · '+esc(k.dueStr):''}</span>`:'<span>Sem data</span>'):`<span>↻ ${esc(daysLabel(k))}</span>`,k.turn?`<span>${TNAME[k.turn]}</span>`:'',k.list?`<span class="tkl">#${esc(k.list)}</span>`:'',k.notes?'<span title="Tem notas">✎</span>':''].filter(Boolean).join('');
   return `<div class="tkr p${p} ${done?'ok':''} ${ui._pulse==='task:'+k.id?'pulse':''}" data-ctx="task" data-id="${k.id}" data-date="${dd||''}"><button class="tkc" ${dd?`data-act="task" data-id="${k.id}" data-date="${dd}"`:`data-act="tkDoneND" data-id="${k.id}"`} aria-label="${done?'Desmarcar':'Concluir'}">${done?'✓':''}</button><button class="tkn" data-act="tkEdit" data-id="${k.id}"><b>${esc(k.name)}</b>${meta?`<small>${meta}</small>`:''}</button></div>`}
 function tkGroup(title,rows,cls=''){return rows.length?`<section class="tkg ${cls}"><h3>${title}<span class="mut"> ${rows.length}</span></h3><div class="tkb">${rows.join('')}</div></section>`:''}
 function vTasks(){const t=TODAY(),sub=subCur('tarefas'),L=tkLists(),fl=ui.tkList&&L.includes(ui.tkList)?ui.tkList:'';const F=k=>!fl||k.list===fl;
@@ -1632,27 +1716,30 @@ function vTasks(){const t=TODAY(),sub=subCur('tarefas'),L=tkLists(),fl=ui.tkList
     body=tkGroup('Atrasadas',ov.map(k=>tkRow(k,t)),'od')+tkGroup('Hoje',pend.map(k=>tkRow(k,t)))+tkGroup('Feitas hoje',dn.map(k=>tkRow(k,t)),'dn');
     if(!ov.length&&!td.length)body=`<div class="empty">Nada para hoje${fl?' em #'+esc(fl):''}. Use o campo acima para adicionar.</div>`}
   else if(sub==='prox'){for(let i=0;i<7;i++){const d=addD(t,i);const r=dueOn(d).filter(F).sort(tkSort);body+=tkGroup(`${i===0?'Hoje':i===1?'Amanhã':DL[dow(d)]}<span class="mut"> · ${br(d)}</span>`,r.map(k=>tkRow(k,d)))}if(!body)body='<div class="empty">Nada nos próximos 7 dias.</div>'}
-  else{const once=S.tasks.filter(k=>k.mode==='once'&&F(k)&&tkOnceDone(k)).sort((a,b)=>a.date<b.date?1:-1);const recD=[];for(let i=0;i<14;i++){const d=addD(t,-i);(S.taskLog[d]||[]).forEach(id=>{const k=S.tasks.find(x=>x.id===id);if(k&&k.mode!=='once'&&F(k))recD.push([k,d])})}
+  else{const once=TK().filter(k=>k.mode==='once'&&F(k)&&tkOnceDone(k)).sort((a,b)=>a.date<b.date?1:-1);const recD=[];for(let i=0;i<14;i++){const d=addD(t,-i);(S.taskLog[d]||[]).forEach(id=>{const k=TK().find(x=>x.id===id);if(k&&k.mode!=='once'&&F(k))recD.push([k,d])})}
     body=tkGroup('Pontuais',once.map(k=>tkRow(k)),'dn')+tkGroup('Recorrentes · últimos 14 dias',recD.map(([k,d])=>tkRow(k,d).replace('<small>',`<small><span>${tkWhen(d)}</span>`)),'dn');if(!body)body='<div class="empty">Nada concluído ainda.</div>'}
   const cnt=tkOver().length+dueOn(t).filter(k=>!taskDone(k,t)).length;
-  return `<div class="hd"><h2>Tarefas${cnt?` <span class="mut">${cnt} para hoje</span>`:''}</h2><div class="sp"><button class="btn s" data-act="taskHist">Histórico</button><button class="btn p" data-act="taskAdd">+ Nova tarefa</button></div></div>
-  ${subSeg('tarefas')}
+  return `<div class="hd"><h2>Tarefas${cnt?` <span class="mut">${cnt} para hoje</span>`:''}</h2><div class="sp">${tdHdr()}<button class="btn s" data-act="taskHist">Histórico</button><button class="btn p" data-act="taskAdd">+ Nova tarefa</button></div></div>
+  ${tdBanner()}${subSeg('tarefas')}
   <form class="tkadd" onsubmit="event.preventDefault();window.tkQuick(this.q.value)&&(this.q.value='')"><input type="text" name="q" autocomplete="off" placeholder="Adicionar… ex.: Revisar arritmias amanhã p1 #Estudos" aria-label="Adicionar tarefa rápida"><button class="btn" type="submit">Adicionar</button></form>
   ${L.length?`<div class="tkfl"><button class="pill ${fl?'':'on'}" data-act="tkFl" data-v="">Todas</button>${L.map(l=>`<button class="pill ${fl===l?'on':''}" data-act="tkFl" data-v="${esc(l)}">#${esc(l)}</button>`).join('')}</div>`:''}
   <div class="tkw">${body}</div>`}
+function tdHdr(){return tdOn()?tdStatHTML():`<button class="btn s" data-act="tdNow" data-tip="Usar as tarefas do Todoist aqui">Conectar Todoist</button>`}
+function tdBanner(){if(tdOn()){if(ui.tab==='tarefas'&&Date.now()-(TD.at||0)>30000&&ui.tdState!=='busy')setTimeout(()=>tdSync(),50);return ui.tdState==='auth'?'<p class="tip" style="color:var(--r)">O token do Todoist foi recusado. <a href="#config" data-act="tdNow">Atualizar</a></p>':''}
+  return S.prefs.td&&S.prefs.td.on&&!tdTok()?'<p class="tip">O Todoist está ligado em outro aparelho. <button data-act="tdNow">Conectar aqui</button></p>':''}
 function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const pend=k=>k.mode==='once'?!tkOnceDone(k):true;
   const ord=(a,b)=>{const da=a.mode==='once'?(a.date||'9999'):'9998',db=b.mode==='once'?(b.date||'9999'):'9998';return da<db?-1:da>db?1:tkSort(a,b)};
   const card=k=>{const dd=k.mode==='once'?k.date:(tDue(k,t)?t:'');const done=!!dd&&taskDone(k,dd);const over=k.mode==='once'&&k.date&&k.date<t;
-    const when=k.mode==='once'?(k.date?`<small class="${over?'tkod':k.date===t?'tkt':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${tkWhen(k.date)}${k.turn?' · '+TNAME[k.turn]:''}</small>`:''):`<small>↻ ${esc(daysLabel(k))}${k.turn?' · '+TNAME[k.turn]:''}${dd?(done?' · feita hoje':' · hoje'):''}</small>`;
+    const when=k.mode==='once'?(k.date?`<small class="${over?'tkod':k.date===t?'tkt':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${k.rec?'↻ ':''}${tkWhen(k.date)}${k.rec&&k.dueStr?' · '+esc(k.dueStr):''}${k.turn?' · '+TNAME[k.turn]:''}</small>`:''):`<small>↻ ${esc(daysLabel(k))}${k.turn?' · '+TNAME[k.turn]:''}${dd?(done?' · feita hoje':' · hoje'):''}</small>`;
     return `<div class="tkcard p${k.prio||4} ${done?'ok':''}" draggable="true" data-tkd="${k.id}" data-ctx="task" data-id="${k.id}" data-date="${dd||''}"><button class="tkc" ${dd?`data-act="task" data-id="${k.id}" data-date="${dd}"`:`data-act="tkDoneND" data-id="${k.id}"`} aria-label="${done?'Desmarcar':'Concluir'}">${done?'✓':''}</button><button class="tkn" data-act="tkEdit" data-id="${k.id}"><b>${esc(k.name)}</b>${when}${k.notes?'<small class="tkno">'+esc(k.notes.split('\n')[0].slice(0,80))+'</small>':''}</button></div>`};
-  const col=(c,i)=>{const ks=S.tasks.filter(k=>(k.list||'')===c&&pend(k)).sort(ord);const add=ui.tkAddCol===c;
+  const col=(c,i)=>{const ks=TK().filter(k=>(k.list||'')===c&&pend(k)).sort(ord);const add=ui.tkAddCol===c;
     return `<section class="tkcol" data-col="${esc(c)}" data-i="${i}"><header><h3>${c?esc(c):'<span class="mut">Sem seção</span>'}<span class="mut"> ${ks.length}</span></h3>${c?`<button class="ib sm" data-act="tkSecMenu" data-col="${esc(c)}" aria-label="Opções da seção">⋮</button>`:''}</header>
      <div class="tkcl">${ks.map(card).join('')}</div>
      ${add?`<form class="tkcadd" onsubmit="event.preventDefault();window.tkQuick(this.q.value,${esc(JSON.stringify(c))})&&(this.q.value='')"><input type="text" name="q" autocomplete="off" placeholder="Nome da tarefa · amanhã, p1…" aria-label="Nova tarefa em ${esc(c||'Sem seção')}"><div><button class="btn s" type="button" data-act="tkAddCol" data-col="">Cancelar</button><button class="btn s p" type="submit">Adicionar</button></div></form>`:`<button class="tkab" data-act="tkAddCol" data-col="${esc(c)}">+ Adicionar tarefa</button>`}</section>`};
   const n=cols.length+1;
-  return `<div class="hd"><h2>Tarefas</h2><div class="sp"><button class="btn s" data-act="taskHist">Histórico</button><button class="btn p" data-act="taskAdd">+ Nova tarefa</button></div></div>
-  ${subSeg('tarefas')}
+  return `<div class="hd"><h2>Tarefas</h2><div class="sp">${tdHdr()}<button class="btn s" data-act="taskHist">Histórico</button><button class="btn p" data-act="taskAdd">+ Nova tarefa</button></div></div>
+  ${tdBanner()}${subSeg('tarefas')}
   <div class="tkboard" id="tkboard">${cols.map(col).join('')}<section class="tkcol tknew"><button class="tkab" data-act="tkSecNew">+ Nova seção</button></section></div>
   <div class="tkdots" id="tkdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i===(ui.tkColI||0)?'on':''}">${i===n-1?'+':''}</i>`).join('')}</div>`}
 function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;const dots=document.getElementById('tkdots');
@@ -1662,9 +1749,9 @@ function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;c
   let drag=null;b.addEventListener('dragstart',e=>{const c=e.target.closest('[data-tkd]');if(!c)return;drag=c.dataset.tkd;e.dataTransfer.effectAllowed='move';c.classList.add('drg')});
   b.addEventListener('dragend',e=>{e.target.closest?.('[data-tkd]')?.classList.remove('drg');b.querySelectorAll('.tkcol.over').forEach(x=>x.classList.remove('over'))});
   b.addEventListener('dragover',e=>{const c=e.target.closest('.tkcol[data-col]');if(!drag||!c)return;e.preventDefault();b.querySelectorAll('.tkcol.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
-  b.addEventListener('drop',e=>{const c=e.target.closest('.tkcol[data-col]');if(!drag||!c)return;e.preventDefault();const k=S.tasks.find(x=>x.id===drag);drag=null;if(k&&(k.list||'')!==c.dataset.col){k.list=c.dataset.col;save('core');render();toastUndo('Movida para '+(k.list||'Sem seção'))}})}
-function tkSecRename(old){modal(`<h2>Renomear seção</h2><label class="f">Nome<input type="text" id="tsn" maxlength="30" value="${esc(old)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{const n=$('#tsn').value.trim();if(!n||n===old){mclose();return}if(tkLists().includes(n)){toast('Já existe uma seção com esse nome');return}
-  S.tasks.forEach(k=>{if(k.list===old)k.list=n});S.prefs.tkSecs=tkLists().map(x=>x===old?n:x);save('core');mclose();render()});setTimeout(()=>{const i=$('#tsn');i&&(i.focus(),i.select())},30)}
+  b.addEventListener('drop',e=>{const c=e.target.closest('.tkcol[data-col]');if(!drag||!c)return;e.preventDefault();const k=TK().find(x=>x.id===drag);drag=null;if(k&&(k.list||'')!==c.dataset.col){k.list=c.dataset.col;save('core');render();toastUndo('Movida para '+(k.list||'Sem seção'))}})}
+function tkSecRename(old){if(tdOn()){textModal('Renomear seção','Nome',old,v=>{v=v.trim();const sc=tdSecs().find(x=>x.name===old);if(!v||!sc||v===old)return;sc.name=v;tdMapReset();tdSync([tdCmd('section_update',{id:sc.id,name:v})]);render()});return}modal(`<h2>Renomear seção</h2><label class="f">Nome<input type="text" id="tsn" maxlength="30" value="${esc(old)}"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{const n=$('#tsn').value.trim();if(!n||n===old){mclose();return}if(tkLists().includes(n)){toast('Já existe uma seção com esse nome');return}
+  TK().forEach(k=>{if(k.list===old)k.list=n});S.prefs.tkSecs=tkLists().map(x=>x===old?n:x);save('core');mclose();render()});setTimeout(()=>{const i=$('#tsn');i&&(i.focus(),i.select())},30)}
 function tkQuick(q,forceList){let x=' '+String(q||'').trim()+' ';if(!x.trim())return false;let date=forceList!==undefined?'':TODAY(),prio=4,list=forceList!==undefined?forceList:(ui.tkList||''),turn='';
   const pm=x.match(/\s(?:p([1-4])|(!{1,3}))(?=\s)/i);if(pm){prio=pm[1]?+pm[1]:4-pm[2].length;x=x.replace(pm[0],' ')}
   const lm=x.match(/\s#([\wÀ-ú-]{1,30})(?=\s)/);if(lm){list=tkLists().find(l=>norm(l)===norm(lm[1]))||lm[1];x=x.replace(lm[0],' ')}
@@ -1672,13 +1759,13 @@ function tkQuick(q,forceList){let x=' '+String(q||'').trim()+' ';if(!x.trim())re
   const dr=x.match(/\s(depois de amanh[ãa]|hoje|amanh[ãa]|(?:segunda|ter[çc]a|quarta|quinta|sexta)(?:-feira)?|s[áa]bado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|dia \d{1,2}(?:\/\d{1,2})?)(?=\s|$)/i);if(dr){const d=parseDayWord(dr[1]);if(d){date=d;x=x.replace(dr[0],' ')}}
   const tm=x.match(/\s(?:de |à |a )?(manh[ãa]|tarde|noite)(?=\s*$)/i);if(tm){turn={manha:'m',tarde:'t',noite:'n'}[norm(tm[1])];x=x.replace(tm[0],' ')}
   const name=x.replace(/\s+/g,' ').trim();if(!name){toast('Escreva o nome da tarefa');return false}
-  S.tasks.push({id:uid(),name,mode:'once',date,turn,days:[],prio,list,notes:'',created:TODAY()});save('core');render();
+  tkPush({id:uid(),name,mode:'once',date,turn,days:[],prio,list,notes:'',created:TODAY()});save('core');render();
   toastUndo('Tarefa criada'+(date?' · '+tkWhen(date):' · sem data')+(prio<4?' · P'+prio:'')+(list?' · #'+list:''));setTimeout(()=>document.querySelector('.tkadd input')?.focus(),30);return true}
 window.tkQuick=(q,l)=>tkQuick(q,l);
 function histModal(){const t=TODAY();const start=addD(wk(t),-7*25);
   const grid=k=>{let s='';for(let d=start;d<=addD(wk(t),6);d=addD(d,1)){s+=d>t?'<i class="f"></i>':!tDue(k,d)?`<i class="off" title="${br(d)} · fora dos dias da tarefa"></i>`:`<i class="${(S.taskLog[d]||[]).includes(k.id)?'on':''}" title="${br(d)}"></i>`}return s};
   modal(`<h2>Histórico de tarefas</h2><p class="mut sm" style="margin:0">Últimas 26 semanas.</p>
-  ${S.tasks.map(k=>{const n=Object.values(S.taskLog).filter(a=>a.includes(k.id)).length;if(k.mode==='once')return `<div class="lrow"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span style="margin-inline-start:auto" class="sm">${taskDone(k,k.date)?'<b style="color:var(--g)">Feita ✓</b>':k.date<t?'<b style="color:var(--r)">Não feita</b>':'Pendente'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button></div>`;return `<div><div class="h3row"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span><span class="mut sm">${n} ${n===1?'dia':'dias'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button> <button class="btn s d" data-act="taskDel" data-id="${k.id}">Excluir</button></span></div><div class="hm">${grid(k)}</div></div>`}).join('')||'<p class="mut">Nenhuma tarefa.</p>'}
+  ${TK().map(k=>{const n=Object.values(S.taskLog).filter(a=>a.includes(k.id)).length;if(k.mode==='once')return `<div class="lrow"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span style="margin-inline-start:auto" class="sm">${taskDone(k,k.date)?'<b style="color:var(--g)">Feita ✓</b>':k.date<t?'<b style="color:var(--r)">Não feita</b>':'Pendente'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button></div>`;return `<div><div class="h3row"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span><span class="mut sm">${n} ${n===1?'dia':'dias'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button> <button class="btn s d" data-act="taskDel" data-id="${k.id}">Excluir</button></span></div><div class="hm">${grid(k)}</div></div>`}).join('')||'<p class="mut">Nenhuma tarefa.</p>'}
   <div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`,'w')}
 
 /* ---------- programa ---------- */
@@ -1915,7 +2002,7 @@ function vConfig(){
    <h3 style="margin:16px 0 6px">Metas de dias específicos</h3>
    <div class="g3"><label class="f">Data<input type="date" id="ovD" value="${TODAY()}"></label><label class="f">Meta (h)<input type="number" min="0" step="0.5" id="ovH" value="4"></label><div style="display:flex;align-items:flex-end"><button class="btn p" data-act="ovAdd">Definir</button></div></div>
    ${ov.length?ov.map(([d,h])=>`<div class="lrow"><span>${DL[dow(d)]}, ${brY(d)}</span><b style="margin-inline-start:auto">${fmtM(num(h)*60)}</b><button class="ib" aria-label="Remover" data-act="ovDel" data-d="${d}">×</button></div>`).join(''):''}</section>`,
-  ativ:`
+  ativ:`${tdCfgHTML()}
   <section class="card"><div class="h3row"><h3 style="margin:0">Atividades</h3><button class="btn s" data-act="actEdit">+ Nova</button></div>
    ${S.acts.map(a=>`<div class="lrow" data-ctx="pal" data-id="${a.id}"><span class="dot" style="--c:${esc(a.color)}"></span><span>${esc(a.name)}</span><span class="mut sm">${a.type==='prod'?'produtividade':'pessoal'}</span><button class="btn s" style="margin-inline-start:auto" data-act="actEdit" data-id="${a.id}">Editar</button></div>`).join('')}</section>
   <section class="card"><div class="h3row"><h3 style="margin:0">Tarefas</h3><span><button class="btn s" data-act="taskClean">Limpar pontuais concluídas</button> <button class="btn s" data-act="taskAdd">+ Nova</button></span></div>
@@ -2043,7 +2130,7 @@ const CTX={
       {l:'Remover deste turno',d:1,f:()=>{l.grid[c].splice(i,1);l.upd=TODAY();save('core');render()}},{l:'Remover de todos os dias neste turno',d:1,f:()=>{for(let d=0;d<7;d++)l.grid[d+'-'+tn]=(l.grid[d+'-'+tn]||[]).filter(x=>x!==id);l.upd=TODAY();save('core');render()}}]]},
   lousa:t=>{const id=t.dataset.id;const l=S.lousas.find(x=>x.id===id);if(!l)return null;const go=f=>()=>{ui.edL=id;f()};const w=wk(TODAY());
     return[l.name,[{l:'Renomear',f:go(A.lRen)},{l:'Duplicar',f:go(A.lDup)},{l:'Usar nesta semana',f:()=>{S.assign[w]=id;S.assignUpd[w]=TODAY();save('core');render();toast('Atribuída à semana atual')}},'-',{l:'Excluir rotina',d:1,f:go(A.lDel)}]]},
-  task:t=>{const id=t.dataset.id;const k=S.tasks.find(x=>x.id===id);if(!k)return null;const T0=TODAY();const once=k.mode==='once';const setD=d=>{k.date=d;save('core');render();toastUndo('Tarefa para '+(d?tkWhen(d):'sem data'))};return[k.name,[{l:'Editar tarefa',f:()=>taskModal(id)},
+  task:t=>{const id=t.dataset.id;const k=TK().find(x=>x.id===id);if(!k)return null;const T0=TODAY();const once=k.mode==='once';const setD=d=>{k.date=d;save('core');render();toastUndo('Tarefa para '+(d?tkWhen(d):'sem data'))};return[k.name,[{l:'Editar tarefa',f:()=>taskModal(id)},
       once&&k.date!==T0?{l:'Fazer hoje',f:()=>setD(T0)}:null,once?{l:'Adiar para amanhã',f:()=>setD(addD(k.date&&k.date>T0?k.date:T0,1))}:null,once&&k.date?{l:'Tirar a data',f:()=>setD('')}:null,'-',
       ...[1,2,3,4].map(p=>({l:((k.prio||4)===p?'✓ ':'')+'Prioridade P'+p,f:()=>{k.prio=p;save('core');render()}})),'-',
       ...['',...tkLists()].filter(x=>x!==(k.list||'')).map(x=>({l:'Mover para '+(x||'Sem seção'),f:()=>{k.list=x;save('core');render();toastUndo('Movida para '+(x||'Sem seção'))}})),'-',{l:'Marcar/desmarcar como feita',f:()=>A.task({dataset:{id,date:t.dataset.date||ui.day}})},{l:'Ver histórico',f:histModal},'-',{l:'Excluir tarefa',d:1,f:()=>A.taskDel({dataset:{id}})}]]},
@@ -2106,7 +2193,7 @@ const TIPS={
     return `<b>${esc(c.t)}</b>\n${esc(bn)}${c.a?' · '+esc(D.am[c.a]||''):''}${c.p?' · '+PRIN[c.p]:''}\n${S.seen[id]?'Visto em '+brY(S.seen[id]):'Ainda não visto'}${pd?' · planejado p/ '+br(pd):''}${S.notes[id]?.t?'\nNota: '+esc(S.notes[id].t.slice(0,120))+(S.notes[id].t.length>120?'…':''):''}`},
   prova:t=>{const p=S.provas.find(x=>x.id===t.dataset.id);if(!p)return'';const c=provaCalc(p);
     return `<b>${esc(p.nome)}</b> · ${brY(p.data)}\n${c.a}/${c.t} acertos${c.pct!=null?' ('+c.pct.toFixed(1)+'%)':''}${p.tempo?' · '+fmtM(p.tempo):''}${p.erros?'\nErros: '+esc(p.erros.slice(0,140))+(p.erros.length>140?'…':''):''}\n${(p.coms||[]).length} comentário(s)`},
-  task:t=>{const id=t.dataset.id;const k=S.tasks.find(x=>x.id===id);if(!k)return'';if(k.mode==='once')return `<b>${esc(k.name)}</b>
+  task:t=>{const id=t.dataset.id;const k=TK().find(x=>x.id===id);if(!k)return'';if(k.rec)return `<b>${esc(k.name)}</b><br>Recorrente no Todoist · ${esc(k.dueStr)}<br>Próxima: ${k.date?tkWhen(k.date):'—'}`;if(k.mode==='once')return `<b>${esc(k.name)}</b>
 ${esc(schedLabel(k))}
 ${taskDone(k,k.date)?'Feita ✓':'Pendente'}`;let n=0,m=0;for(let i=0;i<30;i++){const d=addD(TODAY(),-i);if(!tDue(k,d))continue;m++;if((S.taskLog[d]||[]).includes(id))n++}return `<b>${esc(k.name)}</b> · ${esc(schedLabel(k))}
 Feita em <b>${n}</b> de ${m} dias previstos (últimos 30 dias)`},
@@ -2232,7 +2319,7 @@ function marcosSection(){if(!on('marcos'))return'';const st=streaks();const M=ma
 let lastState=null,undoStack=[],undoLock=false,undoQ=false,undoT=0;function undoLockSafe(){try{return undoLock}catch(e){return false}}
 function snapPush(){if(undoLock||undoQ)return;undoQ=true;if(lastState&&Date.now()-undoT>1200){undoStack.push(lastState);if(undoStack.length>40)undoStack.shift();undoT=Date.now()}
   queueMicrotask(()=>{undoQ=false;lastState=JSON.stringify(S)})}
-function undo(){if(!undoStack.length){toast('Nada para desfazer');return}undoLock=true;S=JSON.parse(undoStack.pop());lastState=JSON.stringify(S);save(...Object.keys(DOCS));undoLock=false;undoT=0;snd('undo');render();toast('Desfeito')}
+function undo(){const tv=ui._tdInv;if(tv&&tv.n===undoStack.length&&Date.now()-tv.t<15000){ui._tdInv=null;try{tv.f()}catch(e){}}else ui._tdInv=null;if(!undoStack.length){toast('Nada para desfazer');return}undoLock=true;S=JSON.parse(undoStack.pop());lastState=JSON.stringify(S);save(...Object.keys(DOCS));undoLock=false;undoT=0;snd('undo');render();toast('Desfeito')}
 function toastUndo(t){const e=document.createElement('div');e.className='toast tu';e.innerHTML=`<span></span><button data-act="undo">Desfazer</button><i class="tub"></i>`;e.firstChild.textContent=t;e.querySelector('button').addEventListener('click',()=>setTimeout(()=>e.remove(),0));toastBox().appendChild(e);setTimeout(()=>e.remove(),6000)}
 
 /* ---------- paleta de comandos ---------- */
@@ -2240,7 +2327,7 @@ function palItems(){const L=[];TABS.filter(t=>tabOn(t[0])||!tabHidden(t[0])).for
   [['Nova tarefa',()=>taskModal()],['Nova prova',()=>provaModal()],['Novo evento na agenda',()=>evModal()],['Editar meta do dia',()=>metaModal()],['Planejar semana',()=>weekModal()],['Replanejar aulas atrasadas',()=>replanModal()],['Iniciar/pausar relógio',()=>ckToggle()],['Adiar tarefas pendentes de hoje para amanhã',()=>{const[n]=batchPostpone('tarefas',TODAY(),addD(TODAY(),1));save('core');render();toastUndo(n+' tarefas adiadas')}],['Adiar aulas não vistas de hoje para amanhã',()=>{const[n]=batchPostpone('aulas',TODAY(),addD(TODAY(),1));save('conteudos');render();toastUndo(n+' aulas adiadas')}],['Planejar hoje (Meu dia)',()=>{ui.day=TODAY();location.hash='dia'}],['Alternar modo claro/escuro',()=>KACT.theme()],['Desfazer última ação',undo],['Voltar para hoje',()=>KACT.today()],['Mostrar atalhos',helpModal]]
     .forEach(([l,f])=>L.push({g:'Ação',l,f}));
   allItems().forEach(c=>{const it=itemById(c.id);L.push({g:S.seen[c.id]?'Aula vista':'Aula',l:c.t,sub:it?.an,id:c.id,f:()=>{location.hash='conteudos';ui.cq=c.t;render()}})});
-  S.provas.forEach(p=>L.push({g:'Prova',l:p.nome,f:()=>provaModal(p.id)}));S.agenda.forEach(e=>L.push({g:e.tipo==='Prova'?'Prova (agenda)':'Agenda',l:e.titulo,sub:brY(e.data),f:()=>evModal(e.id)}));myList().forEach(c=>L.push({g:'Programa',l:c.name,f:()=>{S.cronMode=c.id;save('conteudos');location.hash='conteudos';render()}}));S.tasks.forEach(k=>L.push({g:'Tarefa',l:k.name,f:()=>taskModal(k.id)}));
+  S.provas.forEach(p=>L.push({g:'Prova',l:p.nome,f:()=>provaModal(p.id)}));S.agenda.forEach(e=>L.push({g:e.tipo==='Prova'?'Prova (agenda)':'Agenda',l:e.titulo,sub:brY(e.data),f:()=>evModal(e.id)}));myList().forEach(c=>L.push({g:'Programa',l:c.name,f:()=>{S.cronMode=c.id;save('conteudos');location.hash='conteudos';render()}}));TK().forEach(k=>L.push({g:'Tarefa',l:k.name,f:()=>taskModal(k.id)}));
   return L}
 
 const WD={domingo:6,segunda:0,terca:1,quarta:2,quinta:3,sexta:4,sabado:5};
@@ -2281,7 +2368,7 @@ function palDyn(raw){const o=[];const r=raw.trim();if(!r)return o;const n=norm(r
   if(tm){let x=' '+tm[1]+' ';let turn='';const tr=x.match(/\s(?:de |à |a |pela |na |no )?(manh[ãa]|tarde|noite)\b/i);if(tr){turn={manha:'m',manhã:'m',tarde:'t',noite:'n'}[tr[1].toLowerCase()]||(norm(tr[1])==='manha'?'m':'');x=x.replace(tr[0],' ')}
     let day=TODAY();const dr=x.match(/\s(depois de amanh[ãa]|hoje|amanh[ãa]|ontem|(?:segunda|ter[çc]a|quarta|quinta|sexta)(?:-feira)?|s[áa]bado|domingo|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|dia \d{1,2}(?:\/\d{1,2})?)(?=\s|$)/i);if(dr){const d=parseDayWord(dr[1]);if(d){day=d;x=x.replace(dr[0],' ')}}
     const name=x.replace(/\s+(?:na|no|para|pra|em|à|a|de)\s*$/i,'').replace(/\s+/g,' ').trim();
-    if(name)o.push({g:'Criar tarefa',l:name,sub:`${DN[dow(day)]} ${br(day)}${turn?' · '+TNAME[turn]:''}`,f:()=>{S.tasks.push({id:uid(),name,mode:'once',date:day,turn,days:[...ALLD]});snd('plan');save('core');render();toastUndo('Tarefa criada para '+DN[dow(day)]+' '+br(day)+(turn?' · '+TNAME[turn]:''))}});return o}
+    if(name)o.push({g:'Criar tarefa',l:name,sub:`${DN[dow(day)]} ${br(day)}${turn?' · '+TNAME[turn]:''}`,f:()=>{tkPush({id:uid(),name,mode:'once',date:day,turn,days:[...ALLD]});snd('plan');save('core');render();toastUndo('Tarefa criada para '+DN[dow(day)]+' '+br(day)+(turn?' · '+TNAME[turn]:''))}});return o}
   const qm=n.match(/(?:fiz|feitas?|quest(?:oes|ao)?:?|q:)\s*(\d+)\D+?(?:acertei|acertos?|certas?)?\s*(\d+)(?:\s*(?:de|em|:|-)\s*(.+))?$/)||n.match(/^(\d+)\s*\/\s*(\d+)\s*(?:de|em)?\s*([a-z].*)$/);
   if(qm){let f=+qm[1],a=+qm[2];if(n.match(/^(\d+)\s*\/\s*(\d+)/)){a=+qm[1];f=+qm[2]}const arT=(qm[3]||'').trim();const ar=qAreas().find(x=>norm(x)===arT)||(arT?r.slice(r.length-arT.length).trim():'');
     if(f>0&&a<=f)o.push({g:'Registrar questões',l:`${a}/${f} (${Math.round(a/f*100)}%)${ar?' em '+ar:''}`,f:()=>qqAdd(f,a,ar)});return o}
@@ -2543,19 +2630,26 @@ const A={
   check:t=>checkModal(t.dataset.date,t.dataset.key),
   logAdd:t=>logAddModal(t.dataset.date||ui.day,t.dataset.t),
   chkDel:()=>{const{date,key}=ui._chk;delete (S.logs[date]||{})[key];save('logs');mclose();snd('undo');render()},
-  task:t=>{const a=(S.taskLog[t.dataset.date||ui.day]||=[]);const i=a.indexOf(t.dataset.id);i<0?a.push(t.dataset.id):a.splice(i,1);snd(i<0?'done':'undo');if(i<0){vib();ui._pulse='task:'+t.dataset.id;setTimeout(()=>{ui._pulse=null},900)}save('logs');render()},
+  task:t=>{if((t.dataset.id||'').startsWith('td:')){tdToggle(t.dataset.id,t.dataset.date||ui.day);return}const a=(S.taskLog[t.dataset.date||ui.day]||=[]);const i=a.indexOf(t.dataset.id);i<0?a.push(t.dataset.id):a.splice(i,1);snd(i<0?'done':'undo');if(i<0){vib();ui._pulse='task:'+t.dataset.id;setTimeout(()=>{ui._pulse=null},900)}save('logs');render()},
   calLay:t=>{const o=calLay();o[t.dataset.k]=!o[t.dataset.k];S.prefs.calLay=o;save('core');render()},
   tkAddCol:t=>{ui.tkAddCol=t.dataset.col===''&&t.textContent.trim()==='Cancelar'?null:t.dataset.col;render()},
-  tkSecNew:()=>{modal(`<h2>Nova seção</h2><label class="f">Nome<input type="text" id="tsn" maxlength="30" placeholder="ex.: Essa semana, Faculdade, Pessoal"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Criar</button></div>`,'',()=>{const n=$('#tsn').value.trim();if(!n){toast('Dê um nome');return}if(tkLists().includes(n)){toast('Essa seção já existe');return}S.prefs.tkSecs=[...tkLists(),n];ui.tkColI=tkLists().length;save('core');mclose();render()});setTimeout(()=>$('#tsn')?.focus(),30)},
-  tkSecMenu:t=>{const c=t.dataset.col,L=tkLists(),i=L.indexOf(c),r=t.getBoundingClientRect();const mv=d=>{const a=L.slice();a.splice(i+d,0,a.splice(i,1)[0]);S.prefs.tkSecs=a;save('core');render()};
-    ctxOpen(r.left,r.bottom+4,c,[{l:'Renomear',f:()=>tkSecRename(c)},i>0?{l:'Mover para a esquerda',f:()=>mv(-1)}:null,i<L.length-1?{l:'Mover para a direita',f:()=>mv(1)}:null,'-',{l:'Excluir seção',d:1,f:()=>{const n=S.tasks.filter(k=>k.list===c).length;confirmBox('Excluir a seção “'+c+'”?'+(n?' As '+n+' tarefas dela vão para “Sem seção”.':''),()=>{S.tasks.forEach(k=>{if(k.list===c)k.list=''});S.prefs.tkSecs=L.filter(x=>x!==c);save('core');render();toastUndo('Seção excluída')})}}])},
+  tkSecNew:()=>{if(tdOn()){textModal('Nova seção no Todoist','Nome','',v=>{v=v.trim();if(!v)return;const tmp=tdUuid();TD.sections.push({id:tmp,name:v,project_id:tdPid(),section_order:999});tdMapReset();ui.tkColI=tkLists().length;tdSync([tdCmd('section_add',{name:v,project_id:tdPid()},tmp)]);render()});return}modal(`<h2>Nova seção</h2><label class="f">Nome<input type="text" id="tsn" maxlength="30" placeholder="ex.: Essa semana, Faculdade, Pessoal"></label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Criar</button></div>`,'',()=>{const n=$('#tsn').value.trim();if(!n){toast('Dê um nome');return}if(tkLists().includes(n)){toast('Essa seção já existe');return}S.prefs.tkSecs=[...tkLists(),n];ui.tkColI=tkLists().length;save('core');mclose();render()});setTimeout(()=>$('#tsn')?.focus(),30)},
+  tkSecMenu:t=>{const c=t.dataset.col,L=tkLists(),i=L.indexOf(c),r=t.getBoundingClientRect();if(tdOn()){ctxOpen(r.left,r.bottom+4,c,[{l:'Renomear',f:()=>tkSecRename(c)},'-',{l:'Excluir seção',d:1,f:()=>{const sc=tdSecs().find(x=>x.name===c);if(!sc)return;const its=TD.items.filter(x=>x.section_id===sc.id);confirmBox('Excluir a seção “'+c+'” no Todoist?'+(its.length?' As '+its.length+' tarefas dela vão para “Sem seção”.':''),()=>{const cm=its.map(x=>{x.section_id=null;return tdCmd('item_move',{id:x.id,project_id:tdPid()})});TD.sections=TD.sections.filter(x=>x!==sc);cm.push(tdCmd('section_delete',{id:sc.id}));tdMapReset();tdSync(cm);render();toast('Seção excluída')})}}]);return}const mv=d=>{const a=L.slice();a.splice(i+d,0,a.splice(i,1)[0]);S.prefs.tkSecs=a;save('core');render()};
+    ctxOpen(r.left,r.bottom+4,c,[{l:'Renomear',f:()=>tkSecRename(c)},i>0?{l:'Mover para a esquerda',f:()=>mv(-1)}:null,i<L.length-1?{l:'Mover para a direita',f:()=>mv(1)}:null,'-',{l:'Excluir seção',d:1,f:()=>{const n=TK().filter(k=>k.list===c).length;confirmBox('Excluir a seção “'+c+'”?'+(n?' As '+n+' tarefas dela vão para “Sem seção”.':''),()=>{TK().forEach(k=>{if(k.list===c)k.list=''});S.prefs.tkSecs=L.filter(x=>x!==c);save('core');render();toastUndo('Seção excluída')})}}])},
+  tdNow:()=>{if(!tdTok()){ui.cfgTab='ativ';location.hash='config';return}tdSync()},
+  tdConnect:async()=>{const v=($('#tdTokIn')||{}).value?.trim();if(!v){toast('Cole o token');return}try{localStorage.setItem(TDK,v)}catch(e){}S.prefs.td={...(S.prefs.td||{}),on:true};TD={st:'*',projects:[],sections:[],items:[],done:TD.done||[],q:[]};tdSave();toast('Conectando ao Todoist…');const ok=await tdSync(null,true);
+    if(ok){save('core');tdAuto();lastSaveT=0;toast('Todoist conectado · '+TD.items.length+' tarefas');render()}else{const m=ui.tdState==='auth'?'Token inválido':ui.tdState==='off'?'Não consegui falar com o Todoist':'Erro ao conectar';try{localStorage.removeItem(TDK)}catch(e){}S.prefs.td={...(S.prefs.td||{}),on:false};toast(m);render()}},
+  tdEnable:()=>{S.prefs.td={...(S.prefs.td||{}),on:true};save('core');tdSync(null,true);tdAuto();render()},
+  tdOff:()=>confirmBox('Desconectar o Todoist neste aparelho? As tarefas continuam no Todoist; aqui voltam a aparecer as tarefas locais.',()=>{try{localStorage.removeItem(TDK)}catch(e){}S.prefs.td={...(S.prefs.td||{}),on:false};TD={st:'*',projects:[],sections:[],items:[],done:[],q:[]};tdSave();tdMapReset();clearInterval(tdTimer);save('core');render();toast('Todoist desconectado')}),
+  tdImport:()=>{const L=S.tasks.slice();confirmBox('Criar estas '+L.length+' tarefas no Todoist? As recorrentes vão com a repetição; as locais continuam guardadas, mas deixam de aparecer enquanto o Todoist estiver ligado.',()=>{const secs=new Set(tdSecs().map(x=>x.name));const cm=[];[...new Set(L.map(k=>k.list).filter(Boolean))].forEach(n=>{if(!secs.has(n)){const tmp=tdUuid();TD.sections.push({id:tmp,name:n,project_id:tdPid(),section_order:999});cm.push(tdCmd('section_add',{name:n,project_id:tdPid()},tmp))}});tdMapReset();
+    L.forEach(k=>{if(k.mode==='once'&&k.date&&taskDone(k,k.date))return;const tmp=tdUuid();const sid=tdSecId(k.list);const due=k.mode==='rec'?{string:tdRecStr(tDays(k)),lang:'en'}:k.date?{date:k.date}:null;const args={content:k.name,project_id:tdPid(),priority:5-(k.prio||4)};if(k.notes)args.description=k.notes;if(sid)args.section_id=sid;if(due)args.due=due;TD.items.push({id:tmp,...args,section_id:sid,due:due?{...due,date:k.date||TODAY(),is_recurring:k.mode==='rec'}:null});cm.push(tdCmd('item_add',args,tmp))});tdMapReset();tdSync(cm);toast('Enviando para o Todoist…');render()})},
   taskAdd:()=>taskModal(),tkEdit:t=>taskModal(t.dataset.id),tkFl:t=>{ui.tkList=t.dataset.v;render()},
-  tkDoneND:t=>{const k=S.tasks.find(x=>x.id===t.dataset.id);if(!k)return;k.date=TODAY();A.task({dataset:{id:k.id,date:k.date}})},
-  taskClean:()=>{const n=S.tasks.filter(k=>k.mode==='once'&&k.date&&taskDone(k,k.date)).length;if(!n){toast('Nenhuma tarefa pontual concluída');return}confirmBox('Excluir '+n+' tarefa(s) pontual(is) já concluída(s)?',()=>{S.tasks=S.tasks.filter(k=>!(k.mode==='once'&&k.date&&taskDone(k,k.date)));save('core');render()})},
+  tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;k.date=TODAY();A.task({dataset:{id:k.id,date:k.date}})},
+  taskClean:()=>{const n=TK().filter(k=>k.mode==='once'&&k.date&&taskDone(k,k.date)).length;if(!n){toast('Nenhuma tarefa pontual concluída');return}confirmBox('Excluir '+n+' tarefa(s) pontual(is) já concluída(s)?',()=>{if(tdOn()){TD.done=[];tdSave();tdMapReset()}S.tasks=S.tasks.filter(k=>!(k.mode==='once'&&k.date&&taskDone(k,k.date)));save('core');render()})},
   tdPre:t=>{const v=t.dataset.v.split(',').map(Number);document.querySelectorAll('#modal input[name=td]').forEach(c=>c.checked=v.includes(+c.value))},
   taskHist:histModal,
   taskRen:t=>taskModal(t.dataset.id),
-  taskDel:t=>confirmBox('Excluir esta tarefa? O histórico dela deixa de aparecer.',()=>{S.tasks=S.tasks.filter(x=>x.id!==t.dataset.id);save('core');render()}),
+  taskDel:t=>confirmBox('Excluir esta tarefa? O histórico dela deixa de aparecer.',()=>{const id=t.dataset.id;if(id.startsWith('td:'))tdDel(id);else S.tasks=S.tasks.filter(x=>x.id!==id);mclose();save('core');render()}),
   edPick:t=>{ui.edL=t.dataset.id;render()},
   lNew:()=>textModal('Nova rotina','Nome da rotina','',v=>{const l={id:uid(),name:v,grid:{},metaDia:[0,0,0,0,0,0,0],porTurno:false,metaTurno:{},upd:TODAY()};S.lousas.push(l);ui.edL=l.id;save('core')}),
   lRen:()=>{const l=S.lousas.find(x=>x.id===ui.edL);textModal('Renomear rotina','Nome',l.name,v=>{l.name=v;l.upd=TODAY();save('core')})},
@@ -2622,7 +2716,7 @@ const A={
   dpClear:()=>{const m=(S.dpre||[]).find(x=>x.id===ui.dpEdit);if(!m)return;m.b=[];save('logs');render();toastUndo('Blocos apagados')},
   pbTpl:()=>{const n=pbTplApply(ui.day);save('logs');render();toastUndo(n+' blocos do modelo aplicados')},pbRot:()=>{const n=pbFromRotina(ui.day);save('logs');render();if(n)toastUndo(n+' blocos planejados da rotina')},
   pbYest:()=>{const n=pbCopy(addD(ui.day,-1),ui.day);save('logs');render();toastUndo(n+' blocos copiados de ontem')},
-  pbSched:t=>{const src=t.dataset.src,d=ui.day;let o;if(src.startsWith('task:')){const k=S.tasks.find(x=>x.id===src.slice(5));if(!k)return;o={t:k.name,src,len:30}}else{const c=itemById(src.slice(5));if(!c)return;const st=S.acts.find(a=>/estudo|aula/i.test(a.name)&&a.type==='prod')||S.acts.find(a=>a.type==='prod');o={t:c.t,a:st?.id||'',src,len:60}}
+  pbSched:t=>{const src=t.dataset.src,d=ui.day;let o;if(src.startsWith('task:')){const k=TK().find(x=>x.id===src.slice(5));if(!k)return;o={t:k.name,src,len:30}}else{const c=itemById(src.slice(5));if(!c)return;const st=S.acts.find(a=>/estudo|aula/i.test(a.name)&&a.type==='prod')||S.acts.find(a=>a.type==='prod');o={t:c.t,a:st?.id||'',src,len:60}}
     const b=pbAdd(d,o);if(b){save('logs');render();toastUndo('No plano: '+hm(b.s)+'–'+hm(b.e))}},
   evNewD:()=>evModal(null,ui.day),
   mMore:()=>{ui.msheet=ui.msheet==='more'?null:'more';if(!ui.msheet)mSheetClose();else{mSheetRender();document.querySelector('.bmore')?.classList.add('on')}},
@@ -2732,7 +2826,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');
   const f=A[t.dataset.act];if(f){if(t.tagName==='A')e.preventDefault();f(t,e)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ctxEl){ctxClose();return}if(e.key==='Escape'&&ui.brush&&!$('#modal').innerHTML){ui.brush=null;render();return}if(e.key==='Escape'&&$('#modal').innerHTML)mclose();if(e.key==='Enter'&&onSave&&e.target.tagName==='INPUT'){e.preventDefault();onSave()}});
 const CH={
-  onlyProd:t=>{ui.onlyProd=t.checked;render()},wkCont:t=>{S.prefs.wkCont=t.checked;save('core');render()},ckAula:t=>{setCkP({aula:t.value});render()},ckSimIn:t=>ckSimSet(t.dataset.k,t.value),dpName:t=>{const m=(S.dpre||[]).find(x=>x.id===ui.dpEdit);if(!m)return;m.name=t.value.trim()||'Modelo';save('logs')},ckSeen:t=>{setCkP({aulaSeen:t.checked})},ckNotif:async t=>{if(!t.checked){setCkP({notif:false});return}try{if(!('Notification'in window))throw 0;const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(r==='granted'){setCkP({notif:true});toast('Notificações ativadas')}else{t.checked=false;setCkP({notif:false});toast('O navegador não permitiu notificações aqui')}}catch(e){t.checked=false;toast('Este navegador não permite notificações aqui')}},briefOff:t=>{S.prefs.briefOff=t.checked;save('core')},briefOn:t=>{S.prefs.briefOff=!t.checked;save('core')},ckTimerIn:t=>ckSetTimer(t.value),sideOn:t=>{const o={...(S.prefs.sideOff||{})};if(t.checked)delete o[t.dataset.k];else o[t.dataset.k]=1;S.prefs.sideOff=o;save('core');render()},fut:t=>{ui.fut=t.checked;render()},
+  onlyProd:t=>{ui.onlyProd=t.checked;render()},wkCont:t=>{S.prefs.wkCont=t.checked;save('core');render()},ckAula:t=>{setCkP({aula:t.value});render()},ckSimIn:t=>ckSimSet(t.dataset.k,t.value),tdProj:t=>{S.prefs.td={...(S.prefs.td||{}),pid:t.value};tdMapReset();save('core');render()},dpName:t=>{const m=(S.dpre||[]).find(x=>x.id===ui.dpEdit);if(!m)return;m.name=t.value.trim()||'Modelo';save('logs')},ckSeen:t=>{setCkP({aulaSeen:t.checked})},ckNotif:async t=>{if(!t.checked){setCkP({notif:false});return}try{if(!('Notification'in window))throw 0;const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(r==='granted'){setCkP({notif:true});toast('Notificações ativadas')}else{t.checked=false;setCkP({notif:false});toast('O navegador não permitiu notificações aqui')}}catch(e){t.checked=false;toast('Este navegador não permite notificações aqui')}},briefOff:t=>{S.prefs.briefOff=t.checked;save('core')},briefOn:t=>{S.prefs.briefOff=!t.checked;save('core')},ckTimerIn:t=>ckSetTimer(t.value),sideOn:t=>{const o={...(S.prefs.sideOff||{})};if(t.checked)delete o[t.dataset.k];else o[t.dataset.k]=1;S.prefs.sideOff=o;save('core');render()},fut:t=>{ui.fut=t.checked;render()},
   assignWeek:t=>{const w=t.dataset.w;if(t.value)S.assign[w]=t.value;else delete S.assign[w];S.assignUpd[w]=TODAY();save('core');render()},
   metaDia:t=>{const l=S.lousas.find(x=>x.id===ui.edL);l.metaDia[+t.dataset.d]=num(t.value);l.upd=TODAY();save('core');render()},
   metaTurno:t=>{const l=S.lousas.find(x=>x.id===ui.edL);l.metaTurno[t.dataset.k]=num(t.value);const d=+t.dataset.k.split('-')[0];l.metaDia[d]=TURNS.reduce((s,[k])=>s+num(l.metaTurno[d+'-'+k]),0);l.upd=TODAY();save('core');render()},
@@ -2823,7 +2917,7 @@ function closeDayModal(d){d=d||ui.day;const L=dayLeft(d);const md=metaDay(d),dd=
   <div class="mrow"><button class="btn" data-act="mx">Fechar</button>${L.aulas.length||L.tasks.length?'<button class="btn p" data-act="msave">Mover selecionados</button>':''}</div>`,'',()=>{
     let a=0,k=0;document.querySelectorAll('#modal [data-cda]:checked').forEach(x=>{const id=x.dataset.cda;unplan(id);(S.plan[to]||=[]).push(id);a++});document.querySelectorAll('#modal [data-cdt]:checked').forEach(x=>{if(moveTask(x.dataset.cdt,d,to,true))k++});
     snd('plan');save('conteudos','core','logs');mclose();render();if(a||k)toastUndo([a?a+' '+(a===1?'aula':'aulas'):'',k?k+' '+(k===1?'tarefa':'tarefas'):''].filter(Boolean).join(' e ')+' movidas para '+br(to))})}
-function moveTask(id,from,to,quiet){const k=S.tasks.find(x=>x.id===id);if(!k)return false;if(k.mode!=='once'&&tDue(k,to)){if(!quiet)toast('Essa tarefa já acontece nesse dia');return false}
+function moveTask(id,from,to,quiet){const k=TK().find(x=>x.id===id);if(!k)return false;if(k.mode!=='once'&&tDue(k,to)){if(!quiet)toast('Essa tarefa já acontece nesse dia');return false}
   if(k.mode==='once')k.date=to;else{const mv={...(k.mv||{})};const o=tOrig(k,from);if(o===to&&tDays(k).includes(dow(to)))delete mv[o];else mv[o]=to;k.mv=mv}
   const lf=S.taskLog[from]||[];if(lf.includes(id)){S.taskLog[from]=lf.filter(x=>x!==id);if(!S.taskLog[from].length)delete S.taskLog[from];(S.taskLog[to]||=[]).push(id)}
   if(quiet)return true;snd('drop');save('core','logs');render();toastUndo('“'+k.name+'” movida para '+DL[dow(to)].toLowerCase()+', '+br(to)+(k.mode==='once'?'':' (só esta vez)'));return true}
