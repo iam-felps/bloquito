@@ -242,7 +242,7 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .akc{display:flex;gap:6px;flex-wrap:wrap}.akc span{display:inline-flex;align-items:baseline;gap:4px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:99px;background:var(--sf2)}.akc i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
 .akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#c2410c,#ff8f6b)}.akr{color:light-dark(#15803d,#4ade80)}
 .akd{margin-top:8px;font-size:13px}.akd summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:12.5px}.akdr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--ln)}.akdr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akdr em{font-style:normal;display:flex;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}.akdr u{text-decoration:none}
-.akerr{color:var(--r);margin:6px 0}.aksteps{padding-left:18px;display:grid;gap:10px;margin:12px 0}.akpre{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;overflow:auto;margin:6px 0}
+.akerr{color:var(--r);margin:6px 0}.akoff{color:var(--mut);font-size:11.5px;margin:0 0 6px;opacity:.8}.aksteps{padding-left:18px;display:grid;gap:10px;margin:12px 0}.akpre{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;overflow:auto;margin:6px 0}
 .lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .lk{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 7px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:11.5px;font-weight:600;text-align:center;min-width:0}
 .lk:hover{background:var(--sf2)}.lk>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -960,8 +960,8 @@ async function ankiPull(manual){if(ui.akBusy)return;ui.akBusy=1;if(manual)render
     const prev=c.last;c.last=L;c.ok=1;ui.akErr='';try{localStorage.setItem(AKDEV,'1')}catch(e){}
     const sig=x=>x?[x.day,x.nw,x.lrn,x.rev,x.done,x.min].join():'';if(sig(prev)!==sig(L)||manual)save('core');else{try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}}
     if(manual)toast('Anki atualizado')}
-  catch(e){const m=String(e&&e.message||e);ui.akErr=/valid api key|key/i.test(m)?'A chave da API do AnkiConnect está errada.':/abort/i.test(m)?'O Anki não respondeu. Ele está aberto?':m.includes('Failed to fetch')||m.includes('NetworkError')||m.includes('Load failed')?'Não consegui falar com o Anki. Confira se ele está aberto, com o AnkiConnect, e se este site foi liberado (veja Configurar).':m;
-    if(manual)toast('Anki: '+ui.akErr)}
+  catch(e){const m=String(e&&e.message||e);ui.akErr=/valid api key|key/i.test(m)?'A chave da API do AnkiConnect está errada.':/abort|Failed to fetch|NetworkError|Load failed/i.test(m)?'off':m;
+    if(manual)toast(ui.akErr==='off'?'Anki desconectado: abra o Anki e tente de novo':'Anki: '+ui.akErr)}
   finally{ui.akBusy=0;renderSideOnly()}}
 function renderSideOnly(){try{renderSide()}catch(e){render()}}
 function akAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+'h':'em '+br(new Date(t).toISOString().slice(0,10))}
@@ -969,20 +969,20 @@ function akAct(){const c=akC();return act(c.act)||S.acts.find(a=>/flash|anki|car
 function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
   const head=`<div class="h3row"><h3>Anki</h3><span>${c.ok&&dev?`<button class="ib" aria-label="Atualizar Anki" data-act="akPull" data-tip="Atualizar agora"${ui.akBusy?' disabled':''}>${ui.akBusy?'…':'↻'}</button> `:''}<button class="ib" aria-label="Configurar Anki" data-act="akCfg" data-tip="Configurar">⋯</button></span></div>`;
   if(!L)return `<section class="card ak">${head}<p class="mut sm" style="margin:2px 0 8px">Mostre aqui os cards pendentes e o que você já fez hoje, direto do seu Anki no computador.</p>
-    ${ui.akErr?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}<button class="btn s p" style="width:100%;justify-content:center" data-act="akPull"${ui.akBusy?' disabled':''}>${ui.akBusy?'Conectando…':'Conectar ao Anki'}</button>
+    ${ui.akErr&&ui.akErr!=='off'?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}${ui.akErr==='off'?'<p class="akoff">Desconectado</p>':''}<button class="btn s p" style="width:100%;justify-content:center" data-act="akPull"${ui.akBusy?' disabled':''}>${ui.akBusy?'Conectando…':'Conectar ao Anki'}</button>
     <button class="btn s" style="width:100%;justify-content:center;margin-top:6px" data-act="akHelp">Como configurar</button></section>`;
   const stale=L.day!==akDayKey();const pend=stale?null:L.lrn+L.rev+(c.noNew?0:L.nw);const done=stale?0:L.done;const tot=(pend||0)+done;
   const ak=akAct();const logged=(c.logged||{})[akDayKey()]||0;const canLog=!stale&&ak&&ak.type==='prod'&&L.min-logged>=1;
   return `<section class="card ak">${head}
-   ${stale?`<p class="mut sm" style="margin:2px 0 6px">Última leitura ${akAgo(L.t)}. ${dev?'Abra o Anki e clique em ↻.':'Abra o mystdy no computador com o Anki aberto para atualizar.'}</p>`:`
+   ${stale?`<p class="mut sm" style="margin:2px 0 6px">Última leitura ${akAgo(L.t)}.</p>`:`
    <div class="akbig"><div><b>${pend}</b><span>para hoje</span></div><div><b>${done}</b><span>feitos</span></div>${L.min?`<div><b>${fmtM(L.min)}</b><span>no Anki</span></div>`:''}</div>
    <div class="akc"><span class="akn" data-tip="Novos">${L.nw}<i>novos</i></span><span class="akl" data-tip="Aprendendo">${L.lrn}<i>aprendendo</i></span><span class="akr" data-tip="Revisão">${L.rev}<i>revisar</i></span></div>
    <div class="bar" style="margin:8px 0 2px"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
    ${pend===0&&done>0?'<p class="sm" style="margin:6px 0 0;color:var(--g);font-weight:700">Tudo em dia no Anki hoje.</p>':''}`}
    ${!stale&&L.decks.length>1?`<details class="akd"${ui.akOpen?' open':''}><summary data-act="akOpenT">Por baralho</summary>${L.decks.slice(0,8).map(d=>`<div class="akdr"><span>${esc(d.n)}</span><em><u class="akn">${d.nw}</u><u class="akl">${d.lrn}</u><u class="akr">${d.rev}</u></em></div>`).join('')}</details>`:''}
    ${canLog?`<button class="btn s" style="width:100%;justify-content:center;margin-top:8px" data-act="akLog" data-tip="Soma o tempo de hoje no Anki à atividade ${esc(ak.name)}">Lançar ${fmtM(L.min-logged)} em ${esc(ak.name)}</button>`:''}
-   ${ui.akErr&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
-   <p class="mut" style="font-size:11.5px;margin:6px 0 0">${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}</p></section>`}
+   ${ui.akErr&&ui.akErr!=='off'&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
+   <p class="mut" style="font-size:11.5px;margin:6px 0 0">${ui.akErr==='off'&&dev?'<span class="akoff">Desconectado</span>'+(stale?'':' · '):''}${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}</p></section>`}
 function akHelpModal(){const o=location.origin&&location.origin!=='null'?location.origin:'https://iam-felps.github.io';
   modal(`<h2>Conectar o Anki</h2><p class="mut" style="margin:0">Funciona no computador onde o Anki está instalado, com o Anki aberto. No celular aparece a última leitura feita no computador.</p>
   <ol class="aksteps"><li><b>Instale o AnkiConnect</b> no Anki: Ferramentas › Complementos › Obter complementos, código <code>2055492159</code>. Reinicie o Anki.</li>
