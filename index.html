@@ -245,6 +245,14 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .ak .akbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:4px 0 6px}.ak .akbig div{display:flex;flex-direction:column}.ak .akbig b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.ak .akbig span{font-size:11.5px;color:var(--mut);font-weight:600}
 .akc{display:flex;gap:6px;flex-wrap:wrap}.akc span{display:inline-flex;align-items:baseline;gap:4px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:99px;background:var(--sf2)}.akc i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
 .akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#c2410c,#ff8f6b)}.akr{color:light-dark(#15803d,#4ade80)}
+.hak{position:relative;margin-inline-start:6px;display:flex}.hakb{display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.hakb:hover,.hak.open .hakb{background:var(--sf2)}.hakb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;color:var(--mut)}
+.hakb.mut{color:var(--mut)}.hakv{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}.hakv.z{color:var(--mut);font-weight:600}.hakv.ok{color:var(--g)}
+.hakp{position:absolute;top:100%;right:0;padding-top:8px;width:300px;z-index:60;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s}
+.hakp>.card{margin:0;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:70vh;overflow:auto}
+@media(hover:hover){.hak:hover .hakp,.hak:focus-within .hakp{opacity:1;visibility:visible;transform:none;transition-delay:.08s}}
+.hak.open .hakp{opacity:1;visibility:visible;transform:none}
+@media(max-width:700px){.hakp{position:fixed;top:56px;left:10px;right:10px;width:auto}}
 .akt{display:grid;gap:0;font-size:13px;margin-top:2px}.akth,.aktr{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px 38px;gap:4px;align-items:center;padding:4px 0}
 .akth{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding-top:0}.akth u,.aktr u{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}.aktr u{font-weight:800}
 .aktr{border-top:1px solid var(--ln)}.aktr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aktr.z{opacity:.45}.akts{font-weight:700;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
@@ -424,7 +432,7 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
 #ckBub.mini .ckdot{width:14px;height:14px;border-radius:50%;background:var(--ck);box-shadow:0 0 0 3px color-mix(in srgb,var(--ck) 30%,transparent);display:block;cursor:pointer}
 #ckFocus{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center}
 #ckFocus .fcin{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(900px,90vw)}
-#ckFocus .ckph{color:var(--ck);font-size:18px}#fcT{font-size:clamp(80px,18vw,220px);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+#ckFocus .ckph{color:var(--ck);font-size:18px}@keyframes simfl{0%{opacity:.25;transform:scale(.96)}100%{opacity:1;transform:none}}#fcT.simfl{animation:simfl .9s ease}#fcSub{font-size:15px;margin-top:-4px}#fcT{font-size:clamp(80px,18vw,220px);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
 .fcbar{width:100%;height:6px;border-radius:9px;background:var(--sf2);overflow:hidden}.fcbar i{display:block;height:100%;background:var(--ck)}
 .fcctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;opacity:.15;transition:opacity .2s}#ckFocus:hover .fcctl,.fcctl:focus-within{opacity:1}
 .cktab{font-size:12px;font-variant-numeric:tabular-nums;margin-inline-start:4px}
@@ -489,6 +497,7 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
   <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="bqb" x="7" y="11" width="50" height="46" rx="13"/><path class="bqt" d="M7 24a13 13 0 0 1 13-13h24a13 13 0 0 1 13 13v1H7z"/><rect class="bqe" x="18" y="5" width="7" height="13" rx="3.5"/><rect class="bqe" x="39" y="5" width="7" height="13" rx="3.5"/><circle class="bqf" cx="24" cy="36" r="4"/><circle class="bqf" cx="40" cy="36" r="4"/><circle class="bqh" cx="25.2" cy="34.7" r="1.2"/><circle class="bqh" cx="41.2" cy="34.7" r="1.2"/><path class="bqs" d="M27 45q5 4.2 10 0" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><span>Bloquito</span></div>
   <div class="next" id="next"></div>
   <div class="qa" id="qa"></div>
+  <div class="hak" id="hak"></div>
   <span class="stat" id="stat" aria-label="Carregando"></span>
   <a class="hgear" href="#config" id="hgear" aria-label="Configurações" data-tip="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></a>
 </header>
@@ -576,7 +585,7 @@ function enhanceSelects(root){if(!root)return;root.querySelectorAll('select:not(
   document.addEventListener('click',e=>{if(Date.now()-justDragged<300&&e.target.closest('.vtabs,#tabs')){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('contextmenu',e=>{if(D&&D.on){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.vtabs,#tabs'))e.preventDefault()});})();
-function ckModes(){const M=[['pomo','Pomodoro'],['crono','Cronômetro'],['flow','Flowmodoro'],['timer','Timer']];const o=S.prefs.ckOrder||[];return M.slice().sort((a,b)=>{const i=o.indexOf(a[0]),j=o.indexOf(b[0]);return (i<0?9+M.indexOf(a):i)-(j<0?9+M.indexOf(b):j)})}
+function ckModes(){const M=[['pomo','Pomodoro'],['crono','Cronômetro'],['flow','Flowmodoro'],['timer','Timer'],['sim','Simulado']];const o=S.prefs.ckOrder||[];return M.slice().sort((a,b)=>{const i=o.indexOf(a[0]),j=o.indexOf(b[0]);return (i<0?9+M.indexOf(a):i)-(j<0?9+M.indexOf(b):j)})}
 /* arrastar para reordenar listas horizontais (subabas, programas, modos do relógio) */
 (function(){let D=null,just=0;
   document.addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest('[data-reo] > [data-reov]');if(!el)return;D={el,box:el.parentElement,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,touch:e.pointerType!=='mouse'};if(D.touch)D.lp=setTimeout(()=>{if(D&&!D.on)go()},380)});
@@ -844,7 +853,7 @@ function render(){
   ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções" data-ctx="tabs">${tl.map(([k,l])=>{const kb='';const sb=subItems(k);const act=ui.tab===k,open=sb.length>1&&act;const items=sb.map(x=>`<button class="vsi ${act&&subCur(k)===x[0]?'on':''}" data-act="subGo" data-t="${k}" data-v="${x[0]}" data-ctx="sub" data-t2="${k}">${x[1].replace(/<[^>]+>/g,'')}</button>`).join('');
       const chips=sb.length>1&&!act?`<span class="vfi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><div class="vfly" role="menu" aria-label="Subabas de ${esc(l)}">${items}</div>`:sb.length>1?' ':'';const subl=open?`<div class="vsubl">${items}</div>`:'';return `${chips?'<div class="vtr">':''}<a href="#${k}" data-ctx="tab" data-k="${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>${l}</span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>${chips?chips+'</div>'+subl:''}`}).join('')}</nav>`:'';
   renderSide();renderNext();
-  {const q=$('#qa');if(q)q.innerHTML=qaHTML()}{const hg=$('#hgear');if(hg){const sv=hg.querySelector('svg');if(!sv.innerHTML)sv.innerHTML=TICON.config;hg.classList.toggle('on',ui.tab==='config')}}document.body.dataset.tab=ui.tab;if(ui.tab==='dia')afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_rot||'')+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={dia:vDia,rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
+  {const q=$('#qa');if(q)q.innerHTML=qaHTML()}hakRender();{const hg=$('#hgear');if(hg){const sv=hg.querySelector('svg');if(!sv.innerHTML)sv.innerHTML=TICON.config;hg.classList.toggle('on',ui.tab==='config')}}document.body.dataset.tab=ui.tab;if(ui.tab==='dia')afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_rot||'')+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={dia:vDia,rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
   $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Botão direito (ou toque e segure) em qualquer item para mais opções.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;enhanceSelects($('#view'));
   if(ui.peek&&!toolOn(ui.peek)){const n=(TOOLS.find(x=>x[0]===ui.peek)||[])[1];$('#view').insertAdjacentHTML('afterbegin',`<p class="tip peek">Você está vendo <b>${n}</b>, que está desligada. Ela some quando você sair daqui.<button data-act="toolOnAgain" data-k="${ui.peek}">Ligar de novo</button></p>`)}
@@ -880,9 +889,9 @@ function renderSide(){
   <div class="bar" style="margin-top:6px"><i style="width:${md?Math.min(100,dd/md*100):0}%"></i></div></section>`;
   P.motivo=motivoCard(d);P.cont=on('conteudos')?contToday(d):'';
   P.tarefas=on('tasks')?`<section class="card"><div class="h3row"><h3>Tarefas</h3><span><button class="btn s" data-act="taskHist">Histórico</button> <button class="ib" aria-label="Nova tarefa" data-act="taskAdd">+</button></span></div>${tasks}</section>`:'';
-  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;P.anki=ankiHTML();
+  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;
   const sc=sideCfg();$('#side').innerHTML=sc.order.filter(k=>k==='tabs'||!sc.off[k]).map(k=>!P[k]?'':k==='tabs'?P[k]:`<div class="wg" data-w="${k}" data-ctx="widget"><button class="wgrip" aria-label="Arrastar para mudar a ordem" data-tip="Arraste para mudar a ordem · botão direito para mais opções"></button>${P[k]}</div>`).join('')}
-const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Aulas do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula'],['anki','Anki','Cards pendentes e feitos hoje, pelo AnkiConnect']];
+const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Aulas do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula']];
 const SIDEPOS={hoje:2,agora:3,anki:4,quest:99};
 function sideCfg(){const ks=SIDEW.map(w=>w[0]);const o=(S.prefs.sideOrder||[]).filter(k=>ks.includes(k));ks.forEach(k=>{if(!o.includes(k)){const i=SIDEPOS[k];if(i!=null&&i<o.length)o.splice(i,0,k);else o.push(k)}});return{order:o,off:S.prefs.sideOff||{}}}
 function sideCfgHTML(){const sc=sideCfg();const W=Object.fromEntries(SIDEW.map(w=>[w[0],w]));const side=(S.prefs.tabsPos||'side')==='side';
@@ -1208,7 +1217,7 @@ const curTurn=()=>turnOfMin(nowMin());
 function agoraHTML(big){const t=TODAY(),tk=curTurn();const l=lousaFor(t);const L=S.logs[t]||{};
   const ids=l?(l.grid[dow(t)+'-'+tk]||[]).filter(id=>act(id)):[];const tasks=on('tasks')?dueOn(t).filter(k=>k.turn===tk&&!taskDone(k,t)):[];
   const next=(S.plan[t]||[]).find(id=>!S.seen[id]&&itemById(id));const run=CK.run;const ra=act(ckP().act);
-  return `<div class="h3row"><h3>Agora · ${TNAME[tk].toLowerCase()}</h3>${run?`<span class="nowrun" data-tip="Relógio contando">⏱ <b id="nowT">${fmtClk(ckShown())}</b></span>`:''}</div>
+  return `<div class="h3row"><h3>Agora · ${TNAME[tk].toLowerCase()}</h3>${run?`<span class="nowrun" data-tip="Relógio contando">⏱ <b id="nowT">${ckTxt()}</b></span>`:''}</div>
   ${run?`<div class="nowrow on"><span><b>${esc(ra?.name||'Estudo')}</b>${ckP().aula&&itemById(ckP().aula)?`<em>${esc(itemById(ckP().aula).t)}</em>`:''}</span><button class="btn s" data-act="ckToggle">Pausar</button></div>`:''}
   ${ids.map(id=>{const a=act(id);const done=!!L[tk+':'+id];const isRun=run&&ckP().act===id;if(isRun)return'';return `<div class="nowrow ${done?'done':''}"><span><i class="nowc" style="--c:${esc(a.color)}"></i>${esc(a.name)}${done?' <em>feito</em>':''}</span>${a.type==='prod'&&!run?`<button class="btn s p" data-act="nowStart" data-id="${id}" data-tip="Inicia o relógio nesta atividade${next?' com a próxima aula do dia':''}">▶ Iniciar</button>`:''}</div>`}).join('')||(!run?'<p class="mut sm" style="margin:0">Nada programado para este turno.</p>':'')}
   ${tasks.length?`<div class="turn">Tarefas do turno</div>${tasks.map(k=>`<button class="act" data-act="task" data-id="${k.id}" data-date="${t}" style="--c:var(--g)"><span class="box"></span><span>${esc(k.name)}</span></button>`).join('')}`:''}
@@ -1235,7 +1244,7 @@ async function ankiPull(manual){if(ui.akBusy)return;ui.akBusy=1;if(manual)render
   catch(e){const m=String(e&&e.message||e);ui.akErr=/valid api key|key/i.test(m)?'A chave da API do AnkiConnect está errada.':/abort|Failed to fetch|NetworkError|Load failed/i.test(m)?'off':m;
     if(manual)toast(ui.akErr==='off'?'Anki desconectado: abra o Anki e tente de novo':'Anki: '+ui.akErr)}
   finally{ui.akBusy=0;renderSideOnly()}}
-function renderSideOnly(){try{renderSide()}catch(e){render()}}
+function renderSideOnly(){try{renderSide();hakRender()}catch(e){render()}}
 function akAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+'h':'em '+br(new Date(t).toISOString().slice(0,10))}
 function akAct(){const c=akC();return act(c.act)||S.acts.find(a=>/flash|anki|card/i.test(a.name))||null}
 function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
@@ -1255,6 +1264,15 @@ function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
    ${canLog?`<button class="btn s" style="width:100%;justify-content:center;margin-top:8px" data-act="akLog" data-tip="Soma o tempo de hoje no Anki à atividade ${esc(ak.name)}">Lançar ${fmtM(L.min-logged)} em ${esc(ak.name)}</button>`:''}
    ${ui.akErr&&ui.akErr!=='off'&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
    <p class="mut" style="font-size:11.5px;margin:6px 0 0">${ui.akErr==='off'&&dev?'<span class="akoff">Desconectado</span>'+(stale?'':' · '):''}${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}</p></section>`}
+function hakRender(){const h=document.getElementById('hak');if(!h)return;const c=akC(),L=c.last,dev=akDev();
+  const stale=!L||L.day!==akDayKey();const pend=stale?null:L.lrn+L.rev+(c.noNew?0:L.nw);const off=ui.akErr==='off'&&dev;
+  const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2.5"/><path d="M4.5 7.5v10a3 3 0 0 0 3 3h8"/></svg>';
+  const val=!L?'':off||stale?'<b class="hakv z">–</b>':pend===0&&L.done>0?'<b class="hakv ok">✓</b>':`<b class="hakv">${pend}</b>`;
+  const lab=!L?'Anki: conectar':off?'Anki desconectado':stale?'Anki: sem leitura hoje':`Anki: ${pend} cards para hoje`;
+  const wasOpen=h.classList.contains('open');
+  h.innerHTML=`<button class="hakb${off||!L?' mut':''}" data-act="hakT" aria-label="${lab}" aria-haspopup="true">${ico}${val}</button><div class="hakp" role="dialog" aria-label="Anki">${ankiHTML()}</div>`;
+  h.classList.toggle('open',wasOpen)}
+document.addEventListener('pointerdown',e=>{const h=document.getElementById('hak');if(h&&h.classList.contains('open')&&!h.contains(e.target))h.classList.remove('open')});
 function akHelpModal(){const o=location.origin&&location.origin!=='null'?location.origin:'https://iam-felps.github.io';
   modal(`<h2>Conectar o Anki</h2><p class="mut" style="margin:0">Funciona no computador, com o Anki aberto.</p>
   <ol class="aksteps"><li><b>Instale o AnkiConnect</b>: código <code>2055492159</code> em Ferramentas › Complementos.</li>
@@ -1341,7 +1359,7 @@ function tasksHTML(d){const tl=S.taskLog[d]||[];const due=dueOn(d);return due.ma
 function hojeHTML(){const t=TODAY();const md=metaDay(t),dd=doneDay(t);const st=ckStudy();const L=dayLeft(t);
   return `<section class="card" id="hjW"><div class="h3row"><h3>Hoje</h3><span class="sm">${md?`<b>${fmtM(dd)}</b> / ${fmtM(md)}`:fmtM(dd)}</span></div>
   <div class="bar" style="margin:6px 0 10px"><i style="width:${md?Math.min(100,dd/md*100):0}%"></i></div>
-  <div class="hjck"><div><span class="ckph" style="color:${st?'var(--b)':'var(--rest)'}">${PHN[CK.phase]}</span><b id="hjT">${fmtClk(ckShown())}</b></div><button class="btn ${CK.run?'':'p'} s" data-act="ckToggle">${CK.run?'Pausar':ckEl()>0?'Continuar':'Iniciar'}</button></div>
+  <div class="hjck"><div><span class="ckph" style="color:${st?'var(--b)':'var(--rest)'}">${ckPhName()}</span><b id="hjT">${ckTxt()}</b></div><button class="btn ${CK.run?'':'p'} s" data-act="ckToggle">${CK.run?'Pausar':ckEl()>0?'Continuar':'Iniciar'}</button></div>
   <p class="mut sm" style="margin:8px 0 0">${md?(dd>=md?'Meta batida 🎉':'Faltam <b>'+fmtM(md-dd)+'</b>'):'Sem meta hoje'}${on('conteudos')?` · ${L.aulas.length} ${L.aulas.length===1?'aula':'aulas'} a ver`:''}${on('tasks')?` · ${L.tasks.length} ${L.tasks.length===1?'tarefa':'tarefas'}`:''}</p></section>`}
 /* ---------- provas: colar e contagem ---------- */
 function parseDateBR(x){x=(x||'').trim();let m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;m=x.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);if(!m)return null;let y=m[3]?+m[3]:new Date().getFullYear();if(y<100)y+=2000;const d=`${y}-${pad(+m[2])}-${pad(+m[1])}`;if(!m[3]&&d<TODAY())return `${y+1}-${pad(+m[2])}-${pad(+m[1])}`;return d}
@@ -2217,7 +2235,7 @@ function mrepText(){const ym=ui.rm||TODAY().slice(0,7);const[y,m]=ym.split('-').
   return `Revisão do mês — ${MN[m-1]} ${y}\n\nHoras líquidas: ${fmtM(s.done)} (meta até agora ${fmtM(s.meta)})\nDias com meta batida: ${s.ok}/${s.n}\nAulas vistas: ${s.vistos}\nQuestões: ${s.qa}/${s.qf}${s.qf?' ('+Math.round(s.qa/s.qf*100)+'%)':''}\nProvas: ${s.pv.map(p=>{const c=provaCalc(p);return p.nome+(c.pct!=null?' '+c.pct.toFixed(1)+'%':'')}).join(', ')||'nenhuma'}\nMetas não batidas: ${Object.entries(s.mot).map(([k,v])=>k+' ('+v+')').join(', ')||'—'}\n\nDestaques:\n${r.dest||'-'}\n\nO que mudar:\n${r.mud||'-'}`}
 
 /* ---------- relógio ---------- */
-const CK_DEF={timerMin:30,foco:25,curta:5,longa:15,ciclos:4,flowDiv:5,auto:true,view:'normal',mode:'pomo',act:'',x:null,y:null,mini:false};
+const CK_DEF={timerMin:30,simMin:300,simStep:30,foco:25,curta:5,longa:15,ciclos:4,flowDiv:5,auto:true,view:'normal',mode:'pomo',act:'',x:null,y:null,mini:false};
 const ckP=()=>Object.assign({},CK_DEF,S.prefs.clock||{});
 const setCkP=o=>{S.prefs.clock=Object.assign(ckP(),o);save('core')};
 let CK=(()=>{try{return JSON.parse(localStorage.getItem('mystdy-clock'))||null}catch(e){return null}})()||{phase:'study',run:false,t0:0,acc:0,dur:0,cycle:1,studied:0};
@@ -2225,24 +2243,31 @@ if(!CK.run&&!CK.acc&&!CK.dur&&ckP().mode==='pomo'&&CK.phase==='study')CK.dur=ckP
 const ckSave=()=>{try{const on=CK.run&&ckStudy();if(on&&!CK.segOpen)CK.segOpen=Date.now();else if(!on&&CK.segOpen){(CK.segs||=[]).push([CK.segOpen,Date.now()]);CK.segOpen=0}}catch(e){}try{localStorage.setItem('mystdy-clock',JSON.stringify(CK))}catch(e){}};
 const ckEl=()=>CK.acc+(CK.run?Date.now()-CK.t0:0);
 const ckCount=()=>CK.dur>0;
+const ckSim=()=>ckP().mode==='sim';
+const ckDurMin=()=>{const p=ckP();return p.mode==='timer'?(p.timerMin||30):p.mode==='sim'?(p.simMin||300):0};
+const ckSimEl=()=>{const st=(ckP().simStep||30)*60000;return Math.min(CK.dur||Infinity,Math.floor(ckEl()/st)*st)};
+const fmtSim=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?h+'h'+(m%60?pad(m%60):''):m+' min'};
+const ckTxt=()=>ckSim()?fmtSim(ckSimEl()):fmtClk(ckShown());
+const ckPhName=()=>{const m=ckP().mode;return m==='timer'?'Timer':m==='sim'?'Simulado':PHN[CK.phase]};
 const ckShown=()=>ckCount()?Math.max(0,CK.dur-ckEl()):ckEl();
-const ckFrac=()=>ckCount()?Math.min(1,ckEl()/CK.dur):(ckEl()%3600000)/3600000;
+const ckFrac=()=>ckSim()&&CK.dur?ckSimEl()/CK.dur:ckCount()?Math.min(1,ckEl()/CK.dur):(ckEl()%3600000)/3600000;
 const fmtClk=ms=>{ms=Math.max(0,Math.round(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return(h?h+':'+pad(m):pad(m))+':'+pad(s)};
 const ckStudy=()=>CK.phase==='study';
 const PHN={study:'Estudo',short:'Pausa',long:'Pausa longa',flowbreak:'Pausa'};
 function ckSetPhase(ph,start){const p=ckP();CK.phase=ph;CK.acc=0;CK.t0=Date.now();
-  if(p.mode==='pomo')CK.dur=(ph==='study'?p.foco:ph==='long'?p.longa:p.curta)*60000;else if(p.mode==='timer')CK.dur=(p.timerMin||30)*60000;else if(ph==='study')CK.dur=0;
-  CK.run=!!start;ckSave();ckRender()}
+  if(p.mode==='pomo')CK.dur=(ph==='study'?p.foco:ph==='long'?p.longa:p.curta)*60000;else if(p.mode==='timer'||p.mode==='sim')CK.dur=ckDurMin()*60000;else if(ph==='study')CK.dur=0;
+  CK.simMark=0;CK.run=!!start;ckSave();ckRender()}
 function ckBank(){if(ckStudy()){CK.studied+=ckEl()}}
-function ckToggle(){ac();if(CK.run){CK.acc=ckEl();CK.run=false}else{CK.t0=Date.now();CK.run=true;if((ckP().mode==='pomo'||ckP().mode==='timer')&&!CK.dur)ckSetPhase(CK.phase,true)}snd(CK.run?'plan':'undo');ckSave();ckRender()}
+function ckToggle(){ac();if(CK.run){CK.acc=ckEl();CK.run=false}else{CK.t0=Date.now();CK.run=true;if((ckP().mode==='pomo'||ckP().mode==='timer'||ckP().mode==='sim')&&!CK.dur)ckSetPhase(CK.phase,true);if(ckSim()&&ckP().view!=='foco'){setCkP({view:'foco',mini:false});try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}if(ui.tab==='relogio')setTimeout(render,0)}}snd(CK.run?'plan':'undo');ckSave();ckRender()}
 function ckNext(manual){const p=ckP();
   if(p.mode==='flow'){if(ckStudy()){const el=ckEl();ckBank();CK.phase='flowbreak';CK.acc=0;CK.t0=Date.now();CK.dur=Math.max(1000,Math.round(el/p.flowDiv));CK.run=true;snd('plan')}else{ckSetPhase('study',true);snd('done')}ckSave();ckRender();return}
   if(p.mode==='crono'){ckBank();CK.acc=0;CK.t0=Date.now();ckSave();ckRender();return}
-  if(p.mode==='timer'){ckTimerEnd(manual);return}
+  if(p.mode==='timer'||p.mode==='sim'){ckTimerEnd(manual);return}
   if(ckStudy()){ckBank();const lng=CK.cycle%p.ciclos===0;ckSetPhase(lng?'long':'short',manual?CK.run:p.auto);snd('plan')}else{CK.cycle++;ckSetPhase('study',manual?CK.run:p.auto);snd('done')}}
-function ckReset(){ckBank();CK.run=false;CK.acc=0;CK.cycle=1;CK.phase='study';CK.dur=ckP().mode==='pomo'?ckP().foco*60000:ckP().mode==='timer'?(ckP().timerMin||30)*60000:0;ckSave();ckRender()}
-function ckTimerEnd(manual){if(!manual&&CK.dur){const e=Math.min(ckEl(),CK.dur);CK.run=false;CK.acc=e}const el=ckEl();ckBank();CK.run=false;CK.acc=0;CK.phase='study';CK.dur=(ckP().timerMin||30)*60000;ckSave();snd(manual?'undo':'win');ckRender();if(!manual){toast('Timer encerrado · '+fmtM(Math.round(el/60000))+' de estudo para registrar');ckNotify('Timer encerrado')}else toast('Timer encerrado antes do fim')}
+function ckReset(){ckBank();CK.run=false;CK.acc=0;CK.cycle=1;CK.phase='study';CK.dur=ckP().mode==='pomo'?ckP().foco*60000:ckDurMin()*60000;CK.simMark=0;ckSave();ckRender()}
+function ckTimerEnd(manual){if(!manual&&CK.dur){const e=Math.min(ckEl(),CK.dur);CK.run=false;CK.acc=e}const el=ckEl();ckBank();CK.run=false;CK.acc=0;CK.phase='study';CK.dur=ckDurMin()*60000;CK.simMark=0;const nm=ckSim()?'Simulado':'Timer';ckSave();snd(manual?'undo':'win');ckRender();if(!manual){toast(nm+' encerrado · '+fmtM(Math.round(el/60000))+' de estudo para registrar');ckNotify(nm+' encerrado')}else toast(nm+' encerrado antes do fim')}
 function ckSetTimer(m){m=Math.max(1,Math.min(600,Math.round(num(m))||30));setCkP({timerMin:m});if(ckP().mode==='timer'&&!CK.run&&!CK.acc){CK.dur=m*60000;ckSave()}render();ckRender()}
+function ckSimSet(k,v){const lim=k==='simMin'?[10,720,300]:[1,240,30];v=Math.max(lim[0],Math.min(lim[1],Math.round(num(v))||lim[2]));setCkP({[k]:v});if(k==='simMin'&&ckSim()&&!CK.run&&!CK.acc){CK.dur=v*60000;ckSave()}render();ckRender()}
 function ckMode(m){ckBank();setCkP({mode:m});CK.run=false;CK.cycle=1;ckSetPhase('study',false)}
 function ckRegister(){const cur=ckStudy()?ckEl():0;const m=Math.round((CK.studied+cur)/60000);if(m<1){toast('Ainda não há tempo de estudo para registrar');return}const id=$('#ckAct')?.value||ckP().act;const a=act(id);if(!a){toast('Escolha uma atividade');return}const au=ckAulas().includes(ckP().aula)?ckP().aula:'';
   const L=(S.logs[TODAY()]||={});const sl=ckSlot(id);const k=sl.key;const b0=doneDay(TODAY());L[k]={m:(L[k]?.m||0)+m};const tbs=tbFromSegs(k,id,m);CK.studied=0;if(cur){if(ckCount()){CK.studied=-cur}else{CK.acc=0;CK.t0=Date.now()}}ckSave();setCkP({act:id});doneSnd(TODAY(),b0);if(au){const T=S.itemTime||(S.itemTime={});T[au]=(T[au]||0)+m;if(ckP().aulaSeen!==false&&!S.seen[au]){setSeen(au,true);setCkP({aula:''})}save('conteudos')}save('logs');render();toast(fmtM(m)+' em '+a.name+(tbs?' · '+tbs+' no Meu dia':' · '+sl.tl)+(au?' · '+itemById(au).t:''))}
@@ -2250,19 +2275,22 @@ function ckAulas(){const t=TODAY();const o=[];for(const d in S.plan)if(d<=t)S.pl
 function ckNotify(msg){try{if(ckP().notif&&'Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification('Bloquito',{body:msg,tag:'mystdy-clock',silent:false})}catch(e){}}
 function ckSlot(id){const da=dayActs(TODAY())||[];const ct=curTurn();const L=S.logs[TODAY()]||{};const c=[];for(const g of da){if(g.t==='x')continue;for(const it of g.items)if(it.a.id===id)c.push({key:it.key,t:g.t,tl:g.tl})}
   if(!c.length)return{key:ct+':'+id,tl:TNAME[ct]+' (fora da rotina)'};return c.find(x=>x.t===ct)||c.find(x=>!L[x.key])||c[0]}
-setInterval(()=>{if(CK.run&&ckCount()&&ckEl()>=CK.dur){if(ckP().mode==='timer'){ckTimerEnd(false)}else if(ckP().mode==='flow'&&!ckStudy()){ckSetPhase('study',ckP().auto);snd('done');toast('Pausa encerrada — de volta ao estudo');ckNotify('Pausa encerrada — de volta ao estudo')}else{const was=ckStudy();ckNext(false);toast(was?'Hora da pausa':'De volta ao estudo');ckNotify(was?'Hora da pausa':'De volta ao estudo')}}
+setInterval(()=>{if(CK.run&&ckSim()){const k=Math.floor(ckEl()/((ckP().simStep||30)*60000));if(k>(CK.simMark||0)&&ckEl()<CK.dur){CK.simMark=k;ckSave();snd('plan');const ft=document.getElementById('fcT');if(ft){ft.classList.remove('simfl');void ft.offsetWidth;ft.classList.add('simfl')}}}
+  if(CK.run&&ckCount()&&ckEl()>=CK.dur){if(ckP().mode==='timer'||ckP().mode==='sim'){ckTimerEnd(false)}else if(ckP().mode==='flow'&&!ckStudy()){ckSetPhase('study',ckP().auto);snd('done');toast('Pausa encerrada — de volta ao estudo');ckNotify('Pausa encerrada — de volta ao estudo')}else{const was=ckStudy();ckNext(false);toast(was?'Hora da pausa':'De volta ao estudo');ckNotify(was?'Hora da pausa':'De volta ao estudo')}}
   ckTick()},250);
 const ringSVG=(sz,sw,frac,col)=>{const r=(sz-sw)/2,c=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--ln)" stroke-width="${sw}"/><circle class="ckarc" cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
 const ckCol=()=>ckStudy()?'var(--b)':'var(--rest)';
 const IC={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',next:'<path d="M6 5v14l9-7zM16 5h3v14h-3z"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',open:'<path d="M14 4h6v6M20 4l-8 8M10 6H5v13h13v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',focus:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',min:'<path d="M6 12h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};
 const icb=(a,k,l)=>`<button class="ckb" data-act="${a}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" fill="currentColor">${IC[k]}</svg></button>`;
-function ckControls(){const p=ckP();const nx=p.mode==='flow'?(ckStudy()?'Ir para a pausa':'Voltar ao estudo'):p.mode==='crono'?'Nova volta':p.mode==='timer'?'Encerrar':'Pular fase';
-  return `<button class="btn p ckbig" data-act="ckToggle">${CK.run?'Pausar':ckEl()>0?'Continuar':'Iniciar'}</button>${(p.mode!=='crono'&&p.mode!=='timer')||ckEl()>0?`<button class="btn" data-act="ckNext">${nx}</button>`:''}<button class="btn" data-act="ckReset">Zerar</button>`}
+function ckControls(){const p=ckP();const nx=p.mode==='flow'?(ckStudy()?'Ir para a pausa':'Voltar ao estudo'):p.mode==='crono'?'Nova volta':p.mode==='timer'||p.mode==='sim'?'Encerrar':'Pular fase';
+  return `<button class="btn p ckbig" data-act="ckToggle">${CK.run?'Pausar':ckEl()>0?'Continuar':'Iniciar'}</button>${(p.mode!=='crono'&&p.mode!=='timer'&&p.mode!=='sim')||ckEl()>0?`<button class="btn" data-act="ckNext">${nx}</button>`:''}<button class="btn" data-act="ckReset">Zerar</button>`}
 function vClock(){const p=ckP();const acts=S.acts.filter(a=>a.type==='prod');const pend=Math.max(0,Math.round((CK.studied+(ckStudy()?ckEl():0))/60000));
-  return `<div class="hd"><div><h2>Relógio</h2><p class="mut sm" style="margin:4px 0 0">${p.mode==='pomo'?`Pomodoro: ${p.foco} min de foco, ${p.curta} de pausa e ${p.longa} de pausa longa a cada ${p.ciclos} ciclos.`:p.mode==='crono'?'Cronômetro livre: conta o tempo até você parar.':p.mode==='timer'?`Timer simples: conta ${p.timerMin||30} min para trás e toca um aviso ao terminar.`:`Flowmodoro: estude o quanto render; ao ir para a pausa, ela dura o tempo estudado ÷ ${p.flowDiv}.`}</p></div></div>
+  return `<div class="hd"><div><h2>Relógio</h2><p class="mut sm" style="margin:4px 0 0">${p.mode==='pomo'?`Pomodoro: ${p.foco} min de foco, ${p.curta} de pausa e ${p.longa} de pausa longa a cada ${p.ciclos} ciclos.`:p.mode==='crono'?'Cronômetro livre: conta o tempo até você parar.':p.mode==='timer'?`Timer simples: conta ${p.timerMin||30} min para trás e toca um aviso ao terminar.`:p.mode==='sim'?`Simulado: prova de ${fmtSim((p.simMin||300)*60000)}, mostrando o tempo decorrido só a cada ${p.simStep||30} min. Abre em foco ao iniciar.`:`Flowmodoro: estude o quanto render; ao ir para a pausa, ela dura o tempo estudado ÷ ${p.flowDiv}.`}</p></div></div>
   <div class="pills" style="margin-bottom:14px" data-reo="ck">${ckModes().map(([k,l])=>`<button class="pill ${p.mode===k?'on':''}" data-act="ckMode" data-v="${k}" data-reov="${k}">${l}</button>`).join('')}</div>
+  ${p.mode==='sim'?`<div class="tmset"><span class="mut sm">Duração</span>${[60,120,180,240,300,360].map(m=>`<button class="pill ${(p.simMin||300)===m?'on':''}" data-act="ckSimSet" data-k="simMin" data-v="${m}" ${CK.run?'disabled':''}>${m/60}h</button>`).join('')}<label class="tmc">Outro<input type="number" min="10" max="720" value="${p.simMin||300}" data-ch="ckSimIn" data-k="simMin" aria-label="Minutos de prova" ${CK.run?'disabled':''}> min</label></div>
+  <div class="tmset"><span class="mut sm">Mostrar a cada</span>${[10,15,20,30,60].map(m=>`<button class="pill ${(p.simStep||30)===m?'on':''}" data-act="ckSimSet" data-k="simStep" data-v="${m}">${m<60?m+' min':'1h'}</button>`).join('')}<label class="tmc">Outro<input type="number" min="1" max="240" value="${p.simStep||30}" data-ch="ckSimIn" data-k="simStep" aria-label="Intervalo em minutos"> min</label></div>`:''}
   ${p.mode==='timer'?`<div class="tmset"><span class="mut sm">Duração</span>${[5,10,15,20,25,30,45,60,90].map(m=>`<button class="pill ${(p.timerMin||30)===m?'on':''}" data-act="ckTimer" data-v="${m}" ${CK.run?'disabled':''}>${m<60?m+' min':Math.floor(m/60)+'h'+(m%60?m%60:'')}</button>`).join('')}<label class="tmc">Outro<input type="number" min="1" max="600" value="${p.timerMin||30}" data-ch="ckTimerIn" aria-label="Minutos do timer" ${CK.run?'disabled':''}> min</label></div>`:''}
-  <div class="ckmain"><div class="ckring" id="ckRing">${ringSVG(260,12,ckFrac(),ckCol())}<div class="ckin"><span class="ckph" style="color:${ckCol()}">${p.mode==='timer'?'Timer':PHN[CK.phase]}${p.mode==='pomo'?' · ciclo '+CK.cycle:''}</span><b id="ckBig">${fmtClk(ckShown())}</b><span class="mut sm">${ckCount()?'restante':'decorrido'}</span></div></div>
+  <div class="ckmain"><div class="ckring" id="ckRing">${ringSVG(260,12,ckFrac(),ckCol())}<div class="ckin"><span class="ckph" style="color:${ckCol()}">${ckPhName()}${p.mode==='pomo'?' · ciclo '+CK.cycle:''}</span><b id="ckBig">${ckTxt()}</b><span class="mut sm">${ckSim()?'decorridos · de '+fmtSim(CK.dur||ckDurMin()*60000):ckCount()?'restante':'decorrido'}</span></div></div>
   <div class="ckctl">${ckControls()}</div></div>
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Apresentação</h3><div class="pills">${[['foco','Modo foco'],['oculto','Minimizado']].map(([k,l])=>`<button class="pill ${p.view===k?'on':''}" data-act="ckView" data-v="${k}">${l}</button>`).join('')}</div>
   </div>
@@ -2280,8 +2308,8 @@ function ckBubble(){const p=ckP();let b=document.getElementById('ckBub');const s
   if(!b){b=document.createElement('div');b.id='ckBub';document.body.appendChild(b);ckDragInit(b)}
   const bx=p.x??(innerWidth-96),by=p.y??(innerHeight-120);b.className=(p.mini?'mini':'')+(bx>innerWidth/2?' r':'')+(by<90?' dn':'');b.style.setProperty('--ck',ckStudy()?'var(--b)':'var(--rest)');
   const x=p.x??(innerWidth-96),y=p.y??(innerHeight-120);b.style.left=Math.max(6,Math.min(innerWidth-(p.mini?22:72),x))+'px';b.style.top=Math.max(6,Math.min(innerHeight-(p.mini?22:72),y))+'px';
-  b.innerHTML=p.mini?`<button class="ckdot" data-act="ckMini" aria-label="Expandir relógio (${PHN[CK.phase]})" title="${PHN[CK.phase]} · ${fmtClk(ckShown())}"></button>`
-  :`<div class="bubin" id="bubIn">${ringSVG(64,5,ckFrac(),'var(--ck)')}<span id="bubT">${fmtClk(ckShown())}</span></div><div class="bubact">${icb('ckToggle',CK.run?'pause':'play',CK.run?'Pausar':'Iniciar')}${icb('ckNext','next',ckP().mode==='flow'?(ckStudy()?'Ir para a pausa':'Voltar ao estudo'):ckP().mode==='timer'?'Encerrar':'Próxima fase')}${icb('ckReset','reset','Zerar')}${icb('ckOpen','open','Abrir na aba')}${icb('ckFocus','focus','Modo foco')}${icb('ckMini','min','Reduzir a um ponto')}</div>`}
+  b.innerHTML=p.mini?`<button class="ckdot" data-act="ckMini" aria-label="Expandir relógio (${PHN[CK.phase]})" title="${PHN[CK.phase]} · ${ckTxt()}"></button>`
+  :`<div class="bubin" id="bubIn">${ringSVG(64,5,ckFrac(),'var(--ck)')}<span id="bubT">${ckTxt()}</span></div><div class="bubact">${icb('ckToggle',CK.run?'pause':'play',CK.run?'Pausar':'Iniciar')}${icb('ckNext','next',ckP().mode==='flow'?(ckStudy()?'Ir para a pausa':'Voltar ao estudo'):(ckP().mode==='timer'||ckP().mode==='sim')?'Encerrar':'Próxima fase')}${icb('ckReset','reset','Zerar')}${icb('ckOpen','open','Abrir na aba')}${icb('ckFocus','focus','Modo foco')}${icb('ckMini','min','Reduzir a um ponto')}</div>`}
 let ckDrag=null;
 function ckDragInit(b){b.addEventListener('pointerdown',e=>{if(e.target.closest('.bubact'))return;ckDrag={x:e.clientX,y:e.clientY,ox:b.offsetLeft,oy:b.offsetTop,moved:false};
   const mv=ev=>{const dx=ev.clientX-ckDrag.x,dy=ev.clientY-ckDrag.y;if(!ckDrag.moved&&Math.abs(dx)+Math.abs(dy)>4)ckDrag.moved=true;if(ckDrag.moved){ev.preventDefault();b.style.left=Math.max(4,Math.min(innerWidth-30,ckDrag.ox+dx))+'px';b.style.top=Math.max(4,Math.min(innerHeight-30,ckDrag.oy+dy))+'px';b.classList.toggle('r',b.offsetLeft>innerWidth/2);b.classList.toggle('dn',b.offsetTop<90)}};
@@ -2290,10 +2318,10 @@ function ckDragInit(b){b.addEventListener('pointerdown',e=>{if(e.target.closest(
 function ckFocusLayer(){const p=ckP();let f=document.getElementById('ckFocus');if(p.view!=='foco'){if(f){f.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}return}
   if(!f){f=document.createElement('div');f.id='ckFocus';document.body.appendChild(f)}
   f.style.setProperty('--ck',ckStudy()?'var(--b)':'var(--rest)');
-  const au=ckAulas().includes(ckP().aula)?itemById(ckP().aula).t:'';f.innerHTML=`<div class="fcin"><span class="ckph" id="fcPh">${PHN[CK.phase]}</span>${au?`<span class="fcau">${esc(au)}</span>`:''}<b id="fcT">${fmtClk(ckShown())}</b><div class="fcbar"><i id="fcBar" style="width:${ckFrac()*100}%"></i></div>
+  const au=ckAulas().includes(ckP().aula)?itemById(ckP().aula).t:'';f.innerHTML=`<div class="fcin"><span class="ckph" id="fcPh">${ckPhName()}</span>${au?`<span class="fcau">${esc(au)}</span>`:''}<b id="fcT">${ckTxt()}</b>${ckSim()?`<span class="mut" id="fcSub">decorridos · de ${fmtSim(CK.dur||ckDurMin()*60000)} · atualiza a cada ${ckP().simStep||30} min</span>`:''}<div class="fcbar"><i id="fcBar" style="width:${ckFrac()*100}%"></i></div>
   <div class="fcctl">${ckControls()}<button class="btn" data-act="ckView" data-v="normal">Sair do foco (Esc)</button></div></div>`}
 function ckRender(){ckBubble();ckFocusLayer();if(document.getElementById('hjW')&&!$('#modal').innerHTML)renderSide();if(ui.tab==='relogio'&&!$('#modal').innerHTML){const r=$('#ckRing');if(r)render()}}
-function ckTick(){const sh=fmtClk(ckShown()),fr=ckFrac();const big=$('#ckBig');if(big){big.textContent=sh;const a=document.querySelector('#ckRing .ckarc');if(a){const c=+a.getAttribute('stroke-dasharray');a.setAttribute('stroke-dashoffset',c*(1-fr))}}
+function ckTick(){const sh=ckTxt(),fr=ckFrac();const big=$('#ckBig');if(big){big.textContent=sh;const a=document.querySelector('#ckRing .ckarc');if(a){const c=+a.getAttribute('stroke-dasharray');a.setAttribute('stroke-dashoffset',c*(1-fr))}}
   const bt=$('#bubT');if(bt){bt.textContent=sh;const a=document.querySelector('#bubIn .ckarc');if(a){const c=+a.getAttribute('stroke-dasharray');a.setAttribute('stroke-dashoffset',c*(1-fr))}}
   const ft=$('#fcT');if(ft){ft.textContent=sh;$('#fcBar').style.width=fr*100+'%'}const hj=$('#hjT');if(hj)hj.textContent=sh;const nt=$('#nowT');if(nt)nt.textContent=sh;
   const vt=document.querySelector('.vtabs a[href="#relogio"] .vt'),tt=document.querySelector('#tabs a[href="#relogio"]');const lab=(CK.run||ckEl()>0)?' · '+sh:'';
@@ -2306,7 +2334,7 @@ function ckFav(sh,fr){if(favDef==null){const l0=document.querySelector('link[rel
   const act=CK.run||ckEl()>0;const ph=CK.phase;const bn=document.querySelectorAll('.bnav a[href="#relogio"],.vtabs a[href="#relogio"]');bn.forEach(a=>{a.dataset.ph=act?(CK.run?(ph==='study'?'study':'break'):'paused'):''});
   if(!act){if(favKey){favKey='';setFav(favDef);document.title='Bloquito'}return}
   const key=ph+'|'+CK.run+'|'+Math.round(fr*40)+'|'+sh;if(key===favKey)return;favKey=key;
-  document.title=(CK.run?'':'⏸ ')+sh+' · '+(PHN[ph]||'Estudo')+' — Bloquito';
+  document.title=(CK.run?'':'⏸ ')+sh+' · '+(ckSim()?'Simulado':PHN[ph]||'Estudo')+' — Bloquito';
   const col=!CK.run?'#8a8f98':cssCol(ph==='study'?'--b':'--g');
   const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
   x.lineWidth=8;x.strokeStyle='rgba(127,127,127,.35)';x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.stroke();
@@ -2475,6 +2503,8 @@ const A={
   qqAdd:t=>{const box=t.closest('.qq');qqAdd(box.querySelector('#qqF').value,box.querySelector('#qqA').value,box.querySelector('#qqR').value)},
   qqDel:t=>{S.qlog=(S.qlog||[]).filter(q=>String(q.ts)!==t.dataset.ts);save('logs');render()},
   ckTimer:t=>ckSetTimer(t.dataset.v),
+  ckSimSet:t=>ckSimSet(t.dataset.k,t.dataset.v),
+  hakT:()=>{const h=$('#hak');const L=akC().last;if(!L&&!matchMedia('(hover:none)').matches){akHelpModal();return}h.classList.toggle('open')},
   syOpen:()=>syModal(),syDown:()=>ui._syFinish&&ui._syFinish('down'),syUp:()=>ui._syFinish&&ui._syFinish('up'),
   syLinkCopy:()=>{const v=syLink(syCfg());(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Link copiado. Abra no outro aparelho (mande para você mesmo por e-mail ou WhatsApp).')).catch(()=>modal(`<h2>Link para outro aparelho</h2><textarea readonly style="min-height:90px">${esc(v)}</textarea><div class="mrow"><button class="btn p" data-act="mx">Fechar</button></div>`))},
   syNow:async()=>{if(dirty.size)await flush();await syRefresh();render()},
@@ -2496,7 +2526,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');
   const f=A[t.dataset.act];if(f){if(t.tagName==='A')e.preventDefault();f(t,e)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ctxEl){ctxClose();return}if(e.key==='Escape'&&ui.brush&&!$('#modal').innerHTML){ui.brush=null;render();return}if(e.key==='Escape'&&$('#modal').innerHTML)mclose();if(e.key==='Enter'&&onSave&&e.target.tagName==='INPUT'){e.preventDefault();onSave()}});
 const CH={
-  onlyProd:t=>{ui.onlyProd=t.checked;render()},wkCont:t=>{S.prefs.wkCont=t.checked;save('core');render()},ckAula:t=>{setCkP({aula:t.value});render()},ckSeen:t=>{setCkP({aulaSeen:t.checked})},ckNotif:async t=>{if(!t.checked){setCkP({notif:false});return}try{if(!('Notification'in window))throw 0;const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(r==='granted'){setCkP({notif:true});toast('Notificações ativadas')}else{t.checked=false;setCkP({notif:false});toast('O navegador não permitiu notificações aqui')}}catch(e){t.checked=false;toast('Este navegador não permite notificações aqui')}},briefOff:t=>{S.prefs.briefOff=t.checked;save('core')},briefOn:t=>{S.prefs.briefOff=!t.checked;save('core')},ckTimerIn:t=>ckSetTimer(t.value),sideOn:t=>{const o={...(S.prefs.sideOff||{})};if(t.checked)delete o[t.dataset.k];else o[t.dataset.k]=1;S.prefs.sideOff=o;save('core');render()},fut:t=>{ui.fut=t.checked;render()},
+  onlyProd:t=>{ui.onlyProd=t.checked;render()},wkCont:t=>{S.prefs.wkCont=t.checked;save('core');render()},ckAula:t=>{setCkP({aula:t.value});render()},ckSimIn:t=>ckSimSet(t.dataset.k,t.value),ckSeen:t=>{setCkP({aulaSeen:t.checked})},ckNotif:async t=>{if(!t.checked){setCkP({notif:false});return}try{if(!('Notification'in window))throw 0;const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(r==='granted'){setCkP({notif:true});toast('Notificações ativadas')}else{t.checked=false;setCkP({notif:false});toast('O navegador não permitiu notificações aqui')}}catch(e){t.checked=false;toast('Este navegador não permite notificações aqui')}},briefOff:t=>{S.prefs.briefOff=t.checked;save('core')},briefOn:t=>{S.prefs.briefOff=!t.checked;save('core')},ckTimerIn:t=>ckSetTimer(t.value),sideOn:t=>{const o={...(S.prefs.sideOff||{})};if(t.checked)delete o[t.dataset.k];else o[t.dataset.k]=1;S.prefs.sideOff=o;save('core');render()},fut:t=>{ui.fut=t.checked;render()},
   assignWeek:t=>{const w=t.dataset.w;if(t.value)S.assign[w]=t.value;else delete S.assign[w];S.assignUpd[w]=TODAY();save('core');render()},
   metaDia:t=>{const l=S.lousas.find(x=>x.id===ui.edL);l.metaDia[+t.dataset.d]=num(t.value);l.upd=TODAY();save('core');render()},
   metaTurno:t=>{const l=S.lousas.find(x=>x.id===ui.edL);l.metaTurno[t.dataset.k]=num(t.value);const d=+t.dataset.k.split('-')[0];l.metaDia[d]=TURNS.reduce((s,[k])=>s+num(l.metaTurno[d+'-'+k]),0);l.upd=TODAY();save('core');render()},
