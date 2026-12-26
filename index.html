@@ -246,7 +246,7 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .lk{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 7px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:11.5px;font-weight:600;text-align:center;min-width:0}
 .lk:hover{background:var(--sf2)}.lk>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lkw{position:relative;width:30px;height:30px}.lkw img{position:absolute;inset:3px;width:24px;height:24px;border-radius:5px;opacity:0;background:var(--sf)}.lkw img.ok{opacity:1}
+.lkw{position:relative;width:30px;height:30px}.lkw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}.lkw.ok img{opacity:1}.lkw.ok .lki{visibility:hidden}
 .lki{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:14px;font-weight:800;color:#fff;background:hsl(var(--h) 55% 45%)}
 .dsb{width:100%;text-align:left;cursor:pointer;border-radius:8px}.dsb:hover{background:var(--sf2)}
 .dlr{display:grid;grid-template-columns:12px minmax(0,1fr) auto 30px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
@@ -256,10 +256,10 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .wg:hover .wgrip,.wgrip:focus-visible{opacity:.55}.wgrip:hover{opacity:1!important}@media(hover:none){.wgrip{opacity:.35}}
 .wg.wdrag{opacity:.85;z-index:5}.wg.wdrag>.card,.wg.wdrag>section{box-shadow:0 10px 28px #0004;outline:2px solid var(--b)}.wg.wdrag .wgrip{cursor:grabbing;opacity:1}
 .qa{position:relative;margin-inline-start:auto;display:flex;align-items:center}.qab{display:flex;align-items:center;gap:2px}
-.qai{display:grid;place-items:center;width:34px;height:34px;border-radius:9px}.qai:hover{background:var(--sf2)}.qai .lkw,.qai .lki{width:22px;height:22px}.qai .lki{font-size:11px;border-radius:6px}.qai .lkw img{inset:2px;width:18px;height:18px}
+.qai{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;text-decoration:none}.qai:hover{background:var(--sf2)}.qai .lkw,.qai .lki{width:22px;height:22px}.qai .lki{font-size:11px;border-radius:6px}.qai .lkw img{inset:0;width:100%;height:100%}
 .qat{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--mut)}.qat:hover,.qat.on{background:var(--sf2);color:var(--ink)}.qat svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .qap{position:absolute;top:calc(100% + 8px);right:0;width:min(360px,calc(100vw - 24px));background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 36px #0004;padding:12px 12px 10px;z-index:60}
-.lkadd{border:1px dashed var(--ln)}.qap .lk,.qap .lk span{color:var(--ink)}
+.lkadd{border:1px dashed var(--ln)}.lki.lkp{border-radius:50%}.qap .lk,.qap .lk span{color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.qap{animation:pop .2s cubic-bezier(.2,.8,.25,1) both;transform-origin:top right}}
 @media(max-width:700px){.qai{display:none}}
 .cadd{align-self:flex-start;margin-top:auto;width:22px;height:22px;border-radius:7px;border:1px dashed var(--ln);color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
@@ -1013,9 +1013,9 @@ const lnkList=()=>S.prefs.links||(S.prefs.links=[]);
 function lnkNorm(u){u=(u||'').trim();if(!u)return'';if(/^(javascript|data|vbscript|file):/i.test(u))return'';if(/^[a-z][a-z0-9+.\-]*:/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+([\/?#:].*)?$/.test(u)||/^localhost(:\d+)?/.test(u))return 'https://'+u;return''}
 const lnkWeb=u=>/^https?:\/\//i.test(u);
 const lnkHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
-function lnkIcon(l){const L=esc((l.name||'?').trim().charAt(0).toUpperCase()),h=[...(l.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+function lnkIcon(l){if(l.prog){const L0=esc((l.name||'?').trim().charAt(0).toUpperCase()),h0=[...(l.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return `<b class="lki lkp" style="--h:${h0}" aria-hidden="true">${L0}</b>`}const L=esc((l.name||'?').trim().charAt(0).toUpperCase()),h=[...(l.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
   const fb=`<b class="lki" style="--h:${h}" aria-hidden="true">${L}</b>`;if(!lnkWeb(l.url))return fb;let o='';try{o=new URL(l.url).origin}catch(e){return fb}
-  return `<span class="lkw" aria-hidden="true">${fb}<img src="${esc(o)}/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth>1)this.classList.add('ok')" onerror="this.remove()"></span>`}
+  return `<span class="lkw" aria-hidden="true">${fb}<img src="${esc(o)}/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth>1)this.parentNode.classList.add('ok')" onerror="this.remove()"></span>`}
 function lnkGuess(u){if(!u)return'';let b=lnkWeb(u)?lnkHost(u).split('.').filter(x=>!['app','web','m','mail','docs'].includes(x))[0]||lnkHost(u):u.split(':')[0];b=b||'';return (b.charAt(0).toUpperCase()+b.slice(1)).slice(0,24)}
 function qaHTML(){if(!on('links'))return'';const L=lnkList();const lk=(l,big)=>`<a class="${big?'lk':'qai'}" href="${esc(l.url)}" ${lnkWeb(l.url)?'target="_blank" rel="noopener noreferrer"':''} data-ctx="lnk" data-id="${l.id}" ${big?'':`data-tip="${esc(l.name)}" aria-label="${esc(l.name)}"`}>${lnkIcon(l)}${big?`<span>${esc(l.name)}</span>`:''}</a>`;
   return `<div class="qab">${L.slice(0,6).map(l=>lk(l)).join('')}<button class="qat ${ui.qaOpen?'on':''}" data-act="qaT" aria-expanded="${!!ui.qaOpen}" aria-label="Acesso rápido" data-tip="Acesso rápido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></button></div>
@@ -1026,15 +1026,35 @@ function linksHTML(){const L=lnkList();
   return `<section class="card lks"><div class="h3row"><h3>Acesso rápido</h3><button class="ib" aria-label="Adicionar atalho" data-act="lnkAdd" data-tip="Adicionar site ou programa">+</button></div>
   ${L.length?`<div class="lkg">${L.map(l=>`<a class="lk" href="${esc(l.url)}" ${lnkWeb(l.url)?'target="_blank" rel="noopener noreferrer"':''} data-ctx="lnk" data-id="${l.id}" data-tip="${esc(l.url)}">${lnkIcon(l)}<span>${esc(l.name)}</span></a>`).join('')}</div>`
   :`<p class="mut sm" style="margin:2px 0 0">Guarde aqui os sites e programas que você abre todo dia (banco de questões, Drive, Notion…). Clique em + para adicionar.</p>`}</section>`}
-function lnkModal(id){const L=lnkList(),l=id?L.find(x=>x.id===id):{name:'',url:''};if(id&&!l)return;
+function lnkModal(id,mode){const L=lnkList(),l=id?L.find(x=>x.id===id):{name:'',url:''};if(id&&!l)return;const pg=mode?mode==='prog':!!(l.prog);
   modal(`<h2>${id?'Editar atalho':'Novo atalho'}</h2>
-  <label class="f">Endereço<input id="lkU" value="${esc(l.url)}" placeholder="ex.: drive.google.com ou obsidian://open" autocomplete="off"></label>
+  ${id?'':`<div class="seg" style="margin:0 0 4px">${[['site','Site ou link'],['prog','Programa do computador']].map(([k,v])=>`<button class="${(pg?'prog':'site')===k?'on':''}" data-act="lnkMode" data-v="${k}">${v}</button>`).join('')}</div>`}
+  ${pg?`<label class="f">Nome<input id="lkN" value="${esc(l.name)}" maxlength="24" placeholder="ex.: Anki"></label>
+  <label class="f">Caminho do programa (.exe)<input id="lkP" value="${esc(l.prog?.path||'')}" placeholder="C:\\Users\\voce\\AppData\\Local\\Programs\\Anki\\anki.exe" autocomplete="off" spellcheck="false"></label>
+  <p class="mut sm" style="margin:4px 0 0">Para achar o caminho: no menu Iniciar, clique com o botão direito no programa › <b>Abrir local do arquivo</b>; no arquivo do programa, botão direito › <b>Copiar como caminho</b> e cole aqui. Depois de salvar, você baixa um arquivo pequeno que avisa o Windows que o mystdy pode abrir esse programa (só no seu usuário, sem precisar de administrador).</p>`
+  :`<label class="f">Endereço<input id="lkU" value="${esc(l.url)}" placeholder="ex.: drive.google.com ou obsidian://open" autocomplete="off"></label>
   <label class="f">Nome<input id="lkN" value="${esc(l.name)}" maxlength="24" placeholder="ex.: Drive"></label>
-  <p class="mut sm" style="margin:4px 0 0"><b>Sites</b>: cole o endereço; abrem numa aba nova. <b>Programas</b>: o navegador só abre programas que têm um link próprio, como <code>obsidian://</code>, <code>notion://</code>, <code>spotify:</code>, <code>vscode://</code>, <code>zoommtg://</code> ou <code>mailto:</code>. Na primeira vez, o navegador pergunta se pode abrir o programa.</p>
+  <p class="mut sm" style="margin:4px 0 0">Sites abrem numa aba nova. Também funcionam links de apps, como <code>obsidian://</code>, <code>notion://</code>, <code>spotify:</code> ou <code>mailto:</code>. Para um programa qualquer do Windows (Anki, Word…), use <b>Programa do computador</b>.</p>`}
   <div class="mrow">${id?'<button class="btn d" data-act="lnkDelM">Remover</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
+    if(pg){let path=$('#lkP').value.trim().replace(/^["']+|["']+$/g,'');let n=$('#lkN').value.trim()||(path.split(/[\\/]/).pop()||'').replace(/\.(exe|bat|cmd|lnk)$/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);
+      if(!/^[a-zA-Z]:\\.+\.(exe|bat|cmd|lnk)$/i.test(path)&&!/^%[A-Z_]+%\\.+\.(exe|bat|cmd|lnk)$/i.test(path)){toast('Cole o caminho completo do programa, terminando em .exe');return}if(!n){toast('Dê um nome ao atalho');return}
+      const slug=(l.prog?.slug)||('mystdy-'+(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'app')+'-'+uid().slice(0,4));
+      const o={name:n,url:slug+':',prog:{path,slug}};const changed=!id||l.prog?.path!==path;let it;if(id){Object.assign(l,o);it=l}else{it={id:uid(),...o};L.push(it)}save('core');mclose();render();if(changed)lnkProgSetup(it);else toast('Atalho salvo');return}
     const u=lnkNorm($('#lkU').value);if(!u){toast('Endereço inválido');return}const n=$('#lkN').value.trim()||lnkGuess(u);
-    if(id)Object.assign(l,{name:n,url:u});else L.push({id:uid(),name:n,url:u});save('core');mclose();render();toast(id?'Atalho salvo':n+' adicionado ao acesso rápido')});
-  ui._lnk=id;setTimeout(()=>{const u=document.getElementById('lkU'),n=document.getElementById('lkN');if(u&&n&&!id){n.addEventListener('input',()=>{n.dataset.auto=''});u.addEventListener('input',()=>{if(n.value.trim()&&!n.dataset.auto)return;const g=lnkGuess(lnkNorm(u.value));n.value=g;n.dataset.auto=g?'1':''})}u&&u.focus()},30)}
+    if(id){Object.assign(l,{name:n,url:u});delete l.prog}else L.push({id:uid(),name:n,url:u});save('core');mclose();render();toast(id?'Atalho salvo':n+' adicionado ao acesso rápido')});
+  ui._lnk=id;setTimeout(()=>{const u=document.getElementById('lkU'),n=document.getElementById('lkN');if(u&&n&&!id){n.addEventListener('input',()=>{n.dataset.auto=''});u.addEventListener('input',()=>{if(n.value.trim()&&!n.dataset.auto)return;const g=lnkGuess(lnkNorm(u.value));n.value=g;n.dataset.auto=g?'1':''})}(u||n)&&(pg?document.getElementById('lkP'):u||n).focus()},30)}
+function regEsc(x){return x.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}
+function regFile(l,remove){const k='HKEY_CURRENT_USER\\Software\\Classes\\'+l.prog.slug;
+  const txt=remove?`Windows Registry Editor Version 5.00\r\n\r\n[-${k}]\r\n`:
+   `Windows Registry Editor Version 5.00\r\n\r\n[${k}]\r\n@="URL:mystdy ${regEsc(l.name)}"\r\n"URL Protocol"=""\r\n\r\n[${k}\\DefaultIcon]\r\n@="${regEsc(l.prog.path)},0"\r\n\r\n[${k}\\shell\\open\\command]\r\n@="${regEsc('"'+l.prog.path+'"')}"\r\n`;
+  const buf=new Uint16Array(txt.length+1);buf[0]=0xFEFF;for(let i=0;i<txt.length;i++)buf[i+1]=txt.charCodeAt(i);
+  const u=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=(remove?'remover-':'abrir-')+l.prog.slug.replace(/^mystdy-/,'')+'.reg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function lnkProgSetup(l){ui._lnkP=l.id;
+  modal(`<h2>Falta um passo para abrir ${esc(l.name)}</h2><p class="mut" style="margin:0">O navegador não pode abrir programas sozinho. Este arquivo ensina o Windows a abrir <b>${esc(l.name)}</b> quando você clicar no atalho. Isso é feito uma vez por computador.</p>
+  <ol class="aksteps"><li>Clique em <b>Baixar arquivo</b> abaixo.</li><li>Abra o arquivo baixado (<code>abrir-….reg</code>) e confirme com <b>Sim</b> nas duas perguntas do Windows.</li><li>Clique no atalho no acesso rápido. Na primeira vez o navegador pergunta se pode abrir o programa: marque <b>Sempre permitir</b> e confirme.</li></ol>
+  <p class="mut sm">O arquivo só cria um atalho no seu usuário do Windows (em <code>HKEY_CURRENT_USER\\Software\\Classes\\${esc(l.prog.slug)}</code>), que abre <code>${esc(l.prog.path)}</code>. Para desfazer, use “Remover do Windows” no botão direito do atalho.</p>
+  <div class="mrow"><button class="btn" data-act="mx">Depois</button><button class="btn p" data-act="lnkReg">Baixar arquivo</button></div>`)}
+
 function lnkMove(id,d){const L=lnkList();const i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save('core');render()}
 function lnkDel(id){const L=lnkList();const i=L.findIndex(x=>x.id===id);if(i<0)return;const n=L[i].name;L.splice(i,1);save('core');render();toastUndo(n+' removido do acesso rápido')}
 function quickQHTML(){const t=TODAY();const L=(S.qlog||[]).filter(q=>q.d===t);const f=L.reduce((s,q)=>s+q.f,0),a=L.reduce((s,q)=>s+q.a,0);const last=ui.qqA||(S.qlog||[]).slice(-1)[0]?.ar||'';
@@ -1510,7 +1530,7 @@ const CTX={
     const hid=SIDEW.filter(w=>w[0]!=='tabs'&&sideCfg().off[w[0]]);
     return[W[1],[...(i>0?[{l:'Mover para cima',f:()=>wMove(k,-1)}]:[]),...(i<vis.length-1?[{l:'Mover para baixo',f:()=>wMove(k,1)}]:[]),{l:'Esconder da barra lateral',f:()=>{S.prefs.sideOff={...(S.prefs.sideOff||{}),[k]:true};save('core');render();toastUndo(W[1]+' escondido')}},
       ...(hid.length?['-',...hid.map(w=>({l:'Mostrar '+w[1],f:()=>{const o2={...(S.prefs.sideOff||{})};delete o2[w[0]];S.prefs.sideOff=o2;save('core');render()}}))]:[]),'-',{l:'Personalizar barra lateral…',f:()=>{ui.cfgTab='layout';location.hash='config';render()}}]]},
-  lnk:t=>{const id=t.dataset.id,L=lnkList(),i=L.findIndex(x=>x.id===id),l=L[i];if(!l)return null;return[l.name,[{l:'Abrir',f:()=>{if(lnkWeb(l.url))window.open(l.url,'_blank','noopener');else location.href=l.url}},{l:'Editar',f:()=>lnkModal(id)},...(i>0?[{l:'Mover para cima',f:()=>lnkMove(id,-1)}]:[]),...(i<L.length-1?[{l:'Mover para baixo',f:()=>lnkMove(id,1)}]:[]),'-',{l:'Remover',d:1,f:()=>lnkDel(id)}]]},
+  lnk:t=>{const id=t.dataset.id,L=lnkList(),i=L.findIndex(x=>x.id===id),l=L[i];if(!l)return null;return[l.name,[{l:'Abrir',f:()=>{if(lnkWeb(l.url))window.open(l.url,'_blank','noopener');else location.href=l.url}},{l:'Editar',f:()=>lnkModal(id)},...(l.prog?[{l:'Baixar arquivo de instalação de novo',f:()=>lnkProgSetup(l)},{l:'Remover do Windows',f:()=>{regFile(l,true);toast('Abra o arquivo baixado para remover do Windows')}}]:[]),...(i>0?[{l:'Mover para cima',f:()=>lnkMove(id,-1)}]:[]),...(i<L.length-1?[{l:'Mover para baixo',f:()=>lnkMove(id,1)}]:[]),'-',{l:'Remover',d:1,f:()=>lnkDel(id)}]]},
   tb:t=>{const id=t.dataset.tb;const d=ui.day;const b=tbList(d).find(x=>x.id===id);const a=b&&act(b.a);if(!a)return null;return[a.name+' · '+hm(b.s)+'–'+hm(b.e),[{l:'Editar bloco',f:()=>tbModal(d,null,id)},{l:'Duplicar logo depois',f:()=>{const len=b.e-b.s;const s=b.e,e=Math.min(1440,s+len);if(e<=s||!tbFree(d,s,e)){toast('Não há espaço livre logo depois');return}const nb={id:uid(),a:b.a,s,e,n:b.n||''};S.tblk[d].push(nb);tbApply(d,nb,1);save('logs');render()}},'-',{l:'Excluir bloco',d:1,f:()=>tbDel(d,id)}]]},
   erro:t=>{const id=t.dataset.id;const e=S.erros.find(x=>x.id===id);if(!e)return null;return[e.tema||'Erro',[{l:'Editar',f:()=>erroModal(id)},{l:e.dom?'Reativar (ainda erro)':'Marcar como dominado',f:()=>{e.dom=!e.dom;e.acertos=e.dom?3:0;snd(e.dom?'done':'undo');save('erros');render()}},'-',{l:'Excluir',d:1,f:()=>{S.erros=S.erros.filter(x=>x.id!==id);snd('del');save('erros');render();toastUndo('Erro excluído')}}]]},
   blk:t=>{const g=t.dataset.b;const D=cronData();const isA=g.startsWith('a:');const B=isA?null:D.blocks.find(b=>b.id===g);
@@ -2046,6 +2066,8 @@ const A={
   dayLogDel:t=>{const d=ui._dl;dayLogDel(d,t.dataset.k);render();dayLogModal(d);toastUndo('Registro removido')},
   dayLogClear:()=>{const d=ui._dl;confirmBox('Apagar todos os registros e blocos de '+br(d)+'?',()=>{delete S.logs[d];delete S.tblk[d];save('logs');mclose();render();toastUndo('Registros do dia apagados')})},
   qaT:()=>{ui.qaOpen=!ui.qaOpen;render()},
+  lnkMode:t=>{lnkModal(null,t.dataset.v)},
+  lnkReg:()=>{const l=lnkList().find(x=>x.id===ui._lnkP);if(l&&l.prog){regFile(l);toast('Arquivo baixado: abra-o e confirme com Sim')}},
   lnkAdd:()=>{ui.qaOpen=false;lnkModal()},lnkDelM:()=>{const id=ui._lnk;mclose();if(id)lnkDel(id)},
   paAdd:()=>{$('#paRows').insertAdjacentHTML('beforeend',paRow(''));const r=$('#paRows').lastElementChild;r&&r.querySelector('.pan').focus()},
   paDel:t=>{t.closest('.arow')?.remove()},
