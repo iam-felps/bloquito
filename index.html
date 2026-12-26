@@ -241,6 +241,10 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .ak .akbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:4px 0 6px}.ak .akbig div{display:flex;flex-direction:column}.ak .akbig b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.ak .akbig span{font-size:11.5px;color:var(--mut);font-weight:600}
 .akc{display:flex;gap:6px;flex-wrap:wrap}.akc span{display:inline-flex;align-items:baseline;gap:4px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:99px;background:var(--sf2)}.akc i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
 .akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#c2410c,#ff8f6b)}.akr{color:light-dark(#15803d,#4ade80)}
+.akt{display:grid;gap:0;font-size:13px;margin-top:2px}.akth,.aktr{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px 38px;gap:4px;align-items:center;padding:4px 0}
+.akth{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding-top:0}.akth u,.aktr u{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}.aktr u{font-weight:800}
+.aktr{border-top:1px solid var(--ln)}.aktr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aktr.z{opacity:.45}.akts{font-weight:700;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.aksum{margin:0;font-size:12.5px;color:var(--mut)}.aksum b{color:var(--ink)}
 .akd{margin-top:8px;font-size:13px}.akd summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:12.5px}.akdr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--ln)}.akdr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akdr em{font-style:normal;display:flex;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}.akdr u{text-decoration:none}
 .akerr{color:var(--r);margin:6px 0}.akoff{color:var(--mut);font-size:11.5px;margin:0 0 6px;opacity:.8}.aksteps{padding-left:18px;display:grid;gap:10px;margin:12px 0}.akpre{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;overflow:auto;margin:6px 0}
 .lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
@@ -983,11 +987,11 @@ function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
   const ak=akAct();const logged=(c.logged||{})[akDayKey()]||0;const canLog=!stale&&ak&&ak.type==='prod'&&L.min-logged>=1;
   return `<section class="card ak">${head}
    ${stale?`<p class="mut sm" style="margin:2px 0 6px">Última leitura ${akAgo(L.t)}.</p>`:`
-   <div class="akbig"><div><b>${pend}</b><span>para hoje</span></div><div><b>${done}</b><span>feitos</span></div>${L.min?`<div><b>${fmtM(L.min)}</b><span>no Anki</span></div>`:''}</div>
-   <div class="akc"><span class="akn" data-tip="Novos">${L.nw}<i>novos</i></span><span class="akl" data-tip="Aprendendo">${L.lrn}<i>aprendendo</i></span><span class="akr" data-tip="Revisão">${L.rev}<i>revisar</i></span></div>
-   <div class="bar" style="margin:8px 0 2px"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
-   ${pend===0&&done>0?'<p class="sm" style="margin:6px 0 0;color:var(--g);font-weight:700">Tudo em dia no Anki hoje.</p>':''}`}
-   ${!stale&&L.decks.length>1?`<details class="akd"${ui.akOpen?' open':''}><summary data-act="akOpenT">Por baralho</summary>${L.decks.slice(0,8).map(d=>`<div class="akdr"><span>${esc(d.n)}</span><em><u class="akn">${d.nw}</u><u class="akl">${d.lrn}</u><u class="akr">${d.rev}</u></em></div>`).join('')}</details>`:''}
+   <div class="akt"><div class="akth"><span></span><u class="akn" data-tip="Novos">Nov</u><u class="akl" data-tip="Aprendendo">Apr</u><u class="akr" data-tip="Revisar">Rev</u></div>
+    ${L.decks.slice(0,12).map(d=>`<div class="aktr ${d.nw+d.lrn+d.rev?'':'z'}"><span title="${esc(d.n)}">${esc(d.n)}</span><u class="akn">${d.nw}</u><u class="akl">${d.lrn}</u><u class="akr">${d.rev}</u></div>`).join('')}
+    ${L.decks.length>1?`<div class="aktr akts"><span>Total</span><u class="akn">${L.nw}</u><u class="akl">${L.lrn}</u><u class="akr">${L.rev}</u></div>`:''}</div>
+   <div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
+   <p class="aksum">${pend===0&&done>0?'<b style="color:var(--g)">Tudo em dia</b>':`<b>${pend}</b> para hoje`} · <b>${done}</b> feitos${L.min?` · ${fmtM(L.min)}`:''}</p>`}
    ${canLog?`<button class="btn s" style="width:100%;justify-content:center;margin-top:8px" data-act="akLog" data-tip="Soma o tempo de hoje no Anki à atividade ${esc(ak.name)}">Lançar ${fmtM(L.min-logged)} em ${esc(ak.name)}</button>`:''}
    ${ui.akErr&&ui.akErr!=='off'&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
    <p class="mut" style="font-size:11.5px;margin:6px 0 0">${ui.akErr==='off'&&dev?'<span class="akoff">Desconectado</span>'+(stale?'':' · '):''}${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}</p></section>`}
