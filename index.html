@@ -54,8 +54,8 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.01em}h3{font-size:14px;font-w
 .mut{color:var(--mut)}.sm{font-size:13px}
 .top{display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);border-bottom:1px solid var(--ln);background:var(--sf);position:sticky;top:0;z-index:20;flex-wrap:wrap}
 .brand{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
-.brand i{width:22px;height:22px;border-radius:6px;background:var(--b);display:inline-block;position:relative}
-.brand i::after{content:"";position:absolute;inset:6px 5px;border-top:2px solid #fff;border-bottom:2px solid #fff}
+.brand svg{width:28px;height:28px;flex:none;display:block}.brand .bqb{fill:var(--b)}.brand .bqt{fill:color-mix(in srgb,var(--b) 78%,#000)}.brand .bqe{fill:var(--ink)}.brand .bqf{fill:var(--onb)}.brand .bqs{stroke:var(--onb)}.brand .bqh{fill:var(--b)}
+@media(prefers-reduced-motion:no-preference){.brand:hover svg{animation:bqhop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes bqhop{40%{transform:translateY(-3px) rotate(-4deg)}}}
 .next{font-size:13px;color:var(--mut);margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .next b{color:var(--acc)}
 .stat{font-size:12px;color:var(--mut);white-space:nowrap}
@@ -419,7 +419,7 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><i></i><span>Bloquito</span></div>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="bqb" x="7" y="11" width="50" height="46" rx="13"/><path class="bqt" d="M7 24a13 13 0 0 1 13-13h24a13 13 0 0 1 13 13v1H7z"/><rect class="bqe" x="18" y="5" width="7" height="13" rx="3.5"/><rect class="bqe" x="39" y="5" width="7" height="13" rx="3.5"/><circle class="bqf" cx="24" cy="36" r="4"/><circle class="bqf" cx="40" cy="36" r="4"/><circle class="bqh" cx="25.2" cy="34.7" r="1.2"/><circle class="bqh" cx="41.2" cy="34.7" r="1.2"/><path class="bqs" d="M27 45q5 4.2 10 0" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><span>Bloquito</span></div>
   <div class="next" id="next"></div>
   <div class="qa" id="qa"></div>
   <span class="stat" id="stat">Carregando…</span>
