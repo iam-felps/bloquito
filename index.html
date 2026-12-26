@@ -266,6 +266,10 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .lkadd{border:1px dashed var(--ln)}.lki.lkp{border-radius:50%}.qap .lk,.qap .lk span{color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.qap{animation:pop .2s cubic-bezier(.2,.8,.25,1) both;transform-origin:top right}}
 @media(max-width:700px){.qai{display:none}}
+.hrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}.card h3+.hrow{border-top:0}
+.hrow>div{display:flex;flex-direction:column;gap:1px}.hrow>div span{font-size:12.5px;color:var(--mut)}
+.hdot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--g)}.hrow.wn .hdot{background:var(--y)}
+.cvl{max-height:55vh;overflow:auto;margin-top:8px}.cvd{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 2px;text-transform:capitalize}
 .cadd{align-self:flex-start;margin-top:auto;width:22px;height:22px;border-radius:7px;border:1px dashed var(--ln);color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .cell:hover .cadd,.cadd:focus-visible{opacity:1}@media(hover:none){.cadd{opacity:.55}}
 .chip.ex{border-left-style:dashed;outline:1px dashed color-mix(in srgb,var(--c) 45%,transparent);outline-offset:-1px}.act.ex{outline:1px dashed var(--ln);outline-offset:-2px}
@@ -493,11 +497,11 @@ function defaults(){
     faixas:{y:65,g:75},agenda:[],reports:{},prefs:{theme:'dark',briefOff:true,tools:{...TOOLDEF},migAnki:1,migFlash:1,migY27:1,migKeys2:1,tabsPos:'side'},metaOv:{},folgas:{},itemTime:{},dom:{},qlog:[],tblk:{},logs:{},taskLog:{},provas:[],seen:{},plan:{},cronMode:'',myCrons:[],mc:{edit:{},del:{},add:{},bname:{}},revs:{},notes:{},motivos:{},erros:[],qs:{},mreports:{}};
 }
 let S=defaults();
-try{const ls=JSON.parse(localStorage.getItem('lousa-v1')||'null');if(ls&&ls.acts)S=Object.assign(defaults(),ls)}catch(e){}
+let LS_HAD=false;try{const raw=localStorage.getItem('lousa-v1');const ls=JSON.parse(raw||'null');if(ls&&ls.acts){S=Object.assign(defaults(),ls);LS_HAD=true}}catch(e){}
 const DOCS={core:['acts','lousas','assign','assignUpd','tasks','areas','faixas','agenda','reports','prefs','metaOv','mreports','folgas'],logs:['logs','taskLog','motivos','qlog','tblk'],provas:['provas'],conteudos:['seen','plan','cronMode','myCron','myCrons','mc','revs','notes','qs','itemTime','dom'],erros:['erros']};
 let db=null,base=null,saveT=null;const dirty=new Set();
 const setStat=t=>{$('#stat').textContent=t};
-function save(...docs){if(typeof snapPush==='function')snapPush();if(!undoLockSafe())lastSaveT=Date.now();docs.forEach(d=>dirty.add(d));try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}
+function save(...docs){if(typeof snapPush==='function')snapPush();if(!undoLockSafe())lastSaveT=Date.now();docs.forEach(d=>dirty.add(d));lsWrite();mirrorState();
   if(sy)setSyPend([...syPend(),...docs]);clearTimeout(saveT);setStat('Salvando…');saveT=setTimeout(flush,sy?2500:600)}
 async function flush(){
   if(sy)return syFlush();
@@ -512,17 +516,66 @@ const unwrap=s=>{if(!s)return null;if(typeof s.data==='function')return s.data()
 const ABK='mystdy-autobk';
 function abkList(){try{return JSON.parse(localStorage.getItem(ABK)||'[]')}catch(e){return[]}}
 async function autoBackup(force){const t=TODAY();let L=abkList();if(!force&&L[0]?.d===t)return;const v=JSON.stringify(S);if(!S.acts||!S.lousas)return;
-  L=[{d:t,ts:Date.now(),v},...L.filter(x=>x.d!==t)].slice(0,7);
+  L=[{d:t,ts:Date.now(),v},...L.filter(x=>x.d!==t)].slice(0,3);idbBackup(t,v);fbWrite(false);
   for(let n=L.length;n>0;n--){try{localStorage.setItem(ABK,JSON.stringify(L.slice(0,n)));break}catch(e){}}
   if(db&&base){try{await db.doc(base+'/autobk').set({v:JSON.stringify({d:t,ts:Date.now(),v}),t:Date.now()});ui._cloudBk={d:t,ts:Date.now(),v}}catch(e){console.warn('autobk',e)}}}
 async function loadCloudBk(){if(!db||!base)return;try{const x=unwrap(await db.doc(base+'/autobk').get());if(x&&x.v){ui._cloudBk=JSON.parse(x.v)}}catch(e){}}
 function abkRestore(v){let o;try{o=JSON.parse(v)}catch(e){toast('Cópia inválida');return}confirmBox('Substituir todos os dados atuais por esta cópia?',()=>{S=Object.assign(defaults(),o);save(...Object.keys(DOCS));render();toast('Cópia restaurada')})}
-function abkHTML(){const L=abkList();const c=ui._cloudBk;const hm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  return `<p class="sm" style="margin:14px 0 4px;font-weight:700">Cópias automáticas</p><p class="mut sm" style="margin:0 0 6px">Uma cópia por dia; as 7 últimas ficam neste navegador.</p>
+function abkHTML(){const L=(ui._idbBk&&ui._idbBk.length?ui._idbBk:abkList());if(!ui._idbBkLoaded){ui._idbBkLoaded=1;idbBkList().then(x=>{ui._idbBk=x;if(location.hash==='#config')render()})}const c=ui._cloudBk;const hm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return `<p class="sm" style="margin:14px 0 4px;font-weight:700">Cópias automáticas</p><p class="mut sm" style="margin:0 0 6px">Uma por dia; as dos últimos 30 dias ficam neste navegador.</p>
   ${c?`<div class="lrow"><span>Nuvem · ${brY(c.d)} ${hm(c.ts)}</span><span class="mut sm">${Math.round(c.v.length/1024)} KB</span><span style="margin-inline-start:auto"><button class="btn s" data-act="abkDl" data-i="c">Baixar</button> <button class="btn s" data-act="abkRs" data-i="c">Restaurar</button></span></div>`:''}
   ${L.map((x,i)=>`<div class="lrow"><span>${DN[dow(x.d)]} ${brY(x.d)} ${hm(x.ts)}</span><span class="mut sm">${Math.round(x.v.length/1024)} KB</span><span style="margin-inline-start:auto"><button class="btn s" data-act="abkDl" data-i="${i}">Baixar</button> <button class="btn s" data-act="abkRs" data-i="${i}">Restaurar</button></span></div>`).join('')||'<p class="mut sm" style="margin:0">Nenhuma cópia ainda.</p>'}
   <button class="btn s" style="margin-top:6px" data-act="abkNow">Fazer uma cópia agora</button>`}
 
+/* ---------- proteção de dados ---------- */
+let idbP=null;const DP={lsOk:true,idbOk:null,idbTs:0,persist:null,fbTs:0,fbNeed:false,fbSet:false};
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('bloquito',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function idbOp(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv',mode);const st=t.objectStore('kv');let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const idbGet=k=>idbOp('readonly',st=>st.get(k)),idbSet=(k,v)=>idbOp('readwrite',st=>st.put(v,k)),idbDel=k=>idbOp('readwrite',st=>st.delete(k)),idbKeys=()=>idbOp('readonly',st=>st.getAllKeys());
+let idbT=null;
+function mirrorState(){clearTimeout(idbT);idbT=setTimeout(async()=>{try{await idbSet('state',{ts:Date.now(),v:JSON.stringify(S)});DP.idbOk=true;DP.idbTs=Date.now()}catch(e){DP.idbOk=false}},1200)}
+function lsWrite(){try{localStorage.setItem('lousa-v1',JSON.stringify(S));if(!DP.lsOk){DP.lsOk=true}}catch(e){if(DP.lsOk){DP.lsOk=false;toast('Não consegui salvar neste navegador. Seus dados ficaram na cópia interna'+(sy?' e na nuvem':'')+'.')}}}
+async function idbBackup(d,v){try{await idbSet('bk:'+d,{d,ts:Date.now(),v});const ks=(await idbKeys()).filter(k=>/^bk:\d{4}-/.test(k)).sort();for(const k of ks.slice(0,Math.max(0,ks.length-30)))await idbDel(k);ui._idbBk=null;ui._idbBkLoaded=0}catch(e){}}
+async function idbBkList(){try{const ks=(await idbKeys()).filter(k=>/^bk:/.test(k)).sort().reverse();const out=[];for(const k of ks){const x=await idbGet(k);if(x&&x.v)out.push(x)}return out}catch(e){return[]}}
+setTimeout(async()=>{try{if(navigator.storage){DP.persist=await navigator.storage.persisted();if(!DP.persist)DP.persist=await navigator.storage.persist()}}catch(e){}
+  try{const x=await idbGet('state');DP.idbOk=true;if(x){DP.idbTs=x.ts;if(!LS_HAD&&x.v&&!syCfg()){const o=JSON.parse(x.v);if(o&&o.acts){S=Object.assign(defaults(),o);migrate();lsWrite();render();toast('Dados recuperados da cópia interna do navegador')}}}else mirrorState()}catch(e){DP.idbOk=false}
+  try{const h=await idbGet('fbHandle');DP.fbSet=!!h;DP.fbTs=+localStorage.getItem('bloquito-fb-ts')||0;if(h)fbWrite(false)}catch(e){}
+  setTimeout(fileBkNudge,9000)},60);
+/* backup automático numa pasta do computador (Chrome/Edge no computador) */
+const canFolder=typeof window.showDirectoryPicker==='function';
+async function fbPick(){try{const h=await window.showDirectoryPicker({id:'bloquito-backup',mode:'readwrite',startIn:'documents'});await idbSet('fbHandle',h);DP.fbSet=true;await fbWrite(true);render();toast('Backups diários vão para a pasta “'+h.name+'”')}catch(e){if(e&&e.name!=='AbortError')toast('Não consegui usar essa pasta')}}
+async function fbWrite(force){try{const h=await idbGet('fbHandle');if(!h)return;let p=await h.queryPermission({mode:'readwrite'});
+  if(p!=='granted'){if(!force){DP.fbNeed=true;return}p=await h.requestPermission({mode:'readwrite'});if(p!=='granted'){DP.fbNeed=true;return}}DP.fbNeed=false;
+  const t=TODAY();if(!force&&localStorage.getItem('bloquito-fb-day')===t)return;
+  const fh=await h.getFileHandle('backup-bloquito-'+t+'.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify(S));await w.close();
+  try{localStorage.setItem('bloquito-fb-day',t);localStorage.setItem('bloquito-fb-ts',String(Date.now()))}catch(e){}DP.fbTs=Date.now();
+  const names=[];for await(const [n,e] of h.entries())if(e.kind==='file'&&/^backup-bloquito-\d{4}-\d\d-\d\d\.json$/.test(n))names.push(n);names.sort();for(const n of names.slice(0,Math.max(0,names.length-60)))await h.removeEntry(n)}catch(e){console.warn('fb',e)}}
+function fileBkNudge(){if(DP.fbSet)return;const last=+localStorage.getItem('bloquito-filebk')||0,asked=+localStorage.getItem('bloquito-filebk-ask')||0;const day=86400000;
+  if(Date.now()-asked<7*day||(last&&Date.now()-last<14*day)||!S.acts.length)return;try{localStorage.setItem('bloquito-filebk-ask',String(Date.now()))}catch(e){}
+  toastAct(last?'Faz '+Math.round((Date.now()-last)/day)+' dias sem backup em arquivo':'Que tal guardar um backup em arquivo?','Baixar',()=>bkDownload())}
+function bkDownload(){offerFile('backup-bloquito-'+TODAY()+'.json',JSON.stringify(S),'application/json');try{localStorage.setItem('bloquito-filebk',String(Date.now()))}catch(e){}}
+window.addEventListener('beforeunload',e=>{if(sy&&(dirty.size||syBusy||syPend().length)){try{flush()}catch(x){}e.preventDefault();e.returnValue=''}});
+/* versões guardadas na nuvem (histórico do gist) */
+async function cloudVersions(){if(!sy){toast('Ligue a sincronização primeiro');return}modal('<h2>Versões na nuvem</h2><p class="mut">Carregando…</p>');
+  try{const L=await gh('/gists/'+sy.id+'/commits?per_page=100');ui._cv=L;const byDay={};
+    modal(`<h2>Versões na nuvem</h2><p class="mut sm" style="margin:0">Cada sincronização guarda uma versão. Restaurar volta todos os dados para aquele momento.</p>
+    <div class="cvl">${L.map((c,i)=>{const dt=new Date(c.committed_at);const d=dt.toISOString().slice(0,10);const hd=byDay[d]?'':(byDay[d]=1,`<div class="cvd">${DL[dt.getDay()===0?6:dt.getDay()-1]}, ${dt.toLocaleDateString('pt-BR')}</div>`);
+      return hd+`<div class="lrow"><span>${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${i===0?' · atual':''}</span><span class="mut sm">${c.change_status?.total!=null?(c.change_status.additions||0)+'+ '+(c.change_status.deletions||0)+'−':''}</span><span style="margin-inline-start:auto">${i?`<button class="btn s" data-act="cvGo" data-v="${esc(c.version)}" data-t="${esc(c.committed_at)}">Restaurar</button>`:''}</span></div>`}).join('')}</div>
+    <div class="mrow"><button class="btn p" data-act="mx">Fechar</button></div>`,'w')}catch(e){modal(`<h2>Versões na nuvem</h2><p>Não consegui carregar: ${esc(syErr(e))}</p><div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`)}}
+async function cvRestore(ver,when){try{setStat('Restaurando…');const g=await gh('/gists/'+sy.id+'/'+ver);const got={};
+  for(const d in DOCS){const f=g.files&&g.files[GPRE+d+'.json'];if(!f)continue;got[d]=JSON.parse(f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content)}
+  if(!Object.keys(got).length){toast('Essa versão não tem dados');return}await idbSet('bk:antes-de-restaurar-'+Date.now(),{d:TODAY(),ts:Date.now(),v:JSON.stringify(S)});
+  for(const d in got)Object.assign(S,got[d]);migrate();save(...Object.keys(got));mclose();render();toast('Dados restaurados para '+new Date(when).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}catch(e){toast('Não consegui restaurar: '+syErr(e))}}
+function healthHTML(){const ok=(b,t,h,btn)=>`<div class="hrow ${b?'ok':'wn'}"><span class="hdot" aria-hidden="true">${b?'✓':'!'}</span><div><b>${t}</b>${h?`<span>${h}</span>`:''}</div>${btn||''}</div>`;const ago=ts=>{if(!ts)return'';const m=Math.round((Date.now()-ts)/60000);return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+'h':'há '+Math.round(m/1440)+' dias'};
+  const fbl=+localStorage.getItem('bloquito-filebk')||0;
+  return `<section class="card"><h3>Proteção dos dados</h3>
+  ${ok(DP.lsOk,'Salvo neste navegador',DP.lsOk?'':'O navegador recusou salvar (armazenamento cheio?)')}
+  ${ok(DP.idbOk!==false,'Cópia interna',DP.idbOk===false?'Indisponível neste navegador':DP.idbTs?'Atualizada '+ago(DP.idbTs):'')}
+  ${ok(DP.persist===true,'Armazenamento protegido',DP.persist===true?'O navegador não apaga os dados sozinho':'Pode ser apagado se faltar espaço. Instalar como app ajuda.',DP.persist===true?'':'<button class="btn s" data-act="dpPersist">Proteger</button>')}
+  ${ok(!!sy,'Nuvem (GitHub)',sy?'Sincronizado '+(ui.syLast?ago(ui.syLast):'')+' · com histórico de versões':'Desligada',sy?'<button class="btn s" data-act="cvOpen">Versões</button>':'<button class="btn s" data-act="syOpen">Ligar</button>')}
+  ${canFolder?ok(DP.fbSet&&!DP.fbNeed,'Backup diário em pasta',!DP.fbSet?'Grava um arquivo por dia numa pasta do computador':DP.fbNeed?'Precisa autorizar de novo':'Última cópia '+(DP.fbTs?ago(DP.fbTs):'—'),!DP.fbSet?'<button class="btn s" data-act="fbPick">Escolher pasta</button>':DP.fbNeed?'<button class="btn s p" data-act="fbAuth">Autorizar</button>':'<button class="btn s" data-act="fbPick">Trocar</button>'):''}
+  ${ok(!!fbl&&Date.now()-fbl<30*86400000,'Backup em arquivo',fbl?'Último baixado '+ago(fbl):'Nenhum ainda','<button class="btn s" data-act="bkFile">Baixar agora</button>')}
+  </section>`}
 /* ---------- sincronização por token (GitHub Gist) ---------- */
 const SYK='mystdy-gist',SYV='mystdy-gisthash',SYP='mystdy-gistpend',GPRE='mystdy-',GDESC='Bloquito · dados (não apague)';
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
@@ -545,15 +598,21 @@ function syKeepConflict(d){const L=jget('mystdy-conflicts',[]);L.unshift({d,ts:D
 let syBusy=false;
 async function syFlush(){if(syBusy){clearTimeout(saveT);saveT=setTimeout(flush,1500);return}if(!dirty.size){setStat('Sincronizado');return}syBusy=true;const docs=[...dirty];dirty.clear();
   try{const F=await gistFiles();const V=syVer();const files={};let conf=false;
+    const held=[];
     for(const d of docs){const loc=docJSON(d),srv=F[d];
+      if(srv!=null&&srv.length>3000&&loc.length<srv.length*0.4&&!(ui.syForce&&ui.syForce[d])){held.push([d,loc.length,srv.length]);continue}
       if(srv!=null&&V[d]&&hsh(srv)!==V[d]&&hsh(srv)!==hsh(loc)){syKeepConflict(d);Object.assign(S,JSON.parse(srv));V[d]=hsh(srv);conf=true;
         toast('Outro aparelho tinha salvo “'+DOCNAME[d]+'” antes. Este aparelho foi atualizado; sua versão ficou guardada em Configurações › Sincronização.')}
       else{files[GPRE+d+'.json']={content:loc};V[d]=hsh(loc)}}
     if(Object.keys(files).length)await gh('/gists/'+sy.id,{method:'PATCH',body:{files}});
-    setSyVer(V);setSyPend(syPend().filter(x=>!docs.includes(x)));if(conf){try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}render()}
+    if(ui.syForce)held.length||(ui.syForce=null);
+    setSyVer(V);setSyPend(syPend().filter(x=>!docs.includes(x)||held.some(h=>h[0]===x)));if(held.length)syHoldAsk(held);if(conf){try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}render()}
     ui.syLast=Date.now();setStat('Sincronizado')}
   catch(e){console.warn('sync',e);docs.forEach(d=>dirty.add(d));setStat(syErr(e));clearTimeout(saveT);saveT=setTimeout(flush,e.status===401?60000:15000)}
   finally{syBusy=false}}
+function syHoldAsk(held){ui._held=held;const k=b=>Math.max(1,Math.round(b/1024))+' KB';
+  modal(`<h2>Não enviei para a nuvem</h2><p>${held.map(([d,a,b])=>`<b>${esc((DOCNAME[d]||d).replace(/^./,c=>c.toUpperCase()))}</b>: ${k(a)} neste aparelho, ${k(b)} na nuvem`).join('<br>')}</p><p class="mut sm">Os dados daqui estão bem menores que os da nuvem. Se você não apagou muita coisa de propósito, use os da nuvem.</p>
+  <div class="mrow"><button class="btn" data-act="syHoldPush">Enviar os deste aparelho</button><button class="btn p" data-act="syHoldPull">Usar os da nuvem</button></div>`)}
 async function syRefresh(quiet){if(!sy||syBusy||dirty.size)return;syBusy=true;try{const{ch}=await syPullChanged();ui.syLast=Date.now();setStat('Sincronizado');if(ch.length&&!quiet)toast('Atualizado com dados de outro aparelho')}catch(e){if(!quiet)setStat(syErr(e))}finally{syBusy=false}}
 async function syStart(){const c=syCfg();if(!c||!c.token||!c.id)return false;sy=c;setStat('Sincronizando…');
   try{syBusy=true;const{F}=await syPullChanged();syBusy=false;syPend().forEach(d=>dirty.add(d));Object.keys(DOCS).filter(d=>F[d]==null).forEach(d=>dirty.add(d));if(dirty.size)await flush();else{ui.syLast=Date.now();setStat('Sincronizado')}}
@@ -1473,10 +1532,11 @@ function vConfig(){
   <section class="card"><h3>Provas</h3><label class="f">Áreas padrão das provas (separe por vírgula; cada prova pode ter as suas)<input type="text" value="${esc(S.areas.join(', '))}" data-ch="areas"></label>
    <div class="g3" style="margin-top:10px"><label class="f">Amarelo a partir de (%)<input type="number" value="${S.faixas.y}" data-ch="faixa" data-k="y"></label><label class="f">Verde a partir de (%)<input type="number" value="${S.faixas.g}" data-ch="faixa" data-k="g"></label></div></section>`,
   dados:`
+  ${healthHTML()}
   ${syHTML()}
   <section class="card"><h3>Backup</h3>
    <textarea id="bk" style="min-height:110px;font-size:12px" placeholder="Cole aqui um backup para restaurar"></textarea>
-   <div class="mrow" style="justify-content:flex-start;margin-top:8px"><button class="btn s" data-act="bkCopy">Copiar backup</button><button class="btn s" data-act="bkLoad">Restaurar do texto</button></div>${abkHTML()}</section>`,
+   <div class="mrow" style="justify-content:flex-start;margin-top:8px"><button class="btn s p" data-act="bkFile">Baixar backup</button><button class="btn s" data-act="bkCopy">Copiar backup</button><button class="btn s" data-act="bkLoad">Restaurar do texto</button></div>${abkHTML()}</section>`,
   atalhos:keysSection()};
   const cur=SEC[ui.cfgTab]?ui.cfgTab:'geral';const C=CFGT.find(x=>x[0]===cur);
   return `<div class="hd"><div><h2>Configurações</h2><p class="mut sm" style="margin:4px 0 0">Tudo salva automaticamente.</p></div></div>
@@ -2153,9 +2213,14 @@ const A={
   weakPlan:t=>planWeak(t.dataset.k),
   briefBring:bringYesterday,brief:()=>briefModal(false),closeDay:()=>closeDayModal(ui.day),
   cdMot:t=>{const d=t.dataset.d;if(S.motivos[d]?.r===t.dataset.v)delete S.motivos[d];else S.motivos[d]={r:t.dataset.v};save('logs');document.querySelectorAll('#cdM .pill').forEach(x=>x.classList.toggle('on',S.motivos[d]?.r===x.dataset.v))},
-  abkDl:t=>{const x=t.dataset.i==='c'?ui._cloudBk:abkList()[+t.dataset.i];if(x)offerFile('backup-bloquito-'+x.d+'.json',x.v,'application/json')},
-  abkRs:t=>{const x=t.dataset.i==='c'?ui._cloudBk:abkList()[+t.dataset.i];if(x)abkRestore(x.v)},
-  abkNow:async()=>{await autoBackup(true);render();toast('Cópia feita')},
+  abkDl:t=>{const x=t.dataset.i==='c'?ui._cloudBk:(ui._idbBk&&ui._idbBk.length?ui._idbBk:abkList())[+t.dataset.i];try{localStorage.setItem('bloquito-filebk',String(Date.now()))}catch(e){}if(x)offerFile('backup-bloquito-'+x.d+'.json',x.v,'application/json')},
+  abkRs:t=>{const x=t.dataset.i==='c'?ui._cloudBk:(ui._idbBk&&ui._idbBk.length?ui._idbBk:abkList())[+t.dataset.i];if(x)abkRestore(x.v)},
+  abkNow:async()=>{await autoBackup(true);ui._idbBk=null;ui._idbBkLoaded=0;render();toast('Cópia feita')},
+  cvOpen:()=>cloudVersions(),cvGo:t=>{const v=t.dataset.v,w=t.dataset.t;confirmBox('Voltar todos os dados para '+new Date(w).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'? Os dados de agora ficam guardados nas cópias diárias.',()=>cvRestore(v,w))},
+  fbPick:()=>fbPick(),fbAuth:async()=>{await fbWrite(true);render()},bkFile:()=>{bkDownload();render()},
+  dpPersist:async()=>{try{DP.persist=await navigator.storage.persist()}catch(e){}render();toast(DP.persist?'Armazenamento protegido':'O navegador não liberou agora. Instalar o Bloquito como app costuma resolver.')},
+  syHoldPush:()=>{ui.syForce={};(ui._held||[]).forEach(([d])=>{ui.syForce[d]=1;dirty.add(d)});mclose();flush()},
+  syHoldPull:async()=>{mclose();try{const F=await gistFiles();const V=syVer();for(const[d]of ui._held||[]){if(F[d]==null)continue;syKeepConflict(d);Object.assign(S,JSON.parse(F[d]));V[d]=hsh(F[d])}setSyVer(V);setSyPend(syPend().filter(x=>!(ui._held||[]).some(h=>h[0]===x)));migrate();lsWrite();mirrorState();render();toast('Dados da nuvem aplicados; os daqui ficaram guardados')}catch(e){toast(syErr(e))}},
   linksMenu:t=>{const id=t.dataset.id;const r=t.getBoundingClientRect();ctxOpen(r.left,r.bottom+4,'Links',itemLinks(id).map(u=>({l:linkHost(u)+' ↗',f:()=>window.open(u,'_blank','noopener')})))},
   domCycle:t=>{const id=t.dataset.id;const o=[null,'ok','mid','bad'];const c=(S.dom||{})[id]||null;const n=o[(o.indexOf(c)+1)%o.length];domSet(id,n);snd('tick')},domPlan:planDomReview,
   aiHelp:()=>aiModal(),aiCopy:()=>{const t=$('#aiP');const v=t.value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Prompt copiado')).catch(()=>{t.focus();t.select();toast('Selecionado — use Ctrl+C')})},aiBack:()=>importModal(),
