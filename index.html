@@ -475,7 +475,7 @@ function tabsCtx(k){const it=[];const T=TOOLS.find(x=>x[0]===k);
 function mSideOpen(){try{return localStorage.getItem('mystdy-mside')==='1'}catch(e){return false}}
 function wMove(k,n){const o=sideCfg().order;const vis=o.filter(x=>x!=='tabs'&&!sideCfg().off[x]);const i=vis.indexOf(k),j=i+n;if(j<0||j>=vis.length)return;const a=o.indexOf(k),b=o.indexOf(vis[j]);[o[a],o[b]]=[o[b],o[a]];S.prefs.sideOrder=o;save('core');render()}
 function offToolsModal(){const off=TOOLS.filter(([k])=>!toolOn(k));
-  modal(`<h2>Ferramentas desligadas</h2><p class="mut sm" style="margin:0">Elas estão escondidas, mas os dados continuam guardados. Abra uma vez para consultar ou ligue de novo.</p>
+  modal(`<h2>Ferramentas desligadas</h2><p class="mut sm" style="margin:0">Os dados continuam guardados.</p>
   ${off.length?off.map(([k,n])=>`<div class="lrow"><span><b>${n}</b><br><span class="mut sm">${TDESC[k]||''}</span></span><span style="margin-inline-start:auto;display:flex;gap:6px">${TPEEK[k]?`<button class="btn s" data-act="toolPeek" data-k="${k}">Abrir</button>`:''}<button class="btn s p" data-act="toolOnAgain" data-k="${k}">Ligar de novo</button></span></div>`).join(''):'<p class="mut">Nenhuma ferramenta desligada.</p>'}
   <div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`)}
 function defaults(){
@@ -513,7 +513,7 @@ async function autoBackup(force){const t=TODAY();let L=abkList();if(!force&&L[0]
 async function loadCloudBk(){if(!db||!base)return;try{const x=unwrap(await db.doc(base+'/autobk').get());if(x&&x.v){ui._cloudBk=JSON.parse(x.v)}}catch(e){}}
 function abkRestore(v){let o;try{o=JSON.parse(v)}catch(e){toast('Cópia inválida');return}confirmBox('Substituir todos os dados atuais por esta cópia?',()=>{S=Object.assign(defaults(),o);save(...Object.keys(DOCS));render();toast('Cópia restaurada')})}
 function abkHTML(){const L=abkList();const c=ui._cloudBk;const hm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  return `<p class="sm" style="margin:14px 0 4px;font-weight:700">Cópias automáticas</p><p class="mut sm" style="margin:0 0 6px">Uma cópia por dia, feita ao abrir o app. As 7 mais recentes ficam neste navegador${db?' e a mais recente também na nuvem':''}.</p>
+  return `<p class="sm" style="margin:14px 0 4px;font-weight:700">Cópias automáticas</p><p class="mut sm" style="margin:0 0 6px">Uma cópia por dia; as 7 últimas ficam neste navegador.</p>
   ${c?`<div class="lrow"><span>Nuvem · ${brY(c.d)} ${hm(c.ts)}</span><span class="mut sm">${Math.round(c.v.length/1024)} KB</span><span style="margin-inline-start:auto"><button class="btn s" data-act="abkDl" data-i="c">Baixar</button> <button class="btn s" data-act="abkRs" data-i="c">Restaurar</button></span></div>`:''}
   ${L.map((x,i)=>`<div class="lrow"><span>${DN[dow(x.d)]} ${brY(x.d)} ${hm(x.ts)}</span><span class="mut sm">${Math.round(x.v.length/1024)} KB</span><span style="margin-inline-start:auto"><button class="btn s" data-act="abkDl" data-i="${i}">Baixar</button> <button class="btn s" data-act="abkRs" data-i="${i}">Restaurar</button></span></div>`).join('')||'<p class="mut sm" style="margin:0">Nenhuma cópia ainda.</p>'}
   <button class="btn s" style="margin-top:6px" data-act="abkNow">Fazer uma cópia agora</button>`}
@@ -578,12 +578,12 @@ async function syConnect(c){c={token:(c.token||'').trim()};if(!c.token){toast('C
     <div class="mrow" style="flex-direction:column;align-items:stretch"><button class="btn p" data-act="syDown">Usar os dados sincronizados neste aparelho</button><button class="btn" data-act="syUp">Enviar os dados deste aparelho</button><button class="btn" data-act="mx">Cancelar</button></div>`);
   ui._syFinish=finish}
 function syModal(pre){const c=pre||syCfg()||{};modal(`<h2>Sincronizar aparelhos</h2>
-  <p class="mut sm" style="margin:0">Cole o seu token do GitHub (com permissão <b>gist</b>). Use o mesmo token no computador e no celular.</p>
+  <p class="mut sm" style="margin:0">Token do GitHub com permissão <b>gist</b>.</p>
   <label class="f">Token<input type="password" id="syT" value="${esc(c.token||'')}" placeholder="ghp_… ou github_pat_…" autocomplete="off" style="font-family:ui-monospace,Menlo,monospace"></label>
   <p class="sm" style="margin:0">Ainda não tem? <a href="https://github.com/settings/tokens/new?scopes=gist&description=mystdy.me" target="_blank" rel="noopener">Criar token no GitHub</a> — escolha “No expiration” e clique em Generate token.</p>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Conectar</button></div>`,'',()=>syConnect({token:$('#syT').value}));setTimeout(()=>$('#syT')?.focus(),30)}
 function syHTML(){const c=syCfg();const conf=jget('mystdy-conflicts',[]);
-  if(!c)return `<section class="card"><h3>Sincronização</h3><p class="mut sm" style="margin:-6px 0 8px">Cole o mesmo token do GitHub no computador e no celular para deixar os dois sincronizados.</p><button class="btn p" data-act="syOpen">Inserir token</button></section>`;
+  if(!c)return `<section class="card"><h3>Sincronização</h3><p class="mut sm" style="margin:-6px 0 8px">Use o mesmo token no computador e no celular.</p><button class="btn p" data-act="syOpen">Inserir token</button></section>`;
   const ago=ui.syLast?Math.round((Date.now()-ui.syLast)/60000):null;
   return `<section class="card"><h3>Sincronização</h3><p class="sm" style="margin:-6px 0 8px">Ligada neste aparelho${ago!=null?` · última sincronização ${ago<1?'agora há pouco':'há '+ago+' min'}`:''}</p>
   <div class="mrow" style="justify-content:flex-start;margin:0"><button class="btn s" data-act="syNow">Sincronizar agora</button><button class="btn s" data-act="syLinkCopy" data-tip="Atalho: abrir esse link no celular já preenche o token">Copiar link para o celular</button><button class="btn s" data-act="syOpen">Trocar token</button><button class="btn s" data-act="syOff">Desconectar este aparelho</button></div>
@@ -660,7 +660,7 @@ function render(){
   renderSide();renderNext();
   {const q=$('#qa');if(q)q.innerHTML=qaHTML()}document.body.dataset.tab=ui.tab;if(ui.tab==='rotina'&&ui.sub_rot==='dia'&&on('meudia'))afterView.push(tbInit);const vk=ui.tab+'|'+(ui.sub_rot||'')+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
-  $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Dica: clique com o botão direito (no celular, toque e segure) em atividades, aulas, blocos, provas, rotinas, tarefas e dias para editar, mover ou excluir. Passe o mouse para ver detalhes; aperte ${esc(keyLabel(keyOf('help')))} para ver os atalhos.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;
+  $('#view').innerHTML=(S.prefs.tipOff?'':`<p class="tip">Botão direito (ou toque e segure) em qualquer item para mais opções.<button data-act="tipOff">Entendi</button></p>`)+V();afterView.forEach(f=>f());afterView.length=0;
   if(ui.peek&&!toolOn(ui.peek)){const n=(TOOLS.find(x=>x[0]===ui.peek)||[])[1];$('#view').insertAdjacentHTML('afterbegin',`<p class="tip peek">Você está vendo <b>${n}</b>, que está desligada. Ela some quando você sair daqui.<button data-act="toolOnAgain" data-k="${ui.peek}">Ligar de novo</button></p>`)}
 }
 const afterView=[];
@@ -683,7 +683,7 @@ function renderSide(){
   else list=da.map(g=>{const it=g.items.filter(i=>!ui.onlyProd||i.a.type==='prod');return it.length?`<div class="turn">${g.tl}</div>${it.map(i=>actBtn(d,i)).join('')}`:''}).join('')||'<p class="mut sm">Nada planejado.</p>';
   const md=metaDay(d),dd=doneDay(d);
   const tl=S.taskLog[d]||[];
-  const due=dueOn(d);const tasks=due.map(k=>{const on=tl.includes(k.id);return `<button class="act ${on?'on':''}" data-ctx="task" style="--c:var(--g)" data-act="task" data-id="${k.id}" data-date="${d}"><span class="box"></span><span>${esc(k.name)}</span><em>${k.turn?TNAME[k.turn]:''}${k.mode==='once'?(k.turn?' · ':'')+'pontual':''}</em></button>`}).join('')||(S.tasks.length?'<p class="mut sm">Nenhuma tarefa para este dia.</p>':'<p class="mut sm">Crie tarefas pontuais (um dia e turno) ou recorrentes.</p>');
+  const due=dueOn(d);const tasks=due.map(k=>{const on=tl.includes(k.id);return `<button class="act ${on?'on':''}" data-ctx="task" style="--c:var(--g)" data-act="task" data-id="${k.id}" data-date="${d}"><span class="box"></span><span>${esc(k.name)}</span><em>${k.turn?TNAME[k.turn]:''}${k.mode==='once'?(k.turn?' · ':'')+'pontual':''}</em></button>`}).join('')||(S.tasks.length?'<p class="mut sm">Nenhuma tarefa para este dia.</p>':'');
   const P={};P.tabs=ui._vtabs;P.dia=`
   <div class="card"><div class="daynav"><button class="ib" aria-label="Dia anterior" data-act="dayMv" data-n="-1">‹</button><button class="dl" data-act="dayToday" ${d!==t?`data-tip="Clique para voltar para hoje (${br(t)})" aria-label="${br(d)}: clique para voltar para hoje"`:''}>${d===t?'Hoje · ':''}${br(d)}</button><button class="ib" aria-label="Próximo dia" data-act="dayMv" data-n="1">›</button></div>
   <p class="mut sm" style="margin:6px 0 0;text-align:center">${DL[dow(d)]}${lousaFor(d)?' · '+esc(lousaFor(d).name):''}</p></div>`;
@@ -757,13 +757,13 @@ function vDia(){const d=ui.day,t=TODAY();const B=tbList(d).slice().sort((x,y)=>x
   let g='';for(let h=0;h<24;h++)g+=`<div class="tbh" style="top:${h*TBH}px"><span>${pad(h)}:00</span></div>`;
   g+=B.map(b=>{const a=act(b.a);if(!a)return'';const hgt=Math.max(14,(b.e-b.s)/60*TBH-2);return `<div class="tbb ${hgt<34?'sm':''}" data-tb="${b.id}" data-ctx="tb" style="--c:${esc(a.color)};top:${b.s/60*TBH+1}px;height:${hgt}px" title="${esc(a.name)} · ${hm(b.s)}–${hm(b.e)}${b.n?' · '+esc(b.n):''}" role="button" tabindex="0"><b>${esc(a.name)}</b><small>${hm(b.s)}–${hm(b.e)} · ${fmtM(b.e-b.s)}${b.clk?' · relógio':''}${b.n?' · '+esc(b.n):''}</small><i class="tbr" data-tbr="${b.id}" aria-hidden="true"></i></div>`}).join('');
   if(nowM>=0)g+=`<div class="tbnow" style="top:${nowM/60*TBH}px"></div>`;
-  return `<div class="hd"><div><h2>Meu dia · ${d===t?'hoje, ':''}${DL[dow(d)].toLowerCase()} ${br(d)}</h2><p class="mut sm" style="margin:4px 0 0">Arraste na linha do tempo para marcar o que você fez em cada horário (no celular, toque no horário). Cada bloco entra nas atividades do dia e na hora líquida.</p></div>
+  return `<div class="hd"><div><h2>Meu dia · ${d===t?'hoje, ':''}${DL[dow(d)].toLowerCase()} ${br(d)}</h2></div>
    <div class="sp"><button class="ib" aria-label="Dia anterior" data-act="dayMv" data-n="-1">‹</button>${d!==t?'<button class="btn s" data-act="dayToday">Hoje</button>':''}<button class="ib" aria-label="Próximo dia" data-act="dayMv" data-n="1">›</button><button class="btn p" data-act="tbAdd">+ Bloco</button></div></div>
   <div class="tbw"><div class="card tbc" id="tbc"><div class="tbg" id="tbg" data-date="${d}" style="height:${24*TBH}px">${g}</div></div>
   <aside class="card tbs"><h3>Resumo do dia</h3><div class="daysum" style="margin-top:6px"><span>Hora líquida</span><b>${fmtM(doneDay(d))} <span class="mut">/ ${fmtM(metaDay(d))}</span></b></div>
    <p class="mut sm" style="margin:2px 0 10px">${B.length?`${B.length} ${B.length===1?'bloco':'blocos'} · ${fmtM(all)} registrados na linha do tempo${tot!==all?' ('+fmtM(tot)+' de produtividade)':''}`:'Nenhum bloco ainda.'}</p>
    ${Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([id,m])=>`<div class="tbsr"><span class="dot" style="--c:${esc(act(id).color)}"></span><span>${esc(act(id).name)}</span><b>${fmtM(m)}</b></div>`).join('')}
-   <p class="mut sm" style="margin:12px 0 0">Dica: puxe a borda de baixo de um bloco para mudar o fim. O tempo registrado pelo Relógio aparece aqui sozinho.</p></aside></div>`}
+   </aside></div>`}
 function tbInit(){const g=document.getElementById('tbg'),c=document.getElementById('tbc');if(!g)return;const d=g.dataset.date;
   if(ui._tbScroll!==d){ui._tbScroll=d;const B=tbList(d);const n=new Date();const first=B.length?Math.min(...B.map(b=>b.s)):(d===TODAY()?n.getHours()*60-120:7*60);c.scrollTop=Math.max(0,first/60*TBH-24)}else c.scrollTop=ui._tbTop||c.scrollTop;
   c.addEventListener('scroll',()=>{ui._tbTop=c.scrollTop},{passive:true});
@@ -789,7 +789,7 @@ function tbInit(){const g=document.getElementById('tbg'),c=document.getElementBy
 function vRotina(){
   const w=wk(ui.day),t=TODAY(),l=lousaFor(ui.day);const mw=metaWeek(w),dw=doneWeek(w);
   const opts=`<option value="">— sem rotina —</option>`+S.lousas.map(x=>`<option value="${x.id}" ${S.assign[w]===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
-  let h=`<div class="hd"><div><h2>Semana de ${br(w)} a ${br(addD(w,6))}</h2><p class="mut sm" style="margin:4px 0 0">Tudo que é produtividade conta como hora líquida.</p></div>
+  let h=`<div class="hd"><div><h2>Semana de ${br(w)} a ${br(addD(w,6))}</h2></div>
    <div class="sp"><button class="btn s ${S.prefs.wkCompact?'on':''}" data-act="wkCompact" aria-pressed="${!!S.prefs.wkCompact}" data-tip="Esconde turnos vazios e deixa as células mais baixas">Compacta</button><button class="btn s" data-act="weekPlan">Planejar semana</button><button class="ib" aria-label="Semana anterior" data-act="wkMv" data-n="-7">‹</button><button class="ib" aria-label="Próxima semana" data-act="wkMv" data-n="7">›</button>
    <select style="width:auto" data-ch="assignWeek" data-w="${w}" aria-label="Rotina da semana">${opts}</select></div></div>
    ${gsCard()}<div class="wkbar"><div class="row"><span>Meta semanal <b>${fmtM(mw)}</b></span><span>Feito <b>${fmtM(dw)}</b></span><span>${!mw?'Sem meta definida':dw>=mw?'Meta batida':'Faltam <b>'+fmtM(mw-dw)+'</b>'}</span></div><div class="bar"><i style="width:${mw?Math.min(100,dw/mw*100):0}%"></i></div></div>`;
@@ -806,7 +806,7 @@ function vRotina(){
    if(XS.some(x=>x.length)){h+=`<div class="tl" data-tip="Registros sem turno">Avulso</div>`;XS.forEach((x,i)=>{h+=`<div class="cell">${x.map(it=>actBtn(addD(w,i),it,true)).join('')}</div>`})}}
   if(on('tasks'))h+=wkTaskRow(w);
   if(on('conteudos')&&S.prefs.wkCont!==false)h+=wkContRow(w,t);
-  return h+`</div><p class="mut sm">Clique numa atividade para marcar como feita e informar o tempo líquido.${on('conteudos')&&S.prefs.wkCont!==false?' Na linha Conteúdos, clique no dia para ver as aulas e arraste uma aula (ou o resumo do dia, para levar todas) para outro dia. Tarefas também podem ser arrastadas entre os dias. No celular, toque, segure um instante e arraste. Botão direito numa aula para mais opções.':''}</p>`}
+  return h+`</div>`}
 function wkTaskRow(w){let h=`<div class="tl">Tarefas</div>`;
   for(let i=0;i<7;i++){const d=addD(w,i);const ks=dueOn(d).slice().sort((a,b)=>TORD[a.turn||'']-TORD[b.turn||'']);
     h+=`<div class="cell wkt" data-date="${d}">${ks.map(k=>`<button class="chip tk ${taskDone(k,d)?'on':''}" draggable="true" data-tkdrag="${k.id}" data-from="${d}" style="--c:var(--g)" data-ctx="task" data-act="task" data-id="${k.id}" data-date="${d}"><span>${esc(k.name)}${k.turn||k.mode==='once'||tOrig(k,d)!==d?`<small>${k.turn?TNAME[k.turn]:''}${k.mode==='once'?(k.turn?' · ':'')+'pontual':''}${k.mode!=='once'&&tOrig(k,d)!==d?(k.turn?' · ':'')+'movida':''}</small>`:''}</span></button>`).join('')||'<span class="mut wke">—</span>'}</div>`}
@@ -824,16 +824,16 @@ function vLousasW(){const c=ui.sub_lousas==='atr'?'atr':'rot';return seg('sub_lo
 function vCalW(){const ok=on('agenda');const c=ok&&ui.sub_cal==='ev'?'ev':'cal';return (ok?seg('sub_cal',[['cal','Calendário'],['ev','Eventos e prazos']],c):'')+(c==='ev'?vAgenda():vCal())}
 function vLousas(){
   const l=S.lousas.find(x=>x.id===ui.edL);
-  let h=`<div class="hd"><div><h2>Rotinas</h2><p class="mut sm" style="margin:4px 0 0">Cada rotina vale para uma semana. Crie quantas quiser e escolha qual vale em cada semana em “Atribuir às semanas”, logo acima.</p></div></div>
+  let h=`<div class="hd"><div><h2>Rotinas</h2></div></div>
   <div class="pills" style="margin-bottom:12px">${S.lousas.map(x=>`<button class="pill ${x.id===ui.edL?'on':''}" data-ctx="lousa" data-act="edPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="pill" data-act="lNew">+ Nova rotina</button></div>`;
   if(!l)return h+`<div class="empty">Crie sua primeira rotina.</div>`;
   const pal=tp=>S.acts.filter(a=>a.type===tp).map(a=>`<span class="chip ${ui.brush===a.id?'sel':''}" draggable="true" data-drag="pal" data-ctx="pal" data-id="${a.id}" style="--c:${esc(a.color)}"><button data-act="brush" data-id="${a.id}">${esc(a.name)}</button></span>`).join('');
   h+=`<div class="card" style="margin-bottom:12px"><div class="h3row"><h3>Atividades</h3><button class="btn s" data-act="actEdit">+ Nova atividade</button></div>
    <p class="sm" style="margin:4px 0">Produtividade <span class="mut">(conta para a hora líquida)</span></p><div class="pal">${pal('prod')||'<span class="mut sm">nenhuma</span>'}</div>
    <p class="sm" style="margin:10px 0 4px">Pessoal</p><div class="pal">${pal('pes')||'<span class="mut sm">nenhuma</span>'}</div>
-   <p class="mut sm" style="margin:10px 0 0">${ui.brush?'':'Clique numa atividade e depois em todos os turnos onde ela entra. Também dá para arrastar.'}</p></div>
+   <p class="mut sm" style="margin:10px 0 0">${ui.brush?'':'Escolha uma atividade e clique nos turnos.'}</p></div>
   ${ui.brush&&act(ui.brush)?`<div class="brbar" role="status"><span class="chip sel" style="--c:${esc(act(ui.brush).color)}"><span>${esc(act(ui.brush).name)}</span></span><span class="sm">Clique ou arraste pelos turnos para colocar; clique onde já tem para tirar. Clique em <b>Manhã/Tarde/Noite</b> ou no <b>dia</b> para a linha ou a coluna inteira.</span><button class="btn s p" data-act="brushOff">Pronto</button></div>`:''}
-  <div class="hd"><h2 style="font-size:18px">${esc(l.name)}</h2><span class="mut sm">atualizada em ${brY(l.upd)}</span><span class="mut sm">· botão direito na rotina ou nas atividades para mais opções</span></div>
+  <div class="hd"><h2 style="font-size:18px">${esc(l.name)}</h2><span class="mut sm">atualizada em ${brY(l.upd)}</span></div>
   <div class="board ${ui.brush?'brush':''}" id="lboard"><div></div>${DN.map((d,i)=>`<div class="h ${ui.brush?'brh':''}" data-bcol="${i}" ${ui.brush?'role="button" tabindex="0" data-tip="Colocar ou tirar em todos os turnos de '+d+'"':''}>${d}</div>`).join('')}`;
   for(const[tk,tl]of TURNS){h+=`<div class="tl ${ui.brush?'brh':''}" data-brow="${tk}" ${ui.brush?`role="button" tabindex="0" data-tip="Colocar ou tirar em todas as ${tl.toLowerCase()}s"`:''}>${tl}</div>`;
     for(let i=0;i<7;i++){const c=i+'-'+tk;const ids=(l.grid[c]||[]).filter(id=>act(id));
@@ -859,7 +859,7 @@ function vAtribuir(){
   const t=wk(TODAY());let w=addD(t,-7*8);const rows=[];
   for(let i=0;i<40;i++){if(!ui.fut||w>=t)rows.push(w);w=addD(w,7)}
   const opts=sel=>`<option value="">—</option>`+S.lousas.map(x=>`<option value="${x.id}" ${sel===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
-  return `<div class="hd"><div><h2>Atribuir rotinas</h2><p class="mut sm" style="margin:4px 0 0">Escolha qual rotina vale em cada semana (segunda a domingo).</p></div></div>
+  return `<div class="hd"><div><h2>Atribuir rotinas</h2></div></div>
   <div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">Propagar uma rotina</h3><div class="g3">
    <label class="f">Rotina<select id="pgL">${opts(S.lousas[0]?.id)}</select></label><label class="f">De<input type="date" id="pgA" value="${t}"></label><label class="f">Até<input type="date" id="pgB" value="${addD(t,7*8)}"></label>
    <div style="display:flex;align-items:flex-end"><button class="btn p" data-act="propagar">Aplicar às semanas</button></div></div></div>
@@ -882,13 +882,13 @@ function vCal(){
   <div class="kpis"><div class="kpi"><span>Horas líquidas no mês</span><b>${fmtM(tot)}</b></div><div class="kpi"><span>Meta do mês</span><b>${fmtM(met)}</b></div>
   <div class="kpi"><span>Saldo até ontem</span><b style="color:${bal<0?'var(--r)':'var(--g)'}">${bal<0?'devendo '+fmtM(-bal):'+'+fmtM(bal)}</b></div><div class="kpi"><span>Dias com meta batida</span><b>${daysOk}/${daysM}</b></div></div>
   <div class="cal">${DN.map(d=>`<div class="h">${d}</div>`).join('')}<div class="h">Semana</div>${h}</div>
-  <p class="mut sm">Verde: meta batida · amarelo: ≥75% · vermelho: abaixo. Clique num dia para registrar na barra lateral${on('agenda')?'; botão direito num dia para adicionar um evento':''}.</p>`}
+  <p class="mut sm">Verde: meta batida · amarelo: ≥75% · vermelho: abaixo.</p>`}
 
 function provList(){let p=S.provas.slice();const q=ui.pq.toLowerCase();if(q)p=p.filter(x=>(x.nome||'').toLowerCase().includes(q));
   if(ui.pFrom)p=p.filter(x=>x.data>=ui.pFrom);if(ui.pTo)p=p.filter(x=>x.data<=ui.pTo);return p}
 function vProvas(){const PA=provaAreas();
   const p=provList();
-  let h=`<div class="hd"><div><h2>Provas</h2><p class="mut sm" style="margin:4px 0 0">Nota por grande área. Botão direito numa prova para editar, comentar ou excluir.</p></div>
+  let h=`<div class="hd"><div><h2>Provas</h2></div>
   <div class="sp"><button class="btn s" data-act="faixas">Faixas de cor</button><button class="btn p" data-act="pEdit">+ Adicionar prova</button></div></div>
   <div class="pills" style="margin-bottom:10px">${[['tabela','Tabela'],['graficos','Gráficos'],['areas','Por área']].map(([k,l])=>`<button class="pill ${ui.pv===k?'on':''}" data-act="pv" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="g3" style="margin-bottom:12px"><label class="f">Buscar<input type="text" placeholder="Nome da prova" value="${esc(ui.pq)}" data-ch="pq"></label><label class="f">De<input type="date" value="${ui.pFrom}" data-ch="pFrom"></label><label class="f">Até<input type="date" value="${ui.pTo}" data-ch="pTo"></label></div>`;
@@ -901,7 +901,7 @@ function vProvas(){const PA=provaAreas();
       ${PA.map(a=>{const r=areaCalc(x,a);return `<td class="n">${r?`<span class="sc ${pcls(r.pct)}" title="${Math.round(r.pct)}%">${r.a}/${r.t}</span>`:'<span class="mut">—</span>'}</td>`}).join('')}
       <td class="n"><span class="sc ${pcls(c.pct)}">${c.pct!=null?c.pct.toFixed(1)+'%':'—'}</span></td>
       <td class="n"><button class="btn s" data-act="pCom" data-id="${x.id}" aria-label="Comentários">💬 ${(x.coms||[]).length}</button></td></tr>`}).join('')}
-    </tbody></table></div><p class="mut sm">Passe o mouse sobre uma área para ver o %. Mostrando ${p.length} de ${S.provas.length}.</p>`}
+    </tbody></table></div><p class="mut sm">Mostrando ${p.length} de ${S.provas.length}.</p>`}
   else if(ui.pv==='graficos'){
     p.sort((a,b)=>a.data<b.data?-1:1);const labels=p.map(x=>x.nome);const C=['#2563eb','#e5484d','#db2777','#0891b2','#16a34a','#f59e0b','#7c3aed','#64748b'];
     if(p.length<2)return h+`<div class="empty">Os gráficos aparecem a partir de 2 provas.</div>`;
@@ -917,15 +917,15 @@ function vProvas(){const PA=provaAreas();
     const weak=rows.filter(r=>r.pct!=null).sort((a,b)=>a.pct-b.pct)[0];
     h+=`<div class="kpis"><div class="kpi"><span>Provas</span><b>${p.length}</b></div><div class="kpi"><span>Questões feitas</span><b>${T}</b></div><div class="kpi"><span>Acerto geral</span><b>${T?(A/T*100).toFixed(1)+'%':'—'}</b></div><div class="kpi"><span>Área para pulsar</span><b style="font-size:22px">${weak?esc(weak.a):'—'}</b></div></div>
     <div class="card">${rows.map(r=>`<div class="hrow"><b>${esc(r.a)}</b><div class="bar"><i style="width:${r.pct||0}%;background:var(--${pcls(r.pct)==='z'?'mut':pcls(r.pct)})"></i></div><span class="n" style="text-align:right">${r.pct!=null?r.pct.toFixed(1)+'%':'—'} <span class="mut sm">${r.x}/${r.t}</span></span></div>`).join('')}</div>
-    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Área</th><th class="n">Questões</th><th class="n">Acertos</th><th class="n">%</th><th class="n">Evolução</th><th class="n" data-tip="Média das últimas provas comparada com as anteriores">Tendência</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.a)}</td><td class="n">${r.t}</td><td class="n">${r.x}</td><td class="n"><span class="sc ${pcls(r.pct)}">${r.pct!=null?r.pct.toFixed(1)+'%':'—'}</span></td><td class="n">${spark(r.v)}</td><td class="n">${r.tr==null?'<span class="mut">—</span>':`<span style="color:var(--${r.tr>=1?'g':r.tr<=-1?'acc':'mut'});font-weight:700">${r.tr>0?'+':''}${r.tr.toFixed(1)} pts</span>`}</td></tr>`).join('')}</tbody></table></div><p class="mut sm">Evolução: % de acerto em cada prova, da mais antiga para a mais recente. Veja os gráficos completos em “Gráficos”.</p>`}
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Área</th><th class="n">Questões</th><th class="n">Acertos</th><th class="n">%</th><th class="n">Evolução</th><th class="n" data-tip="Média das últimas provas comparada com as anteriores">Tendência</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.a)}</td><td class="n">${r.t}</td><td class="n">${r.x}</td><td class="n"><span class="sc ${pcls(r.pct)}">${r.pct!=null?r.pct.toFixed(1)+'%':'—'}</span></td><td class="n">${spark(r.v)}</td><td class="n">${r.tr==null?'<span class="mut">—</span>':`<span style="color:var(--${r.tr>=1?'g':r.tr<=-1?'acc':'mut'});font-weight:700">${r.tr>0?'+':''}${r.tr.toFixed(1)} pts</span>`}</td></tr>`).join('')}</tbody></table></div>`}
 function spark(v){if(!v||v.length<2)return '<span class="mut">—</span>';const w=84,h=22,mx=100;const pts=v.map((y,i)=>`${(i/(v.length-1)*(w-4)+2).toFixed(1)},${(h-2-(y/mx)*(h-4)).toFixed(1)}`).join(' ');const l=v[v.length-1];return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="Evolução" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="var(--b)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${w-2}" cy="${(h-2-(l/mx)*(h-4)).toFixed(1)}" r="2.4" fill="var(--b)"/></svg>`}
   return h}
 
 function vAgenda(){const t=TODAY();const ev=S.agenda.slice().sort((a,b)=>a.data<b.data?-1:1);const fut=ev.filter(e=>e.data>=t),past=ev.filter(e=>e.data<t).reverse();
   const row=e=>{const d=Math.round((parse(e.data)-parse(t))/864e5);const dt=parse(e.data);return `<div class="ev" data-ctx="ev" data-id="${e.id}"><div class="dd">${pad(dt.getDate())}<small>${MN[dt.getMonth()].slice(0,3)} ${dt.getFullYear()}</small></div><div><b>${esc(e.titulo)}</b><br><span class="mut sm">${esc(e.tipo)}${e.nota?' · '+esc(e.nota):''}</span></div><span class="cnt" style="color:${d>=0&&d<=14?'var(--acc)':'var(--mut)'}">${d===0?'hoje':d>0?'em '+d+' dias':'há '+(-d)+' dias'}</span></div>`};
-  return `<div class="hd"><div><h2>Agenda</h2><p class="mut sm" style="margin:4px 0 0">Provas, inscrições, resultados e encontros que você não pode perder.</p></div><div class="sp"><button class="btn" data-act="icsExport" ${S.agenda.length?'':'disabled'}>Exportar para o calendário (.ics)</button><button class="btn" data-act="provPaste">Colar datas das provas</button><button class="btn p" data-act="evAdd">+ Novo evento</button></div></div>
+  return `<div class="hd"><div><h2>Agenda</h2></div><div class="sp"><button class="btn" data-act="icsExport" ${S.agenda.length?'':'disabled'}>Exportar para o calendário (.ics)</button><button class="btn" data-act="provPaste">Colar datas das provas</button><button class="btn p" data-act="evAdd">+ Novo evento</button></div></div>
   ${upProvas().length?`<div class="pcards">${upProvas().slice(0,6).map(e=>{const d=dLeft(e.data);return `<div class="card pcard ${d<=14?'soon':''}" data-ctx="ev" data-id="${e.id}"><b>${d===0?'Hoje':d}</b><span>${d===0?'':d===1?'dia':'dias'}</span><em>${esc(e.titulo)}</em><small>${brY(e.data)}${e.nota?' · '+esc(e.nota):''}</small></div>`}).join('')}</div>`:''}
-  <div class="card">${fut.length?fut.map(row).join(''):'<p class="mut">Nada agendado. Adicione as datas das suas provas (da faculdade, de residência, concursos ou outras) e das inscrições.</p>'}</div>
+  <div class="card">${fut.length?fut.map(row).join(''):'<p class="mut">Nada agendado.</p>'}</div>
   ${past.length?`<details style="margin-top:12px"><summary class="mut">Passados (${past.length})</summary><div class="card">${past.map(row).join('')}</div></details>`:''}`}
 
 
@@ -968,7 +968,7 @@ function akAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<
 function akAct(){const c=akC();return act(c.act)||S.acts.find(a=>/flash|anki|card/i.test(a.name))||null}
 function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
   const head=`<div class="h3row"><h3>Anki</h3><span>${c.ok&&dev?`<button class="ib" aria-label="Atualizar Anki" data-act="akPull" data-tip="Atualizar agora"${ui.akBusy?' disabled':''}>${ui.akBusy?'…':'↻'}</button> `:''}<button class="ib" aria-label="Configurar Anki" data-act="akCfg" data-tip="Configurar">⋯</button></span></div>`;
-  if(!L)return `<section class="card ak">${head}<p class="mut sm" style="margin:2px 0 8px">Mostre aqui os cards pendentes e o que você já fez hoje, direto do seu Anki no computador.</p>
+  if(!L)return `<section class="card ak">${head}<p class="mut sm" style="margin:2px 0 8px">Cards pendentes e feitos hoje, direto do Anki.</p>
     ${ui.akErr&&ui.akErr!=='off'?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}${ui.akErr==='off'?'<p class="akoff">Desconectado</p>':''}<button class="btn s p" style="width:100%;justify-content:center" data-act="akPull"${ui.akBusy?' disabled':''}>${ui.akBusy?'Conectando…':'Conectar ao Anki'}</button>
     <button class="btn s" style="width:100%;justify-content:center;margin-top:6px" data-act="akHelp">Como configurar</button></section>`;
   const stale=L.day!==akDayKey();const pend=stale?null:L.lrn+L.rev+(c.noNew?0:L.nw);const done=stale?0:L.done;const tot=(pend||0)+done;
@@ -984,15 +984,15 @@ function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
    ${ui.akErr&&ui.akErr!=='off'&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
    <p class="mut" style="font-size:11.5px;margin:6px 0 0">${ui.akErr==='off'&&dev?'<span class="akoff">Desconectado</span>'+(stale?'':' · '):''}${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}</p></section>`}
 function akHelpModal(){const o=location.origin&&location.origin!=='null'?location.origin:'https://iam-felps.github.io';
-  modal(`<h2>Conectar o Anki</h2><p class="mut" style="margin:0">Funciona no computador onde o Anki está instalado, com o Anki aberto. No celular aparece a última leitura feita no computador.</p>
-  <ol class="aksteps"><li><b>Instale o AnkiConnect</b> no Anki: Ferramentas › Complementos › Obter complementos, código <code>2055492159</code>. Reinicie o Anki.</li>
+  modal(`<h2>Conectar o Anki</h2><p class="mut" style="margin:0">Funciona no computador, com o Anki aberto.</p>
+  <ol class="aksteps"><li><b>Instale o AnkiConnect</b>: código <code>2055492159</code> em Ferramentas › Complementos.</li>
   <li><b>Libere este site</b>: Ferramentas › Complementos › AnkiConnect › Configurar. Na lista <code>webCorsOriginList</code>, adicione o endereço abaixo e salve. Reinicie o Anki.
    <pre class="akpre">"webCorsOriginList": [
     "http://localhost",
     "${esc(o)}"
 ]</pre><button class="btn s" data-act="akCopyO" data-v="${esc(o)}">Copiar endereço</button></li>
-  <li><b>Clique em Conectar ao Anki</b>. O navegador pode perguntar se o site pode acessar dispositivos da rede local; escolha <b>Permitir</b>.</li></ol>
-  <p class="mut sm">Se você usa uma chave de API no AnkiConnect (<code>apiKey</code>), coloque-a em ⋯ › Configurar. O Safari não permite essa conexão; use Chrome, Edge ou Firefox.</p>
+  <li><b>Clique em Conectar ao Anki</b> e permita o acesso à rede local.</li></ol>
+  <p class="mut sm">Usa <code>apiKey</code>? Coloque em ⋯ › Configurar. Não funciona no Safari.</p>
   <div class="mrow"><button class="btn" data-act="mx">Fechar</button><button class="btn p" data-act="akPullM">Conectar agora</button></div>`)}
 function akCfgModal(){const c=akC(),L=c.last,acts=S.acts.filter(a=>a.type==='prod'),cur=akAct();
   modal(`<h2>Anki</h2>
@@ -1021,7 +1021,7 @@ function qaHTML(){if(!on('links'))return'';const L=lnkList();const lk=(l,big)=>`
   return `<div class="qab">${L.slice(0,6).map(l=>lk(l)).join('')}<button class="qat ${ui.qaOpen?'on':''}" data-act="qaT" aria-expanded="${!!ui.qaOpen}" aria-label="Acesso rápido" data-tip="Acesso rápido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></button></div>
   ${ui.qaOpen?`<div class="qap" role="dialog" aria-label="Acesso rápido"><div class="h3row"><h3>Acesso rápido</h3><span class="mut sm">botão direito para editar</span></div>
    <div class="lkg">${L.map(l=>lk(l,1)).join('')}<button class="lk lkadd" data-act="lnkAdd"><b class="lki" style="background:var(--sf2);color:var(--mut)">+</b><span>Adicionar</span></button></div>
-   ${L.length?'':'<p class="mut sm" style="margin:8px 0 0">Guarde aqui os sites e programas que você abre todo dia: banco de questões, Drive, Notion…</p>'}</div>`:''}`}
+   ${L.length?'':''}</div>`:''}`}
 function linksHTML(){const L=lnkList();
   return `<section class="card lks"><div class="h3row"><h3>Acesso rápido</h3><button class="ib" aria-label="Adicionar atalho" data-act="lnkAdd" data-tip="Adicionar site ou programa">+</button></div>
   ${L.length?`<div class="lkg">${L.map(l=>`<a class="lk" href="${esc(l.url)}" ${lnkWeb(l.url)?'target="_blank" rel="noopener noreferrer"':''} data-ctx="lnk" data-id="${l.id}" data-tip="${esc(l.url)}">${lnkIcon(l)}<span>${esc(l.name)}</span></a>`).join('')}</div>`
@@ -1031,10 +1031,10 @@ function lnkModal(id,mode){const L=lnkList(),l=id?L.find(x=>x.id===id):{name:'',
   ${id?'':`<div class="seg" style="margin:0 0 4px">${[['site','Site ou link'],['prog','Programa do computador']].map(([k,v])=>`<button class="${(pg?'prog':'site')===k?'on':''}" data-act="lnkMode" data-v="${k}">${v}</button>`).join('')}</div>`}
   ${pg?`<label class="f">Nome<input id="lkN" value="${esc(l.name)}" maxlength="24" placeholder="ex.: Anki"></label>
   <label class="f">Caminho do programa (.exe)<input id="lkP" value="${esc(l.prog?.path||'')}" placeholder="C:\\Users\\voce\\AppData\\Local\\Programs\\Anki\\anki.exe" autocomplete="off" spellcheck="false"></label>
-  <p class="mut sm" style="margin:4px 0 0">Para achar o caminho: no menu Iniciar, clique com o botão direito no programa › <b>Abrir local do arquivo</b>; no arquivo do programa, botão direito › <b>Copiar como caminho</b> e cole aqui. Depois de salvar, você baixa um arquivo pequeno que avisa o Windows que o mystdy pode abrir esse programa (só no seu usuário, sem precisar de administrador).</p>`
+  <p class="mut sm" style="margin:4px 0 0">Menu Iniciar › botão direito no programa › <b>Abrir local do arquivo</b> › botão direito no arquivo › <b>Copiar como caminho</b>.</p>`
   :`<label class="f">Endereço<input id="lkU" value="${esc(l.url)}" placeholder="ex.: drive.google.com ou obsidian://open" autocomplete="off"></label>
   <label class="f">Nome<input id="lkN" value="${esc(l.name)}" maxlength="24" placeholder="ex.: Drive"></label>
-  <p class="mut sm" style="margin:4px 0 0">Sites abrem numa aba nova. Também funcionam links de apps, como <code>obsidian://</code>, <code>notion://</code>, <code>spotify:</code> ou <code>mailto:</code>. Para um programa qualquer do Windows (Anki, Word…), use <b>Programa do computador</b>.</p>`}
+  <p class="mut sm" style="margin:4px 0 0">Também aceita links de apps (<code>obsidian://</code>, <code>spotify:</code>…).</p>`}
   <div class="mrow">${id?'<button class="btn d" data-act="lnkDelM">Remover</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
     if(pg){let path=$('#lkP').value.trim().replace(/^["']+|["']+$/g,'');let n=$('#lkN').value.trim()||(path.split(/[\\/]/).pop()||'').replace(/\.(exe|bat|cmd|lnk)$/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);
       if(!/^[a-zA-Z]:\\.+\.(exe|bat|cmd|lnk)$/i.test(path)&&!/^%[A-Z_]+%\\.+\.(exe|bat|cmd|lnk)$/i.test(path)){toast('Cole o caminho completo do programa, terminando em .exe');return}if(!n){toast('Dê um nome ao atalho');return}
@@ -1050,9 +1050,9 @@ function regFile(l,remove){const k='HKEY_CURRENT_USER\\Software\\Classes\\'+l.pr
   const buf=new Uint16Array(txt.length+1);buf[0]=0xFEFF;for(let i=0;i<txt.length;i++)buf[i+1]=txt.charCodeAt(i);
   const u=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=(remove?'remover-':'abrir-')+l.prog.slug.replace(/^mystdy-/,'')+'.reg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function lnkProgSetup(l){ui._lnkP=l.id;
-  modal(`<h2>Falta um passo para abrir ${esc(l.name)}</h2><p class="mut" style="margin:0">O navegador não pode abrir programas sozinho. Este arquivo ensina o Windows a abrir <b>${esc(l.name)}</b> quando você clicar no atalho. Isso é feito uma vez por computador.</p>
-  <ol class="aksteps"><li>Clique em <b>Baixar arquivo</b> abaixo.</li><li>Abra o arquivo baixado (<code>abrir-….reg</code>) e confirme com <b>Sim</b> nas duas perguntas do Windows.</li><li>Clique no atalho no acesso rápido. Na primeira vez o navegador pergunta se pode abrir o programa: marque <b>Sempre permitir</b> e confirme.</li></ol>
-  <p class="mut sm">O arquivo só cria um atalho no seu usuário do Windows (em <code>HKEY_CURRENT_USER\\Software\\Classes\\${esc(l.prog.slug)}</code>), que abre <code>${esc(l.prog.path)}</code>. Para desfazer, use “Remover do Windows” no botão direito do atalho.</p>
+  modal(`<h2>Falta um passo para abrir ${esc(l.name)}</h2><p class="mut" style="margin:0">Este arquivo deixa o Windows abrir <b>${esc(l.name)}</b> pelo atalho. Uma vez por computador.</p>
+  <ol class="aksteps"><li>Clique em <b>Baixar arquivo</b>.</li><li>Abra o arquivo e confirme com <b>Sim</b>.</li><li>No primeiro clique no atalho, marque <b>Sempre permitir</b>.</li></ol>
+  <p class="mut sm">Para desfazer: botão direito no atalho › Remover do Windows.</p>
   <div class="mrow"><button class="btn" data-act="mx">Depois</button><button class="btn p" data-act="lnkReg">Baixar arquivo</button></div>`)}
 
 function lnkMove(id,d){const L=lnkList();const i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save('core');render()}
@@ -1073,7 +1073,7 @@ function hojeHTML(){const t=TODAY();const md=metaDay(t),dd=doneDay(t);const st=c
   <p class="mut sm" style="margin:8px 0 0">${md?(dd>=md?'Meta batida 🎉':'Faltam <b>'+fmtM(md-dd)+'</b>'):'Sem meta hoje'}${on('conteudos')?` · ${L.aulas.length} ${L.aulas.length===1?'aula':'aulas'} a ver`:''}${on('tasks')?` · ${L.tasks.length} ${L.tasks.length===1?'tarefa':'tarefas'}`:''}</p></section>`}
 /* ---------- provas: colar e contagem ---------- */
 function parseDateBR(x){x=(x||'').trim();let m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;m=x.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);if(!m)return null;let y=m[3]?+m[3]:new Date().getFullYear();if(y<100)y+=2000;const d=`${y}-${pad(+m[2])}-${pad(+m[1])}`;if(!m[3]&&d<TODAY())return `${y+1}-${pad(+m[2])}-${pad(+m[1])}`;return d}
-function provasPasteModal(){modal(`<h2>Colar datas das provas</h2><p class="mut sm" style="margin:0">Uma prova por linha: <b>Nome, data</b> (ex.: 13/12/2026). Se quiser, acrescente uma observação no fim. As provas entram na Agenda e ganham contagem regressiva no topo.</p>
+function provasPasteModal(){modal(`<h2>Colar datas das provas</h2><p class="mut sm" style="margin:0">Uma por linha: Nome, data (ex.: 13/12/2026).</p>
   <textarea id="ppL" style="min-height:160px" placeholder="USP-SP, 13/12/2026&#10;UNIFESP, 06/12/2026, 1ª fase&#10;SUS-SP, 2026-12-20&#10;ENARE, 17/01/2027"></textarea>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Adicionar provas</button></div>`,'',()=>{
     const bad=[];let n=0;$('#ppL').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{const f=l.split(/\t|,|;/).map(x=>x.trim());const di=f.findIndex((x,i)=>i>0&&parseDateBR(x));if(di<1){bad.push(l);return}
@@ -1087,7 +1087,7 @@ function weekSummary(w){const mw=metaWeek(w),dw=doneWeek(w);let ok=0,n=0;for(let
 function vRel(){const it=[];if(on('relatorio'))it.push(['sem','Semana'],['mes','Mês']);if(on('estatisticas'))it.push(['stats','Estatísticas']);let c=it.some(x=>x[0]===ui.rmode)?ui.rmode:it[0]?.[0];
   return (it.length>1?seg('rmode',it,c):'')+(c==='stats'?vStats():c==='mes'?vRelMonth():vRelWeek())}
 function vRelWeek(){const w=ui.rw;const s=weekSummary(w);const r=S.reports[w]||{};
-  return `<div class="hd"><div><h2>Relatório semanal</h2><p class="mut sm" style="margin:4px 0 0">Por escrito, toda semana: olhe para trás, registre o que foi bom, as dificuldades e as dúvidas.</p></div>
+  return `<div class="hd"><div><h2>Relatório semanal</h2></div>
   <div class="sp"><button class="ib" aria-label="Semana anterior" data-act="rwMv" data-n="-7">‹</button><b>${br(w)} – ${br(addD(w,6))}</b><button class="ib" aria-label="Próxima semana" data-act="rwMv" data-n="7">›</button></div></div>
   <div class="sum" style="margin-bottom:12px"><div>Horas líquidas: <b>${fmtM(s.dw)}</b> de ${fmtM(s.mw)} (${s.mw?Math.round(s.dw/s.mw*100):0}%)</div><div>Dias com meta batida: <b>${s.ok}/${s.n}</b></div>
   <div>Tarefas: <b>${s.tk}/${s.tt}</b></div>${(()=>{const m=[];for(let i=0;i<7;i++){const d=addD(w,i);if(S.motivos[d])m.push(DN[i]+': '+S.motivos[d].r)}return m.length?`<div>Metas não batidas: ${esc(m.join(' · '))}</div>`:''})()}<div>Provas: ${s.pv.length?s.pv.map(p=>{const c=provaCalc(p);return `<b>${esc(p.nome)}</b> ${c.pct!=null?c.pct.toFixed(1)+'%':''}`}).join(', '):'nenhuma'}</div></div>
@@ -1116,13 +1116,13 @@ function dayLogModal(d){const L=S.logs[d]||{};const TL={m:'Manhã',t:'Tarde',n:'
   const rows=Object.keys(L).map(k=>{const i=k.indexOf(':'),t=k.slice(0,i),id=k.slice(i+1),a=act(id);const bl=tbList(d).filter(b=>(b.k||tbKey(d,b))===k);
     const counts=!!(a&&a.type==='prod'&&LTURNS.includes(t));return{k,t,a,m:num(L[k]&&L[k].m),bl,counts}}).sort((x,y)=>(y.counts-x.counts)||(y.m-x.m));
   const tot=rows.filter(r=>r.counts).reduce((s,r)=>s+r.m,0);
-  modal(`<h2>O que contou em ${DL[dow(d)].toLowerCase()}, ${br(d)}</h2><p class="mut" style="margin:0">Hora líquida: <b>${fmtM(tot)}</b>. Remover aqui apaga o registro (e os blocos do Meu dia ligados a ele).</p>
+  modal(`<h2>O que contou em ${DL[dow(d)].toLowerCase()}, ${br(d)}</h2><p class="mut" style="margin:0">Hora líquida: <b>${fmtM(tot)}</b></p>
   ${rows.length?`<div style="margin-top:10px">${rows.map(r=>`<div class="lrow dlr ${r.counts?'':'mut'}"><span class="dot" style="--c:${esc(r.a?.color||'var(--mut)')}"></span><span><b>${esc(r.a?r.a.name:'Atividade excluída')}</b><br><span class="sm mut">${TL[r.t]||'Registro antigo'}${r.a&&r.a.type!=='prod'?' · pessoal (não conta)':''}${!r.a?' · não conta':''}${r.bl.length?' · '+r.bl.map(b=>hm(b.s)+'–'+hm(b.e)).join(', '):''}</span></span><b class="n">${r.a&&r.a.type==='prod'?fmtM(r.m):'✓'}</b><button class="ib" data-act="dayLogDel" data-k="${esc(r.k)}" aria-label="Remover registro" data-tip="Remover">×</button></div>`).join('')}</div>`:'<p class="mut">Nada registrado neste dia.</p>'}
   <div class="mrow">${rows.length>1?'<button class="btn d" data-act="dayLogClear">Apagar tudo do dia</button>':''}<button class="btn p" data-act="mx">Fechar</button></div>`);ui._dl=d}
 function dayLogDel(d,k){const L=S.logs[d];if(!L)return;delete L[k];if(S.tblk[d]){S.tblk[d]=S.tblk[d].filter(b=>(b.k||tbKey(d,b))!==k);if(!S.tblk[d].length)delete S.tblk[d]}if(!Object.keys(L).length)delete S.logs[d];save('logs')}
 function logAddModal(date,turn){const t=TODAY();if(!turn){if(date===t){turn=curTurn()}else turn='m'}
   const acts=S.acts.slice().sort((a,b)=>(a.type==='prod'?0:1)-(b.type==='prod'?0:1));if(!acts.length){toast('Crie uma atividade primeiro');actModal();return}
-  modal(`<h2>Registrar atividade feita</h2><p class="mut" style="margin:0">Para algo que você fez e não estava planejado na rotina. Se for de produtividade, conta na hora líquida.</p>
+  modal(`<h2>Registrar atividade feita</h2>
   <div class="g3"><label class="f">Dia<input type="date" id="laD" value="${date}" max="${t}"></label>
   <label class="f">Turno<select id="laT">${TURNS.map(([k,l])=>`<option value="${k}" ${k===turn?'selected':''}>${l}</option>`).join('')}<option value="x">Sem turno (avulso)</option></select></label></div>
   <label class="f">Atividade<select id="laA" onchange="document.getElementById('laM').hidden=this.selectedOptions[0].dataset.p!=='1'">${acts.map(a=>`<option value="${a.id}" data-p="${a.type==='prod'?1:0}">${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}</select></label>
@@ -1160,7 +1160,7 @@ function provaModal(id){const p=id?S.provas.find(x=>x.id===id):{nome:'',data:TOD
   <label class="f">Data<input type="date" id="pdt" value="${p.data}"></label><label class="f">Tipo<select id="ptp">${['Prova na íntegra','Simulado','Teste de questões'].map(o=>`<option ${o===p.tipo?'selected':''}>${o}</option>`).join('')}</select></label>
   <label class="f">Tempo (h)<input type="number" min="0" id="th" value="${Math.floor((p.tempo||0)/60)}"></label><label class="f">Tempo (min)<input type="number" min="0" max="59" id="tm" value="${(p.tempo||0)%60}"></label></div>
   <div class="h3row" style="margin-top:6px"><h3>Áreas desta prova</h3>${sets.length>1?`<select id="paSet" aria-label="Copiar áreas de outra prova" style="width:auto;max-width:55%"><option value="">Usar as áreas de…</option>${sets.map(([n,l],i)=>`<option value="${i}">${esc(n)} (${l.length})</option>`).join('')}</select>`:''}</div>
-  <p class="mut sm" style="margin:0 0 6px">Edite os nomes, remova ou adicione áreas conforme a prova. Áreas sem total ficam de fora.</p>
+  
   <div class="arow pah mut sm"><span>Área</span><span>Acertos</span><span>Questões</span><span></span></div><div id="paRows">${ar}</div>
   <button class="btn s" type="button" data-act="paAdd" style="margin-top:6px">+ Adicionar área</button>
   <label class="f">Questões erradas / temas<textarea id="per" placeholder="41 – RCIU; 53 e 57 – sangramento uterino anormal">${esc(p.erros||'')}</textarea></label>
@@ -1181,7 +1181,7 @@ function comModal(id){const p=S.provas.find(x=>x.id===id);if(!p)return;p.coms=p.
   <label class="f">Novo comentário<textarea id="ct" maxlength="1000"></textarea></label><div class="mrow"><button class="btn" data-act="mx">Fechar</button><button class="btn p" data-act="msave">Salvar comentário</button></div>`,'',()=>{
     const t=$('#ct').value.trim();if(!t)return;p.coms.push({d:brY(TODAY()),t});save('provas');comModal(id);render()})}
 function faixasModal(){const f=S.faixas;
-  modal(`<h2>Faixas de desempenho</h2><p class="mut sm" style="margin:0">Suba o sarrafo conforme você melhora. Ex.: top performer → amarelo 70%, verde 80%.</p>
+  modal(`<h2>Faixas de desempenho</h2>
   <div class="g3"><label class="f">Amarelo a partir de (%)<input type="number" id="fy" value="${f.y}"></label><label class="f">Verde a partir de (%)<input type="number" id="fg" value="${f.g}"></label></div>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{
     const y=num($('#fy').value),g=num($('#fg').value);if(!(g>y)){toast('O verde precisa ser maior que o amarelo');return}S.faixas={y,g};save('core');mclose();render()})}
@@ -1198,7 +1198,7 @@ function taskModal(id){const k=id?S.tasks.find(x=>x.id===id):{name:'',mode:'once
   <div id="tRec" ${once?'hidden':''}><div class="f">Repetir nos dias<div class="pills" style="margin-top:4px">${DN.map((d,i)=>opt('td',i,d,ds.includes(i))).join('')}</div></div>
   <div class="pills" style="margin-top:8px"><button class="btn s" data-act="tdPre" data-v="0,1,2,3,4,5,6">Todos os dias</button><button class="btn s" data-act="tdPre" data-v="0,1,2,3,4">Seg a sex</button><button class="btn s" data-act="tdPre" data-v="5,6">Fins de semana</button></div></div>
   <label class="f">Turno<select id="ttu"><option value="">Qualquer horário</option>${TURNS.map(([v,l])=>`<option value="${v}" ${k.turn===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  <p class="mut sm" style="margin:0">Com turno definido, a tarefa também aparece na grade de Semana.</p>
+  
   <div class="mrow">${id?'<button class="btn d" data-act="taskDel" data-id="'+id+'">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Criar tarefa'}</button></div>`,'',()=>{
     const n=$('#tn').value.trim();if(!n){toast('Dê um nome');return}const mode=document.querySelector('#modal input[name=tm]:checked').value;const turn=$('#ttu').value;let o;
     if(mode==='once'){const date=$('#tdt').value;if(!date){toast('Escolha o dia');return}o={name:n,mode,date,turn,days:[]}}
@@ -1206,7 +1206,7 @@ function taskModal(id){const k=id?S.tasks.find(x=>x.id===id):{name:'',mode:'once
     if(id)Object.assign(k,o);else S.tasks.push({id:uid(),...o});save('core');mclose();render()})}
 function histModal(){const t=TODAY();const start=addD(wk(t),-7*25);
   const grid=k=>{let s='';for(let d=start;d<=addD(wk(t),6);d=addD(d,1)){s+=d>t?'<i class="f"></i>':!tDue(k,d)?`<i class="off" title="${br(d)} · fora dos dias da tarefa"></i>`:`<i class="${(S.taskLog[d]||[]).includes(k.id)?'on':''}" title="${br(d)}"></i>`}return s};
-  modal(`<h2>Histórico de tarefas</h2><p class="mut sm" style="margin:0">Últimas 26 semanas · cada coluna é uma semana (seg → dom). Quadradinhos tracejados são dias em que a tarefa não se repete.</p>
+  modal(`<h2>Histórico de tarefas</h2><p class="mut sm" style="margin:0">Últimas 26 semanas.</p>
   ${S.tasks.map(k=>{const n=Object.values(S.taskLog).filter(a=>a.includes(k.id)).length;if(k.mode==='once')return `<div class="lrow"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span style="margin-inline-start:auto" class="sm">${taskDone(k,k.date)?'<b style="color:var(--g)">Feita ✓</b>':k.date<t?'<b style="color:var(--r)">Não feita</b>':'Pendente'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button></div>`;return `<div><div class="h3row"><span><b>${esc(k.name)}</b> <span class="mut sm">· ${esc(schedLabel(k))}</span></span><span><span class="mut sm">${n} ${n===1?'dia':'dias'}</span> <button class="btn s" data-act="taskRen" data-id="${k.id}">Editar</button> <button class="btn s d" data-act="taskDel" data-id="${k.id}">Excluir</button></span></div><div class="hm">${grid(k)}</div></div>`}).join('')||'<p class="mut">Nenhuma tarefa.</p>'}
   <div class="mrow"><button class="btn" data-act="mx">Fechar</button></div>`,'w')}
 
@@ -1237,13 +1237,13 @@ function allItems(){return cronData().blocks.flatMap(b=>b.items)}
 function itemById(id){const m=mcS();if(CI[id]&&!m.del[id]){const x={...CI[id],...(m.edit[id]||{})};return{t:x.t,an:AREAN[x.a]}}const fa=mcFindAdd(id);if(fa)return{t:fa.it.t,an:AREAN[fa.it.a]||''};for(const c of myList())for(const b of c.blocks)for(const i of b.items)if(i.id===id)return{t:i.t,an:(c.areas.find(a=>a.id===i.a)||{}).name||b.name};return null}
 function contToday(d){const ids=(S.plan[d]||[]).filter(id=>itemById(id));const rv=[];const lt=d===TODAY()?lateList().length:0;
   return `<section class="card"><div class="h3row"><h3>Conteúdos ${d===TODAY()?'de hoje':'do dia'}</h3><a class="btn s" href="#conteudos">Ver todos</a></div>${lt?`<button class="btn s" style="width:100%;margin-bottom:6px;border-color:var(--acc);color:var(--acc)" data-act="replan">${lt} ${lt===1?'aula atrasada':'aulas atrasadas'} · replanejar</button>`:''}
-  ${rv.length?`<div class="turn">Revisões${d===TODAY()&&rv.some(x=>x[1].due<d)?' (inclui atrasadas)':''}</div>${rv.map(x=>revRow(x,true)).join('')}${ids.length?'<div class="turn">Aulas novas</div>':''}`:''}${ids.length?ids.map(id=>{const c=itemById(id);return `<div class="crow ${S.seen[id]?'seen':''}" data-ctx="item" data-id="${esc(id)}" style="padding:6px 0;grid-template-columns:28px minmax(0,1fr)"><button class="cb" aria-label="Marcar como visto" data-act="seen" data-id="${esc(id)}"></button><div><div class="ct">${esc(c.t)}</div>${c.an?`<span class="bd">${esc(c.an)}</span>`:''}${itemLinks(id).length?`<a class="lk" href="${esc(itemLinks(id)[0])}" target="_blank" rel="noopener" data-tip="Abrir ${esc(linkHost(itemLinks(id)[0]))}">↗ abrir</a>`:''}</div></div>`}).join(''):(rv.length?'':'<p class="mut sm" style="margin:0">Nada planejado. Use “Estudar hoje” no programa.</p>')}</section>`}
+  ${rv.length?`<div class="turn">Revisões${d===TODAY()&&rv.some(x=>x[1].due<d)?' (inclui atrasadas)':''}</div>${rv.map(x=>revRow(x,true)).join('')}${ids.length?'<div class="turn">Aulas novas</div>':''}`:''}${ids.length?ids.map(id=>{const c=itemById(id);return `<div class="crow ${S.seen[id]?'seen':''}" data-ctx="item" data-id="${esc(id)}" style="padding:6px 0;grid-template-columns:28px minmax(0,1fr)"><button class="cb" aria-label="Marcar como visto" data-act="seen" data-id="${esc(id)}"></button><div><div class="ct">${esc(c.t)}</div>${c.an?`<span class="bd">${esc(c.an)}</span>`:''}${itemLinks(id).length?`<a class="lk" href="${esc(itemLinks(id)[0])}" target="_blank" rel="noopener" data-tip="Abrir ${esc(linkHost(itemLinks(id)[0]))}">↗ abrir</a>`:''}</div></div>`}).join(''):(rv.length?'':'<p class="mut sm" style="margin:0">Nada planejado.</p>')}</section>`}
 function vCont(){const t=TODAY();const D=cronData();const all=D.blocks.flatMap(b=>b.items);const tot=all.length;
   const q=norm(ui.cq||'').trim(),fa=ui.ca||'',fp=ui.cp||'',fs=ui.cs||'';const filt=!!(q||fa||fp||fs);const byArea=ui.cg!=='bloco'||!hasBlocks();const PC=own()?myC():null;const pdn=progDays(PC);
   const seenN=all.filter(c=>S.seen[c.id]).length;const today=(S.plan[t]||[]).filter(id=>itemById(id));
-  let h=`<div class="hd"><div><h2>Conteúdos</h2><p class="mut sm" style="margin:4px 0 0">${own()?esc(PC.name)+(PC.date?` · prova em ${br(PC.date)} (${pdn>1?'faltam '+pdn+' dias':pdn===1?'amanhã':pdn===0?'hoje':'já passou'})`:'')+'. Organize por áreas e temas; blocos são opcionais.':''} Marque o que já viu e use “Estudar hoje” para planejar o dia. Botão direito numa aula ou bloco para editar, mover ou excluir.</p></div></div>
+  let h=`<div class="hd"><div><h2>Conteúdos</h2><p class="mut sm" style="margin:4px 0 0">${own()?esc(PC.name)+(PC.date?` · prova em ${br(PC.date)} (${pdn>1?'faltam '+pdn+' dias':pdn===1?'amanhã':pdn===0?'hoje':'já passou'})`:''):''}</p></div></div>
   <div class="pills" style="margin-bottom:12px">${myList().map(c=>`<button class="pill ${own()&&myC().id===c.id?'on':''}" data-ctx="cron" data-id="${esc(c.id)}" data-act="cronMode" data-v="${esc(c.id)}" data-tip="${esc(c.name)}${c.date?' · prova em '+br(c.date):''} — clique duas vezes para editar">${esc(c.name)}</button>`).join('')}<button class="pill" data-act="cronNew">+ Novo programa</button></div>${(()=>{const n=lateList().length;return `<div class="mrow" style="justify-content:flex-start;margin:-2px 0 12px"><button class="btn s" data-act="weekPlan">Planejar semana</button>${n?`<button class="btn s" data-act="replan" style="border-color:var(--acc);color:var(--acc)">Replanejar atrasadas (${n})</button>`:''}</div>`})()}`;
-  if(own()&&!all.length&&!PC.areas.length)return h+`<div class="empty">Seu programa ainda está vazio.<br>Crie as áreas (ex.: Cirurgia Geral, Trauma) e adicione os temas que vão cair. Se quiser, agrupe em blocos depois.
+  if(own()&&!all.length&&!PC.areas.length)return h+`<div class="empty">Programa vazio.
     <div class="mrow" style="justify-content:center;margin-top:12px"><button class="btn p" data-act="areasEdit">+ Áreas</button><button class="btn" data-act="itemEdit">+ Conteúdo</button><button class="btn" data-act="importList">Colar lista de temas</button><button class="btn" data-act="progEdit" data-id="${esc(PC.id)}">Nome e data da prova</button></div></div>`;
   h+=`<div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" aria-label="Buscar conteúdos" placeholder="Buscar aula, área ou bloco…" value="${esc(ui.cq||'')}" data-ch="cq"><kbd>${esc(keyLabel(keyOf('search')))}</kbd></div>`;
   h+=`<div class="wkbar"><div class="row"><span>Visto <b>${seenN}</b> de ${tot}</span><span><b>${tot?Math.round(seenN/tot*100):0}%</b> do programa</span><span>Hoje: <b>${today.length}</b> ${today.length===1?'conteúdo':'conteúdos'}</span></div><div class="bar"><i style="width:${tot?seenN/tot*100:0}%"></i></div></div>`;
@@ -1285,7 +1285,7 @@ function countdownCard(all){const dt=progDate();if(!dt)return '';
   <div class="cda">${pend.length&&days.length&&dl>=0?`<button class="btn s p" data-act="cdPlan" data-tip="Planeja as aulas pendentes ainda não planejadas, em ordem, até a véspera da prova">Distribuir até a prova</button>`:''}<button class="btn s" data-act="progEdit" data-id="${esc(myC().id)}">Mudar data</button></div></div>`}
 function progModal(id){
   const c=id?myList().find(x=>x.id===id):null;if(id&&!c)return;
-  modal(`<h2>${c?'Editar programa':'Novo programa'}</h2><p class="mut sm" style="margin:0">Um programa reúne os temas que você quer estudar: pode ser para uma prova da faculdade ou para a preparação da residência. Organize por áreas; blocos são opcionais.</p>
+  modal(`<h2>${c?'Editar programa':'Novo programa'}</h2>
   <label class="f">Nome<input type="text" id="pgN" maxlength="60" value="${esc(c?c.name:'')}" placeholder="ex.: P1 de Cirurgia Geral ou Programa Residência"></label>
   <label class="f">Data da prova <span class="mut" style="font-weight:500">(opcional)</span><input type="date" id="pgD" value="${esc(c?.date||'')}"></label>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${c?'Salvar':'Criar programa'}</button></div>`,'',()=>{
@@ -1308,7 +1308,7 @@ function itemModal(bid,id,area){const D=cronData();if(!own()&&!D.blocks.length){
   <label class="f">Bloco${own()?' <span class="mut" style="font-weight:500">(opcional)</span>':''}<select id="ib">${own()?`<option value="${NB}" ${cb===NB?'selected':''}>— Sem bloco —</option>`:''}${BL.map(b=>`<option value="${esc(b.id)}" ${String(b.id)===cb?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
   <label class="f">Prioridade<select id="ip"><option value="">—</option>${Object.entries(PRIN).map(([k,v])=>`<option value="${k}" ${k===it.p?'selected':''}>${v}</option>`).join('')}</select></label></div>
   <label class="f">Links e materiais <span class="mut" style="font-weight:500">(opcional, um por linha: videoaula, PDF, resumo…)</span><textarea id="il" style="min-height:64px" placeholder="https://…">${esc((cur?.links||[]).join('\n'))}</textarea></label>
-  ${own()&&!Object.keys(D.am).length?'<p class="mut sm" style="margin:0">Dica: crie as áreas do programa no botão “Áreas” (ex.: Cirurgia Geral, Trauma).</p>':''}
+  ${own()&&!Object.keys(D.am).length?'':''}
   <div class="mrow">${id?'<button class="btn d" data-act="itemDel" data-id="'+esc(id)+'">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${id?'Salvar':'Adicionar'}</button></div>`,'',()=>{
     const t=$('#it').value.trim();if(!t){toast('Escreva o tema');return}const nb=$('#ib').value;const o={t,a:$('#ia').value,p:$('#ip').value,links:($('#il')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/^[a-z]+:\/\//i.test(x)?x:'https://'+x).slice(0,8)};
     if(own()){const c=myC();const B=nb===NB?nbBlock(c):c.blocks.find(b=>String(b.id)===nb);const f=id?findItem(id):null;
@@ -1361,10 +1361,10 @@ function aiModal(){modal(`<h2>Montar a lista com IA</h2>
   <li><b>Copie o prompt abaixo</b> e cole em qualquer IA (Claude, ChatGPT, Gemini…). No final, onde está “[cole aqui o programa completo]”, cole o seu programa.</li>
   <li><b>Copie a resposta da IA</b> e cole em “Colar lista de temas”. Cada linha vira um tema, com área e prioridade, e as linhas “Bloco:” separam os blocos.</li></ol>
   <label class="f">Prompt<textarea id="aiP" readonly style="min-height:260px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(AIPROMPT)}</textarea></label>
-  <p class="mut sm" style="margin:0">Dica: confira a lista antes de importar. Se a IA juntar ou pular temas, peça para ela refazer seguindo as regras.</p>
+  
   <div class="mrow"><button class="btn" data-act="aiBack">Voltar para colar a lista</button><button class="btn p" data-act="aiCopy">Copiar prompt</button></div>`,'w')}
 function importModal(){const c=myC();
-  modal(`<h2>Colar lista de temas</h2><p class="mut sm" style="margin:0">Um tema por linha, no formato <b>Área, Tema, Prioridade</b>. A área e a prioridade são opcionais: tudo antes da primeira vírgula vira a área (criada se não existir), e a prioridade vai no fim (Muito alta, Alta, Média, Baixa ou Bônus). Para separar em blocos, escreva uma linha <b>Bloco: Nome</b> (com data opcional: <b>Bloco: Semana 1, 04/01/2027</b>) antes dos temas dele; o bloco é criado se não existir. Colunas copiadas de uma planilha (Área, Tema, Prioridade ou Bloco, Área, Tema, Prioridade) também funcionam.</p>
+  modal(`<h2>Colar lista de temas</h2><p class="mut sm" style="margin:0"><b>Área, Tema, Prioridade</b> por linha (área e prioridade opcionais). <b>Bloco: Nome, 04/01/2027</b> abre um bloco.</p>
   <div class="g3"><label class="f">Área padrão<select id="ma"><option value="">Sem área</option>${c.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label>
   <label class="f">Bloco padrão<select id="mb" onchange="document.getElementById('mnw').hidden=this.value!=='__new'"><option value="${NB}">— Sem bloco —</option>${c.blocks.filter(b=>b.id!==NB).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}<option value="__new">Novo bloco…</option></select></label>
   <label class="f">Prioridade padrão<select id="mp"><option value="">—</option>${Object.entries(PRIN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
@@ -1411,36 +1411,36 @@ function vConfig(){
   const ov=Object.entries(S.metaOv||{}).sort((a,b)=>a[0]<b[0]?-1:1);
   const SEC={geral:`
   <section class="card"><h3>Aparência</h3>
-   <div class="srow" style="grid-template-columns:minmax(0,1fr)"><div><b>Tema</b><span>As cores do app inteiro.</span></div>
+   <div class="srow" style="grid-template-columns:minmax(0,1fr)"><div><b>Tema</b><span></span></div>
    <div class="thg">${Object.entries(ALLTH).map(([k,[n,m,c]])=>`<button class="thb ${curTheme()===k?'on':''}" data-act="theme" data-v="${k}" aria-pressed="${curTheme()===k}"><i aria-hidden="true">${c.map(x=>`<u style="background:${x}"></u>`).join('')}</i>${n}<span class="mut" style="font-weight:500;font-size:11.5px">${m==='d'?'escuro':'claro'}</span></button>`).join('')}</div></div>
-   ${srow('Posição das abas','Onde ficam os botões das seções do app.',`<div class="pills" id="tpos">${[['side','Barra lateral'],['top','Topo']].map(([k,v])=>`<button class="pill ${(S.prefs.tabsPos||'side')===k?'on':''}" data-act="tabsPos" data-v="${k}">${v}</button>`).join('')}</div>`)}
-   ${srow('Resumo do dia ao abrir','Mostra uma vez por dia o que está planejado.',`<label class="tg2"><input type="checkbox" data-ch="briefOn" ${S.prefs.briefOff===false?'checked':''} aria-label="Mostrar o resumo do dia ao abrir"><i></i></label>`)}
-   ${srow('Primeiros passos','O guia de início em Semana.',`<label class="tg2"><input type="checkbox" data-ch="gsOn" ${S.prefs.gsOff?'':'checked'} aria-label="Mostrar os primeiros passos"><i></i></label>`)}
-   ${srow('Dica de uso no topo','A faixa que explica o botão direito e os atalhos.',`<label class="tg2"><input type="checkbox" data-ch="tipOn" ${S.prefs.tipOff?'':'checked'} aria-label="Mostrar a dica de uso"><i></i></label>`)}</section>
+   ${srow('Posição das abas','',`<div class="pills" id="tpos">${[['side','Barra lateral'],['top','Topo']].map(([k,v])=>`<button class="pill ${(S.prefs.tabsPos||'side')===k?'on':''}" data-act="tabsPos" data-v="${k}">${v}</button>`).join('')}</div>`)}
+   ${srow('Resumo do dia ao abrir','',`<label class="tg2"><input type="checkbox" data-ch="briefOn" ${S.prefs.briefOff===false?'checked':''} aria-label="Mostrar o resumo do dia ao abrir"><i></i></label>`)}
+   ${srow('Primeiros passos','',`<label class="tg2"><input type="checkbox" data-ch="gsOn" ${S.prefs.gsOff?'':'checked'} aria-label="Mostrar os primeiros passos"><i></i></label>`)}
+   ${srow('Dica de uso no topo','',`<label class="tg2"><input type="checkbox" data-ch="tipOn" ${S.prefs.tipOff?'':'checked'} aria-label="Mostrar a dica de uso"><i></i></label>`)}</section>
   <section class="card"><h3>Personalização</h3>
-   ${srow('Cor de destaque','Botões, seleções e barras. “Do tema” usa a cor do tema escolhido.',`<div class="accs"><button class="th ${S.prefs.accent?'':'on'}" data-act="accent" data-v="" aria-label="Cor do tema" data-tip="Cor do tema"></button>${ACCENTS.map(c=>`<button class="${S.prefs.accent===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="${S.prefs.accent&&!ACCENTS.includes(S.prefs.accent)?'on':''}" data-tip="Escolher outra cor"><input type="color" data-ch="accentC" value="${S.prefs.accent||'#2563eb'}" aria-label="Escolher outra cor"></label></div>`)}
+   ${srow('Cor de destaque','',`<div class="accs"><button class="th ${S.prefs.accent?'':'on'}" data-act="accent" data-v="" aria-label="Cor do tema" data-tip="Cor do tema"></button>${ACCENTS.map(c=>`<button class="${S.prefs.accent===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="Cor ${c}"></button>`).join('')}<label class="${S.prefs.accent&&!ACCENTS.includes(S.prefs.accent)?'on':''}" data-tip="Escolher outra cor"><input type="color" data-ch="accentC" value="${S.prefs.accent||'#2563eb'}" aria-label="Escolher outra cor"></label></div>`)}
    ${srow('Fonte','',`<select data-ch="font" style="width:auto">${Object.entries(FONTS).map(([k,[n]])=>`<option value="${k}" ${(S.prefs.font||'jak')===k?'selected':''}>${n}</option>`).join('')}</select>`)}
-   ${srow('Tamanho da interface','Aumenta ou diminui tudo: texto, botões e espaços.',`<div class="pills">${[90,100,110,120].map(z=>`<button class="pill ${(S.prefs.zoom||100)===z?'on':''}" data-act="zoom" data-v="${z}">${z}%</button>`).join('')}</div>`)}
+   ${srow('Tamanho da interface','',`<div class="pills">${[90,100,110,120].map(z=>`<button class="pill ${(S.prefs.zoom||100)===z?'on':''}" data-act="zoom" data-v="${z}">${z}%</button>`).join('')}</div>`)}
    ${srow('Cantos','',`<div class="pills">${[['','Arredondados'],['sq','Retos']].map(([k,v])=>`<button class="pill ${(S.prefs.corners||'')===k?'on':''}" data-act="corners" data-v="${k}">${v}</button>`).join('')}</div>`)}
-   ${srow('Layout compacto','Menos espaço entre os itens, para ver mais coisas na tela.',`<label class="tg2"><input type="checkbox" data-ch="dense" ${S.prefs.dense?'checked':''} aria-label="Layout compacto"><i></i></label>`)}
-   ${srow('Animações','Transições suaves ao trocar de aba, abrir janelas e clicar.',`<label class="tg2"><input type="checkbox" data-ch="anim" ${S.prefs.noAnim?'':'checked'} aria-label="Animações"><i></i></label>`)}
-   ${srow('Horário dos turnos','Quando começa a tarde e a noite. Usado no Relógio, no Meu dia e no widget Agora.',`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="sw" style="gap:6px">Tarde às<input type="number" min="9" max="16" value="${turnT()}" data-ch="tT" style="width:64px"></label><label class="sw" style="gap:6px">Noite às<input type="number" min="15" max="22" value="${turnN()}" data-ch="tN" style="width:64px"></label><span class="mut sm">h</span></div>`)}
+   ${srow('Layout compacto','',`<label class="tg2"><input type="checkbox" data-ch="dense" ${S.prefs.dense?'checked':''} aria-label="Layout compacto"><i></i></label>`)}
+   ${srow('Animações','',`<label class="tg2"><input type="checkbox" data-ch="anim" ${S.prefs.noAnim?'':'checked'} aria-label="Animações"><i></i></label>`)}
+   ${srow('Horário dos turnos','',`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="sw" style="gap:6px">Tarde às<input type="number" min="9" max="16" value="${turnT()}" data-ch="tT" style="width:64px"></label><label class="sw" style="gap:6px">Noite às<input type="number" min="15" max="22" value="${turnN()}" data-ch="tN" style="width:64px"></label><span class="mut sm">h</span></div>`)}
    <div class="mrow" style="justify-content:flex-start;margin-top:4px"><button class="btn s" data-act="lookReset">Restaurar aparência padrão</button></div></section>
   <section class="card"><h3>Sons</h3>
    ${srow('Sons ao concluir e abrir','',`<label class="tg2"><input type="checkbox" data-ch="sound" ${S.prefs.sound!==false?'checked':''} aria-label="Tocar sons"><i></i></label>`)}
    ${S.prefs.sound===false?'':srow('Som em cada clique','Um toque discreto a cada botão.',`<label class="tg2"><input type="checkbox" data-ch="clickSnd" ${S.prefs.clickSnd!==false?'checked':''} aria-label="Som em cada clique"><i></i></label>`)+srow('Volume','',`<input type="range" min="10" max="100" step="5" value="${S.prefs.vol??60}" data-ch="vol" style="width:160px;accent-color:var(--b)" aria-label="Volume dos sons">`)}</section>`,
   layout:`
-  <section class="card"><h3>Ferramentas</h3><p class="mut sm" style="margin:-6px 0 4px">Desligue o que você não usa; os dados ficam guardados. Uma ferramenta desligada ainda pode ser aberta pelo botão direito nas abas.</p>
+  <section class="card"><h3>Ferramentas</h3><p class="mut sm" style="margin:-6px 0 4px">Os dados ficam guardados. Desligadas abrem pelo botão direito nas abas.</p>
    ${TOOLS.map(([k,v])=>srow(v,TDESC[k]||'',`${!toolOn(k)&&TPEEK[k]?`<button class="btn s" data-act="toolPeek" data-k="${k}" style="margin-inline-end:8px">Abrir</button>`:''}<label class="tg2"><input type="checkbox" data-ch="tool" data-k="${k}" ${toolOn(k)?'checked':''} aria-label="${esc(v)}"><i></i></label>`)).join('')}
-   ${srow('Conteúdos na Semana','Linha com as aulas planejadas para cada dia.',`<label class="tg2" style="${toolOn('conteudos')?'':'opacity:.5'}"><input type="checkbox" data-ch="wkCont" ${S.prefs.wkCont!==false?'checked':''} ${toolOn('conteudos')?'':'disabled'} aria-label="Conteúdos na Semana"><i></i></label>`)}</section>
-  <section class="card"><h3>Barra lateral</h3><p class="mut sm" style="margin:-6px 0 8px">Escolha o que aparece e arraste para mudar a ordem. Também dá para arrastar os widgets direto na barra lateral (pela alça no topo de cada um) e escondê-los pelo botão direito.</p>
+   ${srow('Conteúdos na Semana','',`<label class="tg2" style="${toolOn('conteudos')?'':'opacity:.5'}"><input type="checkbox" data-ch="wkCont" ${S.prefs.wkCont!==false?'checked':''} ${toolOn('conteudos')?'':'disabled'} aria-label="Conteúdos na Semana"><i></i></label>`)}</section>
+  <section class="card"><h3>Barra lateral</h3><p class="mut sm" style="margin:-6px 0 8px">Arraste para reordenar.</p>
    <div id="swlist">${sideCfgHTML()}</div><button class="btn s" style="margin-top:8px" data-act="sideReset">Restaurar padrão</button></section>`,
   metas:`
   <section class="card"><h3>Meta de horas do dia</h3>
    ${l?`<label class="f" style="max-width:320px">Rotina<select data-ch="cfgL">${S.lousas.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
    <div class="g3" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))">${DN.map((d,i)=>`<label class="f">${d} (h)<input type="number" min="0" step="0.5" value="${l.metaDia[i]||0}" data-ch="cfgMeta" data-d="${i}" ${l.porTurno?'disabled':''}></label>`).join('')}</div>
    <p class="sm" style="margin:8px 0 0"><b>Total semanal: ${fmtM(l.metaDia.reduce((a,b)=>a+num(b),0)*60)}</b>${l.porTurno?' · <span class="mut">esta rotina usa meta por turno; edite em Rotinas</span>':''}</p>`:'<p class="mut">Crie uma rotina primeiro.</p>'}
-   <h3 style="margin:16px 0 6px">Metas de dias específicos</h3><p class="mut sm" style="margin:0 0 8px">Para um plantão, prova ou dia de folga, sem mexer na rotina.</p>
+   <h3 style="margin:16px 0 6px">Metas de dias específicos</h3>
    <div class="g3"><label class="f">Data<input type="date" id="ovD" value="${TODAY()}"></label><label class="f">Meta (h)<input type="number" min="0" step="0.5" id="ovH" value="4"></label><div style="display:flex;align-items:flex-end"><button class="btn p" data-act="ovAdd">Definir</button></div></div>
    ${ov.length?ov.map(([d,h])=>`<div class="lrow"><span>${DL[dow(d)]}, ${brY(d)}</span><b style="margin-inline-start:auto">${fmtM(num(h)*60)}</b><button class="ib" aria-label="Remover" data-act="ovDel" data-d="${d}">×</button></div>`).join(''):''}</section>`,
   ativ:`
@@ -1458,14 +1458,14 @@ function vConfig(){
    <div class="g3" style="margin-top:10px"><label class="f">Amarelo a partir de (%)<input type="number" value="${S.faixas.y}" data-ch="faixa" data-k="y"></label><label class="f">Verde a partir de (%)<input type="number" value="${S.faixas.g}" data-ch="faixa" data-k="g"></label></div></section>`,
   dados:`
   ${syHTML()}
-  <section class="card"><h3>Backup</h3><p class="mut sm" style="margin:-6px 0 8px">Copie o JSON para guardar. Para restaurar, cole um backup e clique em Restaurar.</p>
+  <section class="card"><h3>Backup</h3>
    <textarea id="bk" style="min-height:110px;font-size:12px" placeholder="Cole aqui um backup para restaurar"></textarea>
    <div class="mrow" style="justify-content:flex-start;margin-top:8px"><button class="btn s" data-act="bkCopy">Copiar backup</button><button class="btn s" data-act="bkLoad">Restaurar do texto</button></div>${abkHTML()}</section>`,
   atalhos:keysSection()};
   const cur=SEC[ui.cfgTab]?ui.cfgTab:'geral';const C=CFGT.find(x=>x[0]===cur);
   return `<div class="hd"><div><h2>Configurações</h2><p class="mut sm" style="margin:4px 0 0">Tudo salva automaticamente.</p></div></div>
   <div class="cfgw"><nav class="cfgn" aria-label="Seções das configurações">${CFGT.map(([k,n,d])=>`<button class="${k===cur?'on':''}" data-act="cfgTab" data-v="${k}" aria-current="${k===cur?'page':'false'}"><b>${n}</b><span>${d}</span></button>`).join('')}</nav>
-  <div class="cfg"><p class="cfgd">${C[2]}</p>${SEC[cur]}</div></div>`}
+  <div class="cfg">${SEC[cur]}</div></div>`}
 const CFGT=[['geral','Geral','Tema, abas, sons e o que aparece ao abrir'],['layout','Barra lateral e ferramentas','O que aparece e em que ordem'],['metas','Metas de horas','Meta por dia da semana e dias específicos'],['ativ','Atividades e tarefas','O que você faz e o que precisa lembrar'],['estudo','Conteúdos e provas','Programas, importar e exportar, faixas de nota'],['dados','Sincronização e backup','Usar no computador e no celular, guardar cópias'],['atalhos','Atalhos do teclado','Teclas para cada ação']];
 const srow=(t,h,c)=>`<div class="srow"><div><b>${t}</b>${h?`<span>${h}</span>`:''}</div><div class="sc">${c}</div></div>`;
 function metaModal(){const d=ui.day,l=lousaFor(d),cur=metaDay(d)/60;
@@ -1591,9 +1591,9 @@ const KACT={
   palette:()=>palOpen(),undo:()=>undo(),meta:()=>metaModal(),theme:()=>{S.prefs.theme=isDark()?'light':'dark';save('core');render();toast(isDark()?'Modo escuro':'Modo claro')},help:()=>helpModal()};
 function wkMove(n){if(ui.tab==='calendario'){A.mMv({dataset:{n}})}else if(ui.tab==='relatorio'){ui.rw=addD(ui.rw,7*n);render()}else{ui.day=addD(ui.day,7*n);render()}}
 function helpModal(){modal(`<h2>Atalhos do teclado</h2>${KEYDEF.filter(k=>keyOf(k[0])).map(([k,l])=>`<div class="krow"><span>${l}</span><kbd>${esc(keyLabel(keyOf(k)))}</kbd><span></span></div>`).join('')}
-  <p class="mut sm" style="margin:0">Botão direito em qualquer item abre mais opções. Altere os atalhos em Configurações.</p><div class="mrow"><button class="btn" data-act="goKeys">Editar atalhos</button><button class="btn p" data-act="mx">Fechar</button></div>`,'w')}
+  <div class="mrow"><button class="btn" data-act="goKeys">Editar atalhos</button><button class="btn p" data-act="mx">Fechar</button></div>`,'w')}
 function keysSection(){return `<section class="card" id="atalhos"><div class="h3row"><h3 style="margin:0">Atalhos do teclado</h3><button class="btn s" data-act="keysReset">Restaurar padrões</button></div>
-  <p class="mut sm" style="margin:0 0 8px">Clique em “Alterar” e pressione a nova tecla ou combinação. Backspace desativa o atalho; Esc cancela.</p>
+  <p class="mut sm" style="margin:0 0 8px">Backspace desativa; Esc cancela.</p>
   ${KEYDEF.map(([k,l])=>`<div class="krow ${ui.rec===k?'rec':''}"><span>${l}</span><kbd>${ui.rec===k?'pressione…':esc(keyLabel(keyOf(k)))}</kbd><button class="btn s" data-act="keyRec" data-k="${k}">${ui.rec===k?'Cancelar':'Alterar'}</button></div>`).join('')}</section>`}
 document.addEventListener('keydown',e=>{
   if(ui.rec){if(['Shift','Control','Alt','Meta'].includes(e.key))return;e.preventDefault();e.stopPropagation();const k=ui.rec;ui.rec=null;
@@ -1686,7 +1686,7 @@ function vErros(){const q=norm(ui.eq||''),fa=ui.ea||'',fs=ui.es||'ativos';
   let L=S.erros.filter(e=>(!q||norm(e.tema+' '+e.txt).includes(q))&&(!fa||e.area===fa)&&(fs==='todos'||(fs==='dom'?e.dom:!e.dom)));
   const act=S.erros.filter(e=>!e.dom),dom=S.erros.length-act.length;const pv=id=>S.provas.find(p=>p.id===id);
   const byA={};act.forEach(e=>{byA[e.area||'Sem área']=(byA[e.area||'Sem área']||0)+1});
-  return `<div class="hd"><div><h2>Caderno de erros</h2><p class="mut sm" style="margin:4px 0 0">Anote só o essencial: o tema e a resposta certa. Revise com frequência; acerte 3 vezes seguidas e o erro vira dominado.</p></div>
+  return `<div class="hd"><div><h2>Caderno de erros</h2></div>
   <div class="sp"><button class="btn" data-act="erroRev" ${act.length?'':'disabled'}>Revisar agora (${Math.min(15,act.length)})</button><button class="btn p" data-act="erroNew">+ Novo erro</button></div></div>
   <div class="kpis"><div class="kpi"><span>Erros ativos</span><b>${act.length}</b></div><div class="kpi"><span>Dominados</span><b>${dom}</b></div><div class="kpi"><span>Área com mais erros</span><b style="font-size:20px">${esc(Object.entries(byA).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—')}</b></div><div class="kpi"><span>Não revisados há 7+ dias</span><b>${act.filter(e=>!e.ult||e.ult<addD(TODAY(),-7)).length}</b></div></div>
   <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" aria-label="Buscar no caderno" placeholder="Buscar tema ou resposta…" value="${esc(ui.eq||'')}" data-ch="eq"></div>
@@ -1694,7 +1694,7 @@ function vErros(){const q=norm(ui.eq||''),fa=ui.ea||'',fs=ui.es||'ativos';
   <label class="f">Status<select data-ch="es">${[['ativos','Ativos'],['dom','Dominados'],['todos','Todos']].map(([k,v])=>`<option value="${k}" ${fs===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
   ${L.length?L.map(e=>`<div class="card erro ${e.dom?'dom':''}" data-ctx="erro" data-id="${e.id}" style="margin-bottom:8px"><div class="h3row" style="margin:0"><b>${esc(e.tema||'Sem título')}</b>${e.dom?'<span class="bd B" style="background:var(--gs);color:var(--g)">dominado</span>':''}</div>
     <p style="margin:6px 0;white-space:pre-wrap">${esc(e.txt)}</p><div>${e.area?`<span class="bd">${esc(e.area)}</span>`:''}${e.prova&&pv(e.prova)?`<span class="bd">${esc(pv(e.prova).nome)}</span>`:''}${e.item&&itemById(e.item)?`<span class="bd">aula: ${esc(itemById(e.item).t)}</span>`:''}<span class="mut sm">anotado em ${br(e.criado)} · revisado ${e.revs}x${e.ult?' · último '+br(e.ult):''}</span></div></div>`).join('')
-  :`<div class="empty">${S.erros.length?'Nada com esses filtros.':'Seu caderno está vazio. Adicione erros aqui, pelo botão direito numa prova ou numa aula.'}</div>`}`}
+  :`<div class="empty">${S.erros.length?'Nada com esses filtros.':'Caderno vazio. Adicione pelo botão direito numa prova ou aula.'}</div>`}`}
 let erq=[];function erroRevStart(){erq=S.erros.filter(e=>!e.dom).sort((a,b)=>(a.ult||'')<(b.ult||'')?-1:1).slice(0,15).map(e=>e.id);ui._er={i:0,show:false,ok:0};erroRevShow()}
 function erroRevShow(){const st=ui._er;const e=S.erros.find(x=>x.id===erq[st.i]);
   if(!e){mclose();snd('win');toast(`Revisão do caderno concluída: ${st.ok} de ${erq.length} acertos`);render();return}
@@ -1713,7 +1713,7 @@ function noteModal(id){const c=itemById(id);if(!c)return;const n=S.notes[id]||{t
 const MOTIVOS=['Plantão / internato','Cansaço','Imprevisto','Saúde','Descanso planejado','Procrastinação','Outro'];
 function motivoCard(d){const md=metaDay(d),dd=doneDay(d);if(!(d<TODAY()&&md>0&&dd<md))return'';const m=S.motivos[d];
   return `<section class="card"><h3 style="margin-bottom:6px">Meta não batida — o que aconteceu?</h3><div class="pills">${MOTIVOS.map(x=>`<button class="pill ${m?.r===x?'on':''}" data-act="motivo" data-d="${d}" data-v="${esc(x)}">${x}</button>`).join('')}</div>
-  <p class="mut sm" style="margin:6px 0 0">Ajuda a enxergar padrões no relatório e nas estatísticas.</p></section>`}
+  </section>`}
 
 /* ---------- sequências, marcos, mapa ---------- */
 function streaks(){const t=TODAY();let cur=0;for(let i=0;i<730;i++){const d=addD(t,-i);const m=metaDay(d);if(!m)continue;if(doneDay(d)>=m)cur++;else if(i===0)continue;else break}
@@ -1810,7 +1810,7 @@ function importCSV(txt){const rows=parseCSV(txt);if(!rows.length){toast('CSV vaz
   rows.forEach(r=>{const[bn,an,t,p,v]=r;if(!t)return;let b=bm[bn||'Bloco 1'];if(!b){b={id:'b'+uid(),name:bn||'Bloco 1',items:[]};bm[bn||'Bloco 1']=b;c.blocks.push(b)}
     let a='';if(an){a=am[an];if(!a){a='a'+uid();am[an]=a;c.areas.push({id:a,name:an})}}const id='c'+uid();b.items.push({id,t,a,p:PRIRev[norm(p||'')]||''});if(v)setSeen(id,true)});
   S.cronMode=c.id;ui.openB=null;save('conteudos');mclose();location.hash='conteudos';render();toast(`Importado como ${c.name}: ${rows.length} temas`)}
-function csvModal(){modal(`<h2>Importar programa (CSV)</h2><p class="mut sm" style="margin:0">Colunas: Bloco; Área; Tema; Prioridade; Visto em (as duas últimas são opcionais). Aceita ponto e vírgula ou vírgula. O resultado vira um novo programa próprio.</p>
+function csvModal(){modal(`<h2>Importar programa (CSV)</h2><p class="mut sm" style="margin:0">Colunas: Bloco; Área; Tema; Prioridade; Visto em.</p>
   <input type="file" accept=".csv,text/csv,text/plain" data-ch="csvFile"><textarea id="csvt" style="min-height:180px;font-size:13px" placeholder="Bloco 1;Clínica Médica;Anemias;Alta"></textarea>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Importar</button></div>`,'w',()=>importCSV($('#csvt').value))}
 
@@ -1821,7 +1821,7 @@ function distribute(ids,days,perDay){let i=0;for(const d of days){const cur=(S.p
 function replanModal(){const L=lateList();if(!L.length){toast('Nenhuma aula atrasada');return}
   modal(`<h2>Replanejar atrasadas</h2><p style="margin:0">${L.length} ${L.length===1?'aula planejada ficou':'aulas planejadas ficaram'} para trás sem ser ${L.length===1?'vista':'vistas'}. Elas serão espalhadas pelos próximos dias, sem acumular.</p>
   <div class="g3"><label class="f">A partir de<input type="date" id="rpA" value="${TODAY()}"></label><label class="f">No máximo por dia<input type="number" id="rpN" min="1" max="20" value="${S.prefs.perDay||3}"></label></div>
-  <label class="sw"><input type="checkbox" id="rpM" checked>Usar só dias com meta de estudo</label><p class="mut sm" style="margin:0">Dias marcados como folga ou plantão (botão direito no dia) são pulados.</p>
+  <label class="sw"><input type="checkbox" id="rpM" checked>Usar só dias com meta de estudo</label><p class="mut sm" style="margin:0">Folgas e plantões são pulados.</p>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Replanejar</button></div>`,'',()=>{
     const a=$('#rpA').value||TODAY(),n=Math.max(1,num($('#rpN').value)),m=$('#rpM').checked;S.prefs.perDay=n;const days=[];for(let i=0;i<120;i++){const d=addD(a,i);if(isFolga(d))continue;if(!m||metaDay(d)>0)days.push(d)}
     const done=distribute(L,days,n);snd('plan');save('conteudos','core');mclose();render();toastUndo(`${done} ${done===1?'aula replanejada':'aulas replanejadas'}`)})}
@@ -1831,7 +1831,7 @@ function pwDays(w){const T=TODAY();const W=S.prefs.perDayW||[];return DN.map((n,
 function pwSum(){const e=document.getElementById('pwSum');if(!e)return;let t=0;document.querySelectorAll('#pwD input[data-pd]:not([disabled])').forEach(x=>{const d=x.dataset.pd;const has=(S.plan[d]||[]).filter(y=>!S.seen[y]&&itemById(y)).length;t+=Math.max(0,Math.round(num(x.value))-has)});e.innerHTML=t?`até <b>${t}</b> ${t===1?'aula nova':'aulas novas'}`:'<span class="mut">nenhuma aula nova</span>'}
 function weekModal(){const t=TODAY();const w0=wk(ui.day<t?t:ui.day);
   const opts=[w0,addD(w0,7)];
-  modal(`<h2>Planejar semana</h2><p class="mut sm" style="margin:0">Pega as próximas aulas não vistas e ainda não planejadas do programa aberto e distribui pelos dias escolhidos.</p>
+  modal(`<h2>Planejar semana</h2>
   <label class="f">Semana<select id="pwW" data-ch="pwW">${opts.map((w,i)=>`<option value="${w}">${i?'Próxima':'Esta'} semana · ${br(w)} a ${br(addD(w,6))}</option>`).join('')}</select></label>
   <div class="f">Aulas em cada dia <span class="mut" style="font-weight:500">(0 = não planejar nesse dia; a conta inclui o que já está planejado)</span><div class="pwd" id="pwD">${pwDays(w0)}</div>
   <div class="pwall"><span class="mut sm">Mesma quantidade em todos:</span><input type="number" id="pwAll" min="0" max="20" value="${S.prefs.perDay||3}" aria-label="Quantidade para todos os dias"><button class="btn s" data-act="pwAll">Aplicar</button><span class="sm" id="pwSum" style="margin-left:auto"></span></div></div>
@@ -1870,7 +1870,7 @@ function planWeak(k){const r=weakData().qa.find(x=>x.k===k);if(!r)return;const i
 function qSection(){const byA={};let F=0,A=0;const temas=[];
   for(const id in S.qs){const c=itemById(id);if(!c)continue;const q=qOf(id);if(!q.f)continue;F+=q.f;A+=q.a;const k=c.an||'Sem área';const o=byA[k]||={f:0,a:0};o.f+=q.f;o.a+=q.a;temas.push({id,t:c.t,an:c.an,...q})}
   for(const q of S.qlog||[]){F+=q.f;A+=q.a;const k=q.ar||'Sem área';const o=byA[k]||={f:0,a:0};o.f+=q.f;o.a+=q.a}
-  if(!F)return `<div class="card" style="margin-top:12px"><h3>Questões por tema</h3><p class="mut sm" style="margin:6px 0 0">Registre questões pelo botão direito numa aula (“Registrar questões”) ou logo depois de marcá-la como vista.</p></div>`;
+  if(!F)return `<div class="card" style="margin-top:12px"><h3>Questões por tema</h3><p class="mut sm" style="margin:6px 0 0">Registre pelo botão direito numa aula.</p></div>`;
   const weak=temas.filter(x=>x.f>=5).sort((a,b)=>a.pct-b.pct).slice(0,8);
   return `<div class="card" style="margin-top:12px"><div class="h3row"><h3>Questões por tema</h3><span class="sm"><b>${A}/${F}</b> · ${(A/F*100).toFixed(1)}%</span></div>
   ${Object.entries(byA).sort((a,b)=>a[1].a/a[1].f-b[1].a/b[1].f).map(([k,o])=>{const p=o.a/o.f*100;return `<div class="hrow"><span class="sm">${esc(k)}</span><div class="bar"><i style="width:${p}%;background:var(--${pcls(p)})"></i></div><span class="sm" style="text-align:right">${Math.round(p)}% <span class="mut">${o.a}/${o.f}</span></span></div>`}).join('')}
@@ -1887,7 +1887,7 @@ function monthSummary(ym){const[y,m]=ym.split('-').map(Number);const first=`${ym
   const best=Object.entries(wks).sort((a,b)=>b[1]-a[1])[0];return{first,last,done,meta,ok,n,days,vistos:vistos.length,byA,qf,qa,pv,mot,tk,tt,best}}
 const delta=(a,b,f=x=>x)=>{if(b==null)return'';const d=a-b;if(!d)return'<span class="mut sm">= mês anterior</span>';return `<span class="sm" style="color:var(--${d>0?'g':'r'})">${d>0?'▲':'▼'} ${f(Math.abs(d))}</span>`};
 function vRelMonth(){const ym=ui.rm||TODAY().slice(0,7);const[y,m]=ym.split('-').map(Number);const s=monthSummary(ym);const prev=monthSummary(iso(new Date(y,m-2,1)).slice(0,7));const r=S.mreports[ym]||{};
-  return `<div class="hd"><div><h2>Revisão do mês</h2><p class="mut sm" style="margin:4px 0 0">Um fechamento mensal: o que funcionou e o que mudar no próximo mês.</p></div>
+  return `<div class="hd"><div><h2>Revisão do mês</h2></div>
   <div class="sp"><button class="ib" aria-label="Mês anterior" data-act="rmMv" data-n="-1">‹</button><b>${MN[m-1]} ${y}</b><button class="ib" aria-label="Próximo mês" data-act="rmMv" data-n="1">›</button></div></div>
   <div class="kpis"><div class="kpi"><span>Horas líquidas</span><b>${fmtM(s.done)}</b>${delta(s.done,prev.done,fmtM)}</div><div class="kpi"><span>Meta até agora</span><b>${s.meta?Math.round(s.done/s.meta*100)+'%':'—'}</b><span>${fmtM(s.meta)}</span></div>
   <div class="kpi"><span>Dias com meta batida</span><b>${s.ok}/${s.n}</b>${delta(s.ok,prev.ok)}</div><div class="kpi"><span>Aulas vistas</span><b>${s.vistos}</b>${delta(s.vistos,prev.vistos)}</div>
@@ -1951,12 +1951,12 @@ function vClock(){const p=ckP();const acts=S.acts.filter(a=>a.type==='prod');con
   <div class="ckmain"><div class="ckring" id="ckRing">${ringSVG(260,12,ckFrac(),ckCol())}<div class="ckin"><span class="ckph" style="color:${ckCol()}">${p.mode==='timer'?'Timer':PHN[CK.phase]}${p.mode==='pomo'?' · ciclo '+CK.cycle:''}</span><b id="ckBig">${fmtClk(ckShown())}</b><span class="mut sm">${ckCount()?'restante':'decorrido'}</span></div></div>
   <div class="ckctl">${ckControls()}</div></div>
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Apresentação</h3><div class="pills">${[['foco','Modo foco'],['oculto','Minimizado']].map(([k,l])=>`<button class="pill ${p.view===k?'on':''}" data-act="ckView" data-v="${k}">${l}</button>`).join('')}</div>
-  <p class="mut sm" style="margin:8px 0 0">Ao sair desta aba com o relógio em uso, ele é minimizado automaticamente: fica num canto da tela e pode ser arrastado. Pausado, ele continua lá; só some quando é zerado. Passe o mouse para ver as ações; dá para reduzi-lo ainda mais, a um pontinho.</p></div>
+  </div>
   <div class="card" style="margin-top:12px"><div class="h3row"><h3 style="margin:0">Registrar estudo</h3><span class="sm">${pend?`<b>${fmtM(pend)}</b> a registrar`:'<span class="mut">nada pendente</span>'}</span></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1;min-width:180px">Atividade<select id="ckAct">${acts.map(a=>`<option value="${a.id}" ${a.id===p.act?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label><button class="btn p" data-act="ckReg">Registrar hoje</button></div>
   ${(()=>{const L=ckAulas();const cur=L.includes(p.aula)?p.aula:'';return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f" style="flex:1;min-width:220px">Aula que você está estudando <span class="mut" style="font-weight:500">(opcional)</span><select data-ch="ckAula"><option value="">— nenhuma —</option>${L.map(id=>`<option value="${esc(id)}" ${id===cur?'selected':''}>${esc(itemById(id).t)}${planOf(id)<TODAY()?' (atrasada)':''}</option>`).join('')}</select></label>
-  <label class="sw" style="margin-bottom:8px;${cur?'':'opacity:.5'}"><input type="checkbox" data-ch="ckSeen" ${p.aulaSeen!==false?'checked':''} ${cur?'':'disabled'}>Marcar como vista ao registrar</label></div>${L.length?'':'<p class="mut sm" style="margin:4px 0 0">Planeje aulas para hoje (Estudar hoje) para ligá-las ao relógio.</p>'}`})()}
-  <p class="mut sm" style="margin:6px 0 0">O tempo de estudo vai acumulando a cada fase concluída, pausa ou volta. Registrar soma à hora líquida de hoje, no turno atual da sua rotina (ou no primeiro turno em que a atividade aparece). Só vai para Avulso se a atividade não estiver na rotina de hoje.</p></div>
+  <label class="sw" style="margin-bottom:8px;${cur?'':'opacity:.5'}"><input type="checkbox" data-ch="ckSeen" ${p.aulaSeen!==false?'checked':''} ${cur?'':'disabled'}>Marcar como vista ao registrar</label></div>${L.length?'':''}`})()}
+  </div>
   <div class="card" style="margin-top:12px">${quickQHTML()}</div>
   <div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Ajustes do relógio</h3><div class="g3">
    <label class="f">Foco (min)<input type="number" min="1" value="${p.foco}" data-ch="ckSet" data-k="foco"></label><label class="f">Pausa curta (min)<input type="number" min="1" value="${p.curta}" data-ch="ckSet" data-k="curta"></label><label class="f">Pausa longa (min)<input type="number" min="1" value="${p.longa}" data-ch="ckSet" data-k="longa"></label><label class="f">Ciclos até a longa<input type="number" min="1" value="${p.ciclos}" data-ch="ckSet" data-k="ciclos"></label><label class="f">Flowmodoro: dividir por<input type="number" min="2" value="${p.flowDiv}" data-ch="ckSet" data-k="flowDiv"></label></div>
