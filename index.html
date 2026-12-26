@@ -323,6 +323,7 @@ mark{background:var(--ys);color:inherit;border-radius:3px;padding:0 1px}
  .bnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .bnav a.on{color:var(--b);background:var(--bs)}
+ .bnav a[data-ph=study] svg{color:var(--b)}.bnav a[data-ph=break] svg{color:var(--g)}
  .toasts,#toasts{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
 .cb.rv{border-style:dashed;border-color:var(--b)}.bd.rvb{background:var(--bs);color:var(--b)}.bd.nb{background:var(--ys);color:var(--y)}
@@ -746,13 +747,13 @@ function tbModal(d,pre,id){const B=tbList(d);const b=id?B.find(x=>x.id===id):nul
   const acts=S.acts.slice().sort((x,y)=>(x.type==='prod'?0:1)-(y.type==='prod'?0:1));if(!acts.length){toast('Crie uma atividade primeiro');actModal();return}
   const s0=b?b.s:pre.s,e0=b?b.e:pre.e,a0=b?b.a:(ui.tbLast&&act(ui.tbLast)?ui.tbLast:acts[0].id);
   modal(`<h2>${b?'Editar bloco':'O que você fez?'}</h2><p class="mut" style="margin:0">${DL[dow(d)]}, ${brY(d)}</p>
-  <label class="f">Atividade<select id="tbA">${acts.map(a=>`<option value="${a.id}" ${a.id===a0?'selected':''}>${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}</select></label>
+  <label class="f">Atividade<select id="tbA" onchange="actNewToggle(this)">${acts.map(a=>`<option value="${a.id}" ${a.id===a0?'selected':''}>${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}<option value="__new">Outro…</option></select></label><label class="f actnew" hidden>Nome da nova atividade<input class="actnewN" maxlength="30" placeholder="ex.: Leitura de artigo"></label>
   <div class="g3"><label class="f">Início<input type="time" id="tbS" step="300" value="${hm(s0)}"></label><label class="f">Fim<input type="time" id="tbE" step="300" value="${hm(Math.min(e0,1439))}"></label></div>
   <label class="f">Nota (opcional)<input type="text" id="tbN" maxlength="120" value="${esc(b?.n||'')}" placeholder="ex.: questões de cardio"></label>
   <div class="mrow">${b?'<button class="btn d" data-act="tbDel">Excluir</button>':''}<button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">${b?'Salvar':'Adicionar bloco'}</button></div>`,'',()=>{
     let s=toMin($('#tbS').value),e=toMin($('#tbE').value);if(e===0&&s>0)e=1440;if(e<=s){toast('O fim precisa ser depois do início');return}
     if(!tbFree(d,s,e,b?.id)){toast('Esse horário já tem outro bloco');return}
-    const a=$('#tbA').value;ui.tbLast=a;if(b)tbApply(d,b,-1);const nb=b||{id:uid()};Object.assign(nb,{a,s,e,n:$('#tbN').value.trim()});delete nb.k;delete nb.clk;
+    const a=actPick('#tbA');if(!a)return;ui.tbLast=a;if(b)tbApply(d,b,-1);const nb=b||{id:uid()};Object.assign(nb,{a,s,e,n:$('#tbN').value.trim()});delete nb.k;delete nb.clk;
     if(!b)(S.tblk[d]||=[]).push(nb);tbApply(d,nb,1);save('logs');mclose();render();toast(b?'Bloco atualizado':act(a).name+' · '+hm(s)+'–'+hm(e))});
   ui._tb={d,id}}
 function tbDel(d,id){const B=tbList(d);const i=B.findIndex(x=>x.id===id);if(i<0)return;const b=B[i];tbApply(d,b,-1);B.splice(i,1);if(!B.length)delete S.tblk[d];save('logs');render()}
@@ -1127,16 +1128,20 @@ function dayLogModal(d){const L=S.logs[d]||{};const TL={m:'Manhã',t:'Tarde',n:'
   ${rows.length?`<div style="margin-top:10px">${rows.map(r=>`<div class="lrow dlr ${r.counts?'':'mut'}"><span class="dot" style="--c:${esc(r.a?.color||'var(--mut)')}"></span><span><b>${esc(r.a?r.a.name:'Atividade excluída')}</b><br><span class="sm mut">${TL[r.t]||'Registro antigo'}${r.a&&r.a.type!=='prod'?' · pessoal (não conta)':''}${!r.a?' · não conta':''}${r.bl.length?' · '+r.bl.map(b=>hm(b.s)+'–'+hm(b.e)).join(', '):''}</span></span><b class="n">${r.a&&r.a.type==='prod'?fmtM(r.m):'✓'}</b><button class="ib" data-act="dayLogDel" data-k="${esc(r.k)}" aria-label="Remover registro" data-tip="Remover">×</button></div>`).join('')}</div>`:'<p class="mut">Nada registrado neste dia.</p>'}
   <div class="mrow">${rows.length>1?'<button class="btn d" data-act="dayLogClear">Apagar tudo do dia</button>':''}<button class="btn p" data-act="mx">Fechar</button></div>`);ui._dl=d}
 function dayLogDel(d,k){const L=S.logs[d];if(!L)return;delete L[k];if(S.tblk[d]){S.tblk[d]=S.tblk[d].filter(b=>(b.k||tbKey(d,b))!==k);if(!S.tblk[d].length)delete S.tblk[d]}if(!Object.keys(L).length)delete S.logs[d];save('logs')}
+function actQuick(name,type){const ex=S.acts.find(a=>norm(a.name)===norm(name));if(ex)return ex.id;const used=new Set(S.acts.map(a=>a.color));const color=COLORS.find(c=>!used.has(c))||COLORS[S.acts.length%COLORS.length];
+  const a={id:uid(),name:name.slice(0,30),color,type:type||'prod'};S.acts.push(a);save('core');return a.id}
+function actNewToggle(sel){const f=sel.closest('.modal')?.querySelector('.actnew');if(!f)return;f.hidden=sel.value!=='__new';if(!f.hidden)f.querySelector('input').focus()}
+function actPick(q){const sel=document.querySelector(q);if(!sel)return'';if(sel.value!=='__new')return sel.value;const n=sel.closest('.modal')?.querySelector('.actnewN')?.value.trim();if(!n){toast('Dê um nome à nova atividade');return''}return actQuick(n,'prod')}
 function logAddModal(date,turn){const t=TODAY();if(!turn){if(date===t){turn=curTurn()}else turn='m'}
   const acts=S.acts.slice().sort((a,b)=>(a.type==='prod'?0:1)-(b.type==='prod'?0:1));if(!acts.length){toast('Crie uma atividade primeiro');actModal();return}
   modal(`<h2>Registrar atividade feita</h2>
   <div class="g3"><label class="f">Dia<input type="date" id="laD" value="${date}" max="${t}"></label>
   <label class="f">Turno<select id="laT">${TURNS.map(([k,l])=>`<option value="${k}" ${k===turn?'selected':''}>${l}</option>`).join('')}<option value="x">Sem turno (avulso)</option></select></label></div>
-  <label class="f">Atividade<select id="laA" onchange="document.getElementById('laM').hidden=this.selectedOptions[0].dataset.p!=='1'">${acts.map(a=>`<option value="${a.id}" data-p="${a.type==='prod'?1:0}">${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}</select></label>
+  <label class="f">Atividade<select id="laA" onchange="document.getElementById('laM').hidden=this.selectedOptions[0].dataset.p!=='1';actNewToggle(this)">${acts.map(a=>`<option value="${a.id}" data-p="${a.type==='prod'?1:0}">${esc(a.name)}${a.type==='prod'?'':' (pessoal)'}</option>`).join('')}<option value="__new" data-p="1">Outro…</option></select></label><label class="f actnew" hidden>Nome da nova atividade<input class="actnewN" maxlength="30" placeholder="ex.: Leitura de artigo"></label>
   <div id="laM" ${acts[0].type==='prod'?'':'hidden'}><div class="g3"><label class="f">Horas<input type="number" id="laH" min="0" step="1" placeholder="0"></label><label class="f">Minutos<input type="number" id="laMi" min="0" max="59" step="5" placeholder="0"></label></div>
   <div class="pills" style="margin-top:6px"><span class="mut sm" style="align-self:center">Tempo</span>${[15,30,45,60,90,120].map(x=>`<button class="pill" type="button" onclick="document.getElementById('laH').value=${Math.floor(x/60)};document.getElementById('laMi').value=${x%60}">${x<60?x+' min':(x/60).toString().replace('.',',')+'h'}</button>`).join('')}</div></div>
   <div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Registrar</button></div>`,'',()=>{
-    const d=$('#laD').value||date;if(d>t){toast('Escolha hoje ou um dia passado');return}const id=$('#laA').value,a=act(id);if(!a)return;const key=$('#laT').value+':'+id;const Lg=(S.logs[d]||={});
+    const d=$('#laD').value||date;if(d>t){toast('Escolha hoje ou um dia passado');return}const id=actPick('#laA'),a=act(id);if(!a)return;const key=$('#laT').value+':'+id;const Lg=(S.logs[d]||={});
     const b0=doneDay(d);if(a.type==='prod'){const v=num($('#laH').value)*60+num($('#laMi').value);if(v<=0){toast('Informe o tempo');return}Lg[key]={m:(Lg[key]?.m||0)+v}}else Lg[key]={m:0};
     mclose();doneSnd(d,b0);save('logs');render();toast(a.name+' registrada · '+(key[0]==='x'?'avulso':TNAME[key[0]])+(a.type==='prod'?' · '+fmtM(Lg[key].m):''))})}
 function checkModal(date,key){const[t,id]=key.split(':');const a=act(id);if(!a)return;const L=(S.logs[date]||={});
@@ -1960,7 +1965,7 @@ function vClock(){const p=ckP();const acts=S.acts.filter(a=>a.type==='prod');con
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Apresentação</h3><div class="pills">${[['foco','Modo foco'],['oculto','Minimizado']].map(([k,l])=>`<button class="pill ${p.view===k?'on':''}" data-act="ckView" data-v="${k}">${l}</button>`).join('')}</div>
   </div>
   <div class="card" style="margin-top:12px"><div class="h3row"><h3 style="margin:0">Registrar estudo</h3><span class="sm">${pend?`<b>${fmtM(pend)}</b> a registrar`:'<span class="mut">nada pendente</span>'}</span></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1;min-width:180px">Atividade<select id="ckAct">${acts.map(a=>`<option value="${a.id}" ${a.id===p.act?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label><button class="btn p" data-act="ckReg" data-tip="Soma à hora líquida e cria o bloco no Meu dia">Adicionar ao Meu dia</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1;min-width:180px">Atividade<select id="ckAct" data-ch="ckActSel">${acts.map(a=>`<option value="${a.id}" ${a.id===p.act?'selected':''}>${esc(a.name)}</option>`).join('')}<option value="__new">Outro…</option></select></label><button class="btn p" data-act="ckReg" data-tip="Soma à hora líquida e cria o bloco no Meu dia">Adicionar ao Meu dia</button></div>
   ${(()=>{const L=ckAulas();const cur=L.includes(p.aula)?p.aula:'';return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f" style="flex:1;min-width:220px">Aula que você está estudando <span class="mut" style="font-weight:500">(opcional)</span><select data-ch="ckAula"><option value="">— nenhuma —</option>${L.map(id=>`<option value="${esc(id)}" ${id===cur?'selected':''}>${esc(itemById(id).t)}${planOf(id)<TODAY()?' (atrasada)':''}</option>`).join('')}</select></label>
   <label class="sw" style="margin-bottom:8px;${cur?'':'opacity:.5'}"><input type="checkbox" data-ch="ckSeen" ${p.aulaSeen!==false?'checked':''} ${cur?'':'disabled'}>Marcar como vista ao registrar</label></div>${L.length?'':''}`})()}
   </div>
@@ -1991,7 +1996,20 @@ function ckTick(){const sh=fmtClk(ckShown()),fr=ckFrac();const big=$('#ckBig');i
   const ft=$('#fcT');if(ft){ft.textContent=sh;$('#fcBar').style.width=fr*100+'%'}const hj=$('#hjT');if(hj)hj.textContent=sh;const nt=$('#nowT');if(nt)nt.textContent=sh;
   const vt=document.querySelector('.vtabs a[href="#relogio"] .vt'),tt=document.querySelector('#tabs a[href="#relogio"]');const lab=(CK.run||ckEl()>0)?' · '+sh:'';
   if(vt){let s=vt.querySelector('.cktab');if(!s){s=document.createElement('span');s.className='cktab';vt.appendChild(s)}s.textContent=lab;s.style.color=ckStudy()?'var(--b)':'var(--g)'}
-  if(tt)tt.textContent='Relógio'+lab}
+  if(tt)tt.textContent='Relógio'+lab;ckFav(sh,fr)}
+let favKey='',favDef=null;
+function cssCol(v){const e=document.createElement('i');e.style.color='var('+v+')';e.style.display='none';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c||'#4f7cff'}
+function ckFav(sh,fr){const link=document.querySelector('link[rel=icon]');if(!link)return;if(favDef==null)favDef=link.getAttribute('href');
+  const act=CK.run||ckEl()>0;const ph=CK.phase;const bn=document.querySelectorAll('.bnav a[href="#relogio"],.vtabs a[href="#relogio"]');bn.forEach(a=>{a.dataset.ph=act?(CK.run?(ph==='study'?'study':'break'):'paused'):''});
+  if(!act){if(favKey){favKey='';link.setAttribute('href',favDef);document.title='mystdy.me'}return}
+  const key=ph+'|'+CK.run+'|'+Math.round(fr*40)+'|'+sh;if(key===favKey)return;favKey=key;
+  document.title=(CK.run?'':'⏸ ')+sh+' · '+(PHN[ph]||'Estudo')+' — mystdy.me';
+  const col=!CK.run?'#8a8f98':cssCol(ph==='study'?'--b':'--g');
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  x.lineWidth=8;x.strokeStyle='rgba(127,127,127,.35)';x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.stroke();
+  x.strokeStyle=col;x.lineCap='round';x.beginPath();x.arc(32,32,26,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.02,fr||0));x.stroke();
+  x.fillStyle=col;if(!CK.run){x.fillRect(22,20,7,24);x.fillRect(35,20,7,24)}else if(ph==='study'){x.beginPath();x.arc(32,32,11,0,Math.PI*2);x.fill()}else{x.beginPath();x.moveTo(24,20);x.lineTo(44,32);x.lineTo(24,44);x.closePath();x.globalAlpha=.0;x.fill();x.globalAlpha=1;x.font='bold 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('☕',32,34)}
+  try{link.setAttribute('href',c.toDataURL('image/png'))}catch(e){}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ckP().view==='foco'){setCkP({view:ckBack()});ckRender();render()}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ckP().view==='foco'){setCkP({view:ckBack()});ckRender();render()}});
 
@@ -2184,6 +2202,8 @@ const CH={
   anim:t=>{S.prefs.noAnim=!t.checked;save('core');render()},
   tT:t=>{const v=Math.max(9,Math.min(16,Math.round(num(t.value))||12));if(v>=turnN()){toast('A tarde precisa começar antes da noite');render();return}S.prefs.tT=v;save('core');render()},
   tN:t=>{const v=Math.max(15,Math.min(22,Math.round(num(t.value))||18));if(v<=turnT()){toast('A noite precisa começar depois da tarde');render();return}S.prefs.tN=v;save('core');render()},
+  ckActSel:t=>{if(t.value!=='__new'){setCkP({act:t.value});return}t.value=ckP().act||'';modal(`<h2>Outra atividade</h2><label class="f">Nome<input id="naN" maxlength="30" placeholder="ex.: Leitura de artigo"></label>
+    <label class="sw"><input type="checkbox" id="naP" checked>Conta como hora líquida</label><div class="mrow"><button class="btn" data-act="mx">Cancelar</button><button class="btn p" data-act="msave">Usar</button></div>`,'',()=>{const n=$('#naN').value.trim();if(!n){toast('Dê um nome');return}const id=actQuick(n,$('#naP').checked?'prod':'pes');setCkP({act:id});mclose();render()});setTimeout(()=>document.getElementById('naN')?.focus(),30)},
   gsOn:t=>{S.prefs.gsOff=t.checked?0:1;save('core');render()},
   tipOn:t=>{S.prefs.tipOff=t.checked?0:1;save('core');render()},
   vol:t=>{S.prefs.vol=+t.value;save('core');snd('done')},
