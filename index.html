@@ -226,6 +226,11 @@ html.dense .card{padding:10px 12px}html.dense .cell{min-height:44px;padding:3px}
 .vmore{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;margin-top:4px;border-radius:10px;border:1px dashed var(--ln);color:var(--mut);font-size:13px;font-weight:600;text-align:left}.vmore:hover{color:var(--ink);background:var(--sf2)}
 .tabs .vmore{width:auto;margin:0 0 0 6px;padding:6px 10px}
 .tip.peek{background:var(--ys);color:var(--ink)}
+.ak .akbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:4px 0 6px}.ak .akbig div{display:flex;flex-direction:column}.ak .akbig b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.ak .akbig span{font-size:11.5px;color:var(--mut);font-weight:600}
+.akc{display:flex;gap:6px;flex-wrap:wrap}.akc span{display:inline-flex;align-items:baseline;gap:4px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:99px;background:var(--sf2)}.akc i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
+.akn{color:light-dark(#1d6fd8,#6aa8ff)}.akl{color:light-dark(#c2410c,#ff8f6b)}.akr{color:light-dark(#15803d,#4ade80)}
+.akd{margin-top:8px;font-size:13px}.akd summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:12.5px}.akdr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--ln)}.akdr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akdr em{font-style:normal;display:flex;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}.akdr u{text-decoration:none}
+.akerr{color:var(--r);margin:6px 0}.aksteps{padding-left:18px;display:grid;gap:10px;margin:12px 0}.akpre{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;overflow:auto;margin:6px 0}
 .cadd{align-self:flex-start;margin-top:auto;width:22px;height:22px;border-radius:7px;border:1px dashed var(--ln);color:var(--mut);font-size:14px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .cell:hover .cadd,.cadd:focus-visible{opacity:1}@media(hover:none){.cadd{opacity:.55}}
 .chip.ex{border-left-style:dashed;outline:1px dashed color-mix(in srgb,var(--c) 45%,transparent);outline-offset:-1px}.act.ex{outline:1px dashed var(--ln);outline-offset:-2px}
@@ -623,10 +628,10 @@ function renderSide(){
   <div class="bar" style="margin-top:6px"><i style="width:${md?Math.min(100,dd/md*100):0}%"></i></div></section>`;
   P.motivo=motivoCard(d);P.cont=on('conteudos')?contToday(d):'';
   P.tarefas=on('tasks')?`<section class="card"><div class="h3row"><h3>Tarefas</h3><span><button class="btn s" data-act="taskHist">Histórico</button> <button class="ib" aria-label="Nova tarefa" data-act="taskAdd">+</button></span></div>${tasks}</section>`:'';
-  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;
+  P.hoje=hojeHTML();P.agora=`<section class="card">${agoraHTML()}</section>`;P.quest=`<section class="card">${quickQHTML()}</section>`;P.anki=ankiHTML();
   const sc=sideCfg();$('#side').innerHTML=sc.order.filter(k=>k==='tabs'||!sc.off[k]).map(k=>P[k]||'').join('')}
-const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Conteúdos do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula']];
-const SIDEPOS={hoje:2,agora:3,quest:99};
+const SIDEW=[['tabs','Abas','Aparece quando as abas estão na barra lateral'],['dia','Dia selecionado','Navegar entre os dias'],['ativ','Atividades do dia','Com a hora líquida e a meta'],['motivo','Motivo da meta','Só aparece em dias passados com a meta não cumprida'],['cont','Conteúdos do dia','Aulas planejadas para o dia'],['tarefas','Tarefas','Tarefas pontuais e recorrentes do dia'],['hoje','Hoje','Meta do dia, relógio e o que falta fazer hoje'],['agora','Agora','O que está programado para o turno atual, com atalho para o relógio'],['quest','Questões rápidas','Registrar questões feitas sem abrir a aula'],['anki','Anki','Cards pendentes e feitos hoje, pelo AnkiConnect']];
+const SIDEPOS={hoje:2,agora:3,anki:4,quest:99};
 function sideCfg(){const ks=SIDEW.map(w=>w[0]);const o=(S.prefs.sideOrder||[]).filter(k=>ks.includes(k));ks.forEach(k=>{if(!o.includes(k)){const i=SIDEPOS[k];if(i!=null&&i<o.length)o.splice(i,0,k);else o.push(k)}});return{order:o,off:S.prefs.sideOff||{}}}
 function sideCfgHTML(){const sc=sideCfg();const W=Object.fromEntries(SIDEW.map(w=>[w[0],w]));const side=(S.prefs.tabsPos||'side')==='side';
   return sc.order.map((k,i)=>{const w=W[k];const lock=k==='tabs';const tool=k==='cont'&&!on('conteudos')?'Ferramenta Conteúdos desligada':k==='tarefas'&&!on('tasks')?'Ferramenta Tarefas desligada':lock&&!side?'As abas estão no topo':'';
@@ -855,6 +860,72 @@ function agoraHTML(big){const t=TODAY(),tk=curTurn();const l=lousaFor(t);const L
   ${tasks.length?`<div class="turn">Tarefas do turno</div>${tasks.map(k=>`<button class="act" data-act="task" data-id="${k.id}" data-date="${t}" style="--c:var(--g)"><span class="box"></span><span>${esc(k.name)}</span></button>`).join('')}`:''}
   ${next?`<div class="nownext"><span class="mut sm">Próxima aula</span><b>${esc(itemById(next).t)}</b>${itemLinks(next).length?`<a class="lk" href="${esc(itemLinks(next)[0])}" target="_blank" rel="noopener">↗ abrir</a>`:''}</div>`:''}`}
 function qAreas(){const set=[];const add=x=>{x=(x||'').trim();if(x&&!set.some(y=>norm(y)===norm(x)))set.push(x)};myC().areas.forEach(a=>add(a.name));S.areas.forEach(add);(S.qlog||[]).forEach(q=>add(q.ar));return set}
+/* ---------- Anki (AnkiConnect) ---------- */
+const AKDEV='mystdy-anki-dev';
+const akC=()=>(S.prefs.anki||(S.prefs.anki={}));
+const akDev=()=>{try{return localStorage.getItem(AKDEV)==='1'}catch(e){return false}};
+const akDayStart=()=>{const n=new Date(),r=num(akC().roll??4);const d=new Date(n);d.setHours(r,0,0,0);if(n<d)d.setDate(d.getDate()-1);return d};
+const akDayKey=()=>{const d=akDayStart();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+async function ankiReq(action,params={}){const c=akC();const body={action,version:6,params};if(c.key)body.key=c.key;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),6000);
+  try{const r=await fetch(c.url||'http://127.0.0.1:8765',{method:'POST',body:JSON.stringify(body),signal:ctl.signal,targetAddressSpace:'loopback'});const j=await r.json();if(j&&j.error)throw new Error(j.error);return j&&'result' in j?j.result:j}finally{clearTimeout(tm)}}
+async function ankiPull(manual){if(ui.akBusy)return;ui.akBusy=1;if(manual)renderSideOnly();const c=akC();
+  try{const names=await ankiReq('deckNames');const top=names.filter(n=>!n.includes('::')&&!(c.skip||[]).includes(n));
+    const st=top.length?await ankiReq('getDeckStats',{decks:top}):{};const decks=Object.values(st).map(x=>({n:x.name,nw:x.new_count|0,lrn:x.learn_count|0,rev:x.review_count|0})).sort((a,b)=>(b.lrn+b.rev+b.nw)-(a.lrn+a.rev+a.nw));
+    const done=await ankiReq('getNumCardsReviewedToday');let ms=0;const since=akDayStart().getTime();
+    for(const dn of top){try{const rv=await ankiReq('cardReviews',{deck:dn,startID:since});(rv||[]).forEach(r=>{ms+=Math.min(+r[7]||0,60000)})}catch(e){}}
+    const L={t:Date.now(),day:akDayKey(),nw:decks.reduce((a,d)=>a+d.nw,0),lrn:decks.reduce((a,d)=>a+d.lrn,0),rev:decks.reduce((a,d)=>a+d.rev,0),done:done|0,min:Math.round(ms/60000),decks,all:names.filter(n=>!n.includes('::'))};
+    const prev=c.last;c.last=L;c.ok=1;ui.akErr='';try{localStorage.setItem(AKDEV,'1')}catch(e){}
+    const sig=x=>x?[x.day,x.nw,x.lrn,x.rev,x.done,x.min].join():'';if(sig(prev)!==sig(L)||manual)save('core');else{try{localStorage.setItem('lousa-v1',JSON.stringify(S))}catch(e){}}
+    if(manual)toast('Anki atualizado')}
+  catch(e){const m=String(e&&e.message||e);ui.akErr=/valid api key|key/i.test(m)?'A chave da API do AnkiConnect está errada.':/abort/i.test(m)?'O Anki não respondeu. Ele está aberto?':m.includes('Failed to fetch')||m.includes('NetworkError')||m.includes('Load failed')?'Não consegui falar com o Anki. Confira se ele está aberto, com o AnkiConnect, e se este site foi liberado (veja Configurar).':m;
+    if(manual)toast('Anki: '+ui.akErr)}
+  finally{ui.akBusy=0;renderSideOnly()}}
+function renderSideOnly(){try{renderSide()}catch(e){render()}}
+function akAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+'h':'em '+br(new Date(t).toISOString().slice(0,10))}
+function akAct(){const c=akC();return act(c.act)||S.acts.find(a=>/flash|anki|card/i.test(a.name))||null}
+function ankiHTML(){const c=akC(),L=c.last,dev=akDev();
+  const head=`<div class="h3row"><h3>Anki</h3><span>${c.ok&&dev?`<button class="ib" aria-label="Atualizar Anki" data-act="akPull" data-tip="Atualizar agora"${ui.akBusy?' disabled':''}>${ui.akBusy?'…':'↻'}</button> `:''}<button class="ib" aria-label="Configurar Anki" data-act="akCfg" data-tip="Configurar">⋯</button></span></div>`;
+  if(!L)return `<section class="card ak">${head}<p class="mut sm" style="margin:2px 0 8px">Mostre aqui os cards pendentes e o que você já fez hoje, direto do seu Anki no computador.</p>
+    ${ui.akErr?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}<button class="btn s p" style="width:100%;justify-content:center" data-act="akPull"${ui.akBusy?' disabled':''}>${ui.akBusy?'Conectando…':'Conectar ao Anki'}</button>
+    <button class="btn s" style="width:100%;justify-content:center;margin-top:6px" data-act="akHelp">Como configurar</button></section>`;
+  const stale=L.day!==akDayKey();const pend=stale?null:L.lrn+L.rev+(c.noNew?0:L.nw);const done=stale?0:L.done;const tot=(pend||0)+done;
+  const ak=akAct();const logged=(c.logged||{})[akDayKey()]||0;const canLog=!stale&&ak&&ak.type==='prod'&&L.min-logged>=1;
+  return `<section class="card ak">${head}
+   ${stale?`<p class="mut sm" style="margin:2px 0 6px">Última leitura ${akAgo(L.t)}. ${dev?'Abra o Anki e clique em ↻.':'Abra o mystdy no computador com o Anki aberto para atualizar.'}</p>`:`
+   <div class="akbig"><div><b>${pend}</b><span>para hoje</span></div><div><b>${done}</b><span>feitos</span></div>${L.min?`<div><b>${fmtM(L.min)}</b><span>no Anki</span></div>`:''}</div>
+   <div class="akc"><span class="akn" data-tip="Novos">${L.nw}<i>novos</i></span><span class="akl" data-tip="Aprendendo">${L.lrn}<i>aprendendo</i></span><span class="akr" data-tip="Revisão">${L.rev}<i>revisar</i></span></div>
+   <div class="bar" style="margin:8px 0 2px"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
+   ${pend===0&&done>0?'<p class="sm" style="margin:6px 0 0;color:var(--g);font-weight:700">Tudo em dia no Anki hoje.</p>':''}`}
+   ${!stale&&L.decks.length>1?`<details class="akd"${ui.akOpen?' open':''}><summary data-act="akOpenT">Por baralho</summary>${L.decks.slice(0,8).map(d=>`<div class="akdr"><span>${esc(d.n)}</span><em><u class="akn">${d.nw}</u><u class="akl">${d.lrn}</u><u class="akr">${d.rev}</u></em></div>`).join('')}</details>`:''}
+   ${canLog?`<button class="btn s" style="width:100%;justify-content:center;margin-top:8px" data-act="akLog" data-tip="Soma o tempo de hoje no Anki à atividade ${esc(ak.name)}">Lançar ${fmtM(L.min-logged)} em ${esc(ak.name)}</button>`:''}
+   ${ui.akErr&&dev?`<p class="sm akerr">${esc(ui.akErr)}</p>`:''}
+   <p class="mut" style="font-size:11.5px;margin:6px 0 0">${stale?'':'Atualizado '+akAgo(L.t)}${!dev&&!stale?' · lido no computador':''}${dev?` · <a href="#" data-act="akOpenAnki">abrir o Anki</a>`:''}</p></section>`}
+function akHelpModal(){const o=location.origin&&location.origin!=='null'?location.origin:'https://iam-felps.github.io';
+  modal(`<h2>Conectar o Anki</h2><p class="mut" style="margin:0">Funciona no computador onde o Anki está instalado, com o Anki aberto. No celular aparece a última leitura feita no computador.</p>
+  <ol class="aksteps"><li><b>Instale o AnkiConnect</b> no Anki: Ferramentas › Complementos › Obter complementos, código <code>2055492159</code>. Reinicie o Anki.</li>
+  <li><b>Libere este site</b>: Ferramentas › Complementos › AnkiConnect › Configurar. Na lista <code>webCorsOriginList</code>, adicione o endereço abaixo e salve. Reinicie o Anki.
+   <pre class="akpre">"webCorsOriginList": [
+    "http://localhost",
+    "${esc(o)}"
+]</pre><button class="btn s" data-act="akCopyO" data-v="${esc(o)}">Copiar endereço</button></li>
+  <li><b>Clique em Conectar ao Anki</b>. O navegador pode perguntar se o site pode acessar dispositivos da rede local; escolha <b>Permitir</b>.</li></ol>
+  <p class="mut sm">Se você usa uma chave de API no AnkiConnect (<code>apiKey</code>), coloque-a em ⋯ › Configurar. O Safari não permite essa conexão; use Chrome, Edge ou Firefox.</p>
+  <div class="mrow"><button class="btn" data-act="mx">Fechar</button><button class="btn p" data-act="akPullM">Conectar agora</button></div>`)}
+function akCfgModal(){const c=akC(),L=c.last,acts=S.acts.filter(a=>a.type==='prod'),cur=akAct();
+  modal(`<h2>Anki</h2>
+  <label class="f">Endereço do AnkiConnect<input id="akU" value="${esc(c.url||'http://127.0.0.1:8765')}"></label>
+  <label class="f">Chave da API (opcional)<input id="akK" type="password" autocomplete="off" value="${esc(c.key||'')}" placeholder="só se você configurou apiKey"></label>
+  <label class="f">Atividade para lançar o tempo do Anki<select id="akA"><option value="">Nenhuma</option>${acts.map(a=>`<option value="${a.id}" ${cur&&cur.id===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+  <div class="g3"><label class="f">Virada do dia no Anki<select id="akR">${[0,1,2,3,4,5,6].map(h=>`<option value="${h}" ${num(c.roll??4)===h?'selected':''}>${h}h</option>`).join('')}</select></label></div>
+  <label class="sw"><input type="checkbox" id="akNN" ${c.noNew?'checked':''}>Não contar cards novos no total "para hoje"</label>
+  ${L&&L.all&&L.all.length>1?`<p class="mut sm" style="margin:10px 0 4px">Baralhos contados</p><div class="g3">${L.all.map(n=>`<label class="sw"><input type="checkbox" class="akDk" value="${esc(n)}" ${(c.skip||[]).includes(n)?'':'checked'}>${esc(n)}</label>`).join('')}</div>`:''}
+  <div class="mrow">${c.ok?'<button class="btn d" data-act="akForget">Desconectar</button>':''}<button class="btn" data-act="akHelp">Como configurar</button><button class="btn p" data-act="msave">Salvar</button></div>`,'',()=>{
+    c.url=$('#akU').value.trim()||'http://127.0.0.1:8765';c.key=$('#akK').value.trim();c.act=$('#akA').value;c.roll=+$('#akR').value;c.noNew=$('#akNN').checked;
+    const dk=[...document.querySelectorAll('.akDk')];if(dk.length)c.skip=dk.filter(x=>!x.checked).map(x=>x.value);
+    save('core');mclose();render();if(akDev()||c.ok)ankiPull(true)})}
+function akAuto(){if(!akDev()||!akC().ok||document.visibilityState!=='visible')return;const L=akC().last;if(L&&Date.now()-L.t<90000)return;ankiPull(false)}
+setInterval(akAuto,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(akAuto,800)});
 function quickQHTML(){const t=TODAY();const L=(S.qlog||[]).filter(q=>q.d===t);const f=L.reduce((s,q)=>s+q.f,0),a=L.reduce((s,q)=>s+q.a,0);const last=ui.qqA||(S.qlog||[]).slice(-1)[0]?.ar||'';
   return `<div class="h3row"><h3>Questões rápidas</h3>${f?`<span class="sm">Hoje <b>${a}/${f}</b> · ${Math.round(a/f*100)}%</span>`:''}</div>
   <div class="qq"><label class="f">Fiz<input type="number" min="1" id="qqF" placeholder="40" inputmode="numeric"></label><label class="f">Acertei<input type="number" min="0" id="qqA" placeholder="28" inputmode="numeric"></label>
@@ -1829,6 +1900,14 @@ const A={
   qDel:t=>{const L=S.qs[t.dataset.id];if(L){L.splice(+t.dataset.i,1);if(!L.length)delete S.qs[t.dataset.id];save('conteudos');qModal(t.dataset.id);render()}},
   rmode:t=>{ui.rmode=t.dataset.v;render()},
   seg:t=>{ui[t.dataset.k]=t.dataset.v;render()},
+  akPull:()=>ankiPull(true),akPullM:()=>{mclose();ankiPull(true)},akHelp:()=>akHelpModal(),akCfg:()=>akCfgModal(),
+  akOpenT:()=>{ui.akOpen=!ui.akOpen},
+  akCopyO:t=>{navigator.clipboard.writeText(t.dataset.v).then(()=>toast('Endereço copiado')).catch(()=>toast(t.dataset.v))},
+  akOpenAnki:(t,ev)=>{ev&&ev.preventDefault&&ev.preventDefault();ankiReq('guiDeckBrowser').catch(()=>toast('Não consegui abrir o Anki'))},
+  akForget:()=>{const c=akC();delete c.last;delete c.ok;try{localStorage.removeItem(AKDEV)}catch(e){}save('core');mclose();render();toast('Anki desconectado')},
+  akLog:()=>{const c=akC(),L=c.last,a=akAct();if(!L||!a)return;const dk=akDayKey();const lg=(c.logged||={});const add=L.min-(lg[dk]||0);if(add<1)return;
+    const d=TODAY();const k=curTurn()+':'+a.id;const Lg=(S.logs[d]||={});const b0=doneDay(d);Lg[k]={m:(Lg[k]?.m||0)+add};lg[dk]=L.min;
+    for(const x of Object.keys(lg))if(x<addD(d,-14))delete lg[x];doneSnd(d,b0);save('logs','core');render();toast(fmtM(add)+' de Anki lançados em '+a.name)},
   offTools:()=>offToolsModal(),
   toolPeek:t=>{const k=t.dataset.k,P=TPEEK[k];if(!P)return;mclose();ui.peek=k;if(P[1])ui[P[1]]=P[2];ui._peekGo=true;if(location.hash==='#'+P[0]){ui._peekGo=false;render()}else location.hash=P[0]},
   toolOnAgain:t=>{const k=t.dataset.k;S.prefs.tools={...TOOLDEF,...S.prefs.tools,[k]:true};if(ui.peek===k)ui.peek=null;save('core');const m=$('#modal').innerHTML;render();if(m)offToolsModal();toast((TOOLS.find(x=>x[0]===k)||[])[1]+' ligada de novo')},
