@@ -732,6 +732,13 @@ function tbApply(d,b,sign){const a=act(b.a);if(!a)return;const L=(S.logs[d]||={}
   else if(L[k]){if(a.type==='prod'){const n=(L[k].m||0)-v;if(n<=0)delete L[k];else L[k]={m:n}}else if(!tbList(d).some(x=>x!==b&&(x.k||tbKey(d,x))===k))delete L[k]}
   if(!Object.keys(L).length)delete S.logs[d]}
 function tbFree(d,s,e,skip){return !tbList(d).some(x=>x.id!==skip&&s<x.e&&e>x.s)}
+function tbFromSegs(k,id,m){const now=Date.now();let segs=(CK.segs||[]).slice();if(CK.segOpen){segs.push([CK.segOpen,now]);CK.segOpen=CK.run&&ckStudy()?now:0}CK.segs=[];
+  const d=TODAY(),d0=new Date();d0.setHours(0,0,0,0);const t0=d0.getTime();const mm=x=>Math.round((x-t0)/60000);
+  let iv=segs.map(([a,b])=>[Math.max(0,mm(Math.max(a,t0))),Math.min(1440,mm(b))]).filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0]);
+  const mg=[];iv.forEach(x=>{const l=mg[mg.length-1];if(l&&x[0]-l[1]<=3)l[1]=Math.max(l[1],x[1]);else mg.push([...x])});
+  const tot=mg.reduce((s,[a,b])=>s+b-a,0);if(!mg.length||tot<Math.max(1,m*0.6)){tbFromClock(k,id,m);const B=tbList(d),b=B[B.length-1];return b&&b.a===id&&b.clk?hm(b.s)+'–'+hm(b.e):''}
+  const out=[];for(let[s0,e0]of mg){for(const x of tbList(d))if(x.s<e0&&x.e>s0){if(x.s<=s0)s0=Math.max(s0,x.e);else e0=Math.min(e0,x.s)}if(e0-s0<1)continue;(S.tblk[d]||=[]).push({id:uid(),a:id,s:s0,e:e0,k,clk:1});out.push(hm(s0)+'–'+hm(e0))}
+  return out.length>2?out.length+' blocos':out.join(', ')}
 function tbFromClock(k,id,m){const d=TODAY();const n=new Date();let e=n.getHours()*60+n.getMinutes(),s=Math.max(0,e-m);
   for(const x of tbList(d))if(x.s<e&&x.e>s){if(x.e<=e)s=Math.max(s,x.e);else e=Math.min(e,x.s)}if(e-s<5)return;
   (S.tblk[d]||=[]).push({id:uid(),a:id,s,e,k,clk:1})}
@@ -1908,7 +1915,7 @@ const ckP=()=>Object.assign({},CK_DEF,S.prefs.clock||{});
 const setCkP=o=>{S.prefs.clock=Object.assign(ckP(),o);save('core')};
 let CK=(()=>{try{return JSON.parse(localStorage.getItem('mystdy-clock'))||null}catch(e){return null}})()||{phase:'study',run:false,t0:0,acc:0,dur:0,cycle:1,studied:0};
 if(!CK.run&&!CK.acc&&!CK.dur&&ckP().mode==='pomo'&&CK.phase==='study')CK.dur=ckP().foco*60000;
-const ckSave=()=>{try{localStorage.setItem('mystdy-clock',JSON.stringify(CK))}catch(e){}};
+const ckSave=()=>{try{const on=CK.run&&ckStudy();if(on&&!CK.segOpen)CK.segOpen=Date.now();else if(!on&&CK.segOpen){(CK.segs||=[]).push([CK.segOpen,Date.now()]);CK.segOpen=0}}catch(e){}try{localStorage.setItem('mystdy-clock',JSON.stringify(CK))}catch(e){}};
 const ckEl=()=>CK.acc+(CK.run?Date.now()-CK.t0:0);
 const ckCount=()=>CK.dur>0;
 const ckShown=()=>ckCount()?Math.max(0,CK.dur-ckEl()):ckEl();
@@ -1931,7 +1938,7 @@ function ckTimerEnd(manual){if(!manual&&CK.dur){const e=Math.min(ckEl(),CK.dur);
 function ckSetTimer(m){m=Math.max(1,Math.min(600,Math.round(num(m))||30));setCkP({timerMin:m});if(ckP().mode==='timer'&&!CK.run&&!CK.acc){CK.dur=m*60000;ckSave()}render();ckRender()}
 function ckMode(m){ckBank();setCkP({mode:m});CK.run=false;CK.cycle=1;ckSetPhase('study',false)}
 function ckRegister(){const cur=ckStudy()?ckEl():0;const m=Math.round((CK.studied+cur)/60000);if(m<1){toast('Ainda não há tempo de estudo para registrar');return}const id=$('#ckAct')?.value||ckP().act;const a=act(id);if(!a){toast('Escolha uma atividade');return}const au=ckAulas().includes(ckP().aula)?ckP().aula:'';
-  const L=(S.logs[TODAY()]||={});const sl=ckSlot(id);const k=sl.key;const b0=doneDay(TODAY());L[k]={m:(L[k]?.m||0)+m};tbFromClock(k,id,m);CK.studied=0;if(cur){if(ckCount()){CK.studied=-cur}else{CK.acc=0;CK.t0=Date.now()}}ckSave();setCkP({act:id});doneSnd(TODAY(),b0);if(au){const T=S.itemTime||(S.itemTime={});T[au]=(T[au]||0)+m;if(ckP().aulaSeen!==false&&!S.seen[au]){setSeen(au,true);setCkP({aula:''})}save('conteudos')}save('logs');render();toast(fmtM(m)+' registrados em '+a.name+' · '+sl.tl+(au?' · '+itemById(au).t:''))}
+  const L=(S.logs[TODAY()]||={});const sl=ckSlot(id);const k=sl.key;const b0=doneDay(TODAY());L[k]={m:(L[k]?.m||0)+m};const tbs=tbFromSegs(k,id,m);CK.studied=0;if(cur){if(ckCount()){CK.studied=-cur}else{CK.acc=0;CK.t0=Date.now()}}ckSave();setCkP({act:id});doneSnd(TODAY(),b0);if(au){const T=S.itemTime||(S.itemTime={});T[au]=(T[au]||0)+m;if(ckP().aulaSeen!==false&&!S.seen[au]){setSeen(au,true);setCkP({aula:''})}save('conteudos')}save('logs');render();toast(fmtM(m)+' em '+a.name+(tbs?' · '+tbs+' no Meu dia':' · '+sl.tl)+(au?' · '+itemById(au).t:''))}
 function ckAulas(){const t=TODAY();const o=[];for(const d in S.plan)if(d<=t)S.plan[d].forEach(id=>{if(!S.seen[id]&&itemById(id)&&!o.includes(id))o.push(id)});const today=(S.plan[t]||[]);return o.sort((a,b)=>(today.includes(b)-today.includes(a)))}
 function ckNotify(msg){try{if(ckP().notif&&'Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification('mystdy.me',{body:msg,tag:'mystdy-clock',silent:false})}catch(e){}}
 function ckSlot(id){const da=dayActs(TODAY())||[];const ct=curTurn();const L=S.logs[TODAY()]||{};const c=[];for(const g of da){if(g.t==='x')continue;for(const it of g.items)if(it.a.id===id)c.push({key:it.key,t:g.t,tl:g.tl})}
@@ -1953,7 +1960,7 @@ function vClock(){const p=ckP();const acts=S.acts.filter(a=>a.type==='prod');con
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Apresentação</h3><div class="pills">${[['foco','Modo foco'],['oculto','Minimizado']].map(([k,l])=>`<button class="pill ${p.view===k?'on':''}" data-act="ckView" data-v="${k}">${l}</button>`).join('')}</div>
   </div>
   <div class="card" style="margin-top:12px"><div class="h3row"><h3 style="margin:0">Registrar estudo</h3><span class="sm">${pend?`<b>${fmtM(pend)}</b> a registrar`:'<span class="mut">nada pendente</span>'}</span></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1;min-width:180px">Atividade<select id="ckAct">${acts.map(a=>`<option value="${a.id}" ${a.id===p.act?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label><button class="btn p" data-act="ckReg">Registrar hoje</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1;min-width:180px">Atividade<select id="ckAct">${acts.map(a=>`<option value="${a.id}" ${a.id===p.act?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label><button class="btn p" data-act="ckReg" data-tip="Soma à hora líquida e cria o bloco no Meu dia">Adicionar ao Meu dia</button></div>
   ${(()=>{const L=ckAulas();const cur=L.includes(p.aula)?p.aula:'';return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f" style="flex:1;min-width:220px">Aula que você está estudando <span class="mut" style="font-weight:500">(opcional)</span><select data-ch="ckAula"><option value="">— nenhuma —</option>${L.map(id=>`<option value="${esc(id)}" ${id===cur?'selected':''}>${esc(itemById(id).t)}${planOf(id)<TODAY()?' (atrasada)':''}</option>`).join('')}</select></label>
   <label class="sw" style="margin-bottom:8px;${cur?'':'opacity:.5'}"><input type="checkbox" data-ch="ckSeen" ${p.aulaSeen!==false?'checked':''} ${cur?'':'disabled'}>Marcar como vista ao registrar</label></div>${L.length?'':''}`})()}
   </div>
