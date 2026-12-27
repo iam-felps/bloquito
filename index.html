@@ -353,7 +353,7 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 @media(min-width:901px){body:not(.notabs) .seg[data-reo^="sub:"]{display:none}}@media(min-width:901px){
  .wrap{grid-template-columns:60px minmax(0,1fr)}body.wpo .wrap{grid-template-columns:60px minmax(0,1fr) 300px}
  .side{position:sticky;top:66px;align-self:start;z-index:35}
- .side .vtabs{width:60px;padding:6px;overflow:visible;transition:width .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;will-change:width}
+ .side .vtabs{width:60px;padding:6px!important;box-sizing:border-box;overflow:visible;transition:width .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;will-change:width}
  .side .vtabs .vtr{position:relative}
  .side .vtabs a{flex:1 1 auto;box-sizing:border-box;width:100%;justify-content:flex-start!important;padding:9px 0 9px 13.5px!important;min-height:40px;overflow:hidden;white-space:nowrap}
  .side .vtabs kbd{display:none}
