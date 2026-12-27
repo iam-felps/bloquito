@@ -353,14 +353,15 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 @media(min-width:901px){body:not(.notabs) .seg[data-reo^="sub:"]{display:none}}@media(min-width:901px){
  .wrap{grid-template-columns:60px minmax(0,1fr)}body.wpo .wrap{grid-template-columns:60px minmax(0,1fr) 300px}
  .side{position:sticky;top:66px;align-self:start;z-index:35}
- .side .vtabs{width:60px;padding:6px;transition:width .18s ease,box-shadow .18s ease;overflow:visible}
- .side .vtabs a{justify-content:center;padding:9px 0;min-height:40px}.side .vtabs .vt{gap:0;transition:gap .18s}
- .side .vtabs .vl{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .18s ease,opacity .12s ease}
- .side .vtabs .vfi{display:none}.side .vtabs .vsubl{display:none}
- .side:hover .vtabs,.side:focus-within .vtabs{width:216px;box-shadow:0 14px 40px #0006;transition-delay:.08s}
- .side:hover .vtabs a,.side:focus-within .vtabs a{justify-content:space-between;padding:9px 10px}.side:hover .vtabs .vt,.side:focus-within .vtabs .vt{gap:10px}
- .side:hover .vtabs .vl,.side:focus-within .vtabs .vl{max-width:160px;opacity:1;transition-delay:.08s}
- .side:hover .vtabs .vfi,.side:focus-within .vtabs .vfi{display:inline-flex}.side:hover .vtabs .vsubl,.side:focus-within .vtabs .vsubl{display:grid}
+ .side .vtabs{width:60px;padding:6px;overflow:visible;transition:width .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;will-change:width}
+ .side .vtabs .vtr{position:relative}
+ .side .vtabs a{justify-content:flex-start!important;padding:9px 0 9px 14px!important;min-height:40px;overflow:hidden;white-space:nowrap}
+ .side .vtabs .vt{gap:10px!important;min-width:0}
+ .side .vtabs .vl{opacity:0;white-space:nowrap;transition:opacity .1s ease}
+ .side .vtabs .vfi{position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .1s ease}
+ .side:hover .vtabs,.side:focus-within .vtabs{width:216px;box-shadow:0 14px 40px #0006;transition-delay:.06s}
+ .side:hover .vtabs .vl,.side:focus-within .vtabs .vl{opacity:1;transition:opacity .16s ease .14s}
+ .side:hover .vtabs .vfi,.side:focus-within .vtabs .vfi{opacity:.7;transition:opacity .16s ease .14s}
  .side:not(:hover):not(:focus-within) .vtabs .vfly{display:none!important}
 }
 .ckplay{display:inline-flex;align-items:center;gap:8px}.ckplay svg,.ckib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ckplay svg{fill:currentColor;stroke-width:1.5}.ckib{width:42px;height:42px;border-radius:12px}
@@ -973,7 +974,7 @@ function render(){
   mNavRender(tl);
   $('#tabs').hidden=sideTabs;$('#tabs').innerHTML=sideTabs?'':tl.map(([k,l])=>`<a href="#${k}" class="${ui.tab===k?'on':''}" data-ctx="tab" data-k="${k}">${l}</a>`).join('');
   ui._vtabs=sideTabs?`<nav class="card vtabs" aria-label="Seções" data-ctx="tabs">${tl.map(([k,l])=>{const kb='';const sb=subItems(k);const act=ui.tab===k,open=sb.length>1&&act;const items=sb.map(x=>`<button class="vsi ${act&&subCur(k)===x[0]?'on':''}" data-act="subGo" data-t="${k}" data-v="${x[0]}" data-ctx="sub" data-t2="${k}">${x[1].replace(/<[^>]+>/g,'')}</button>`).join('');
-      const chips=sb.length>1&&!act?`<span class="vfi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><div class="vfly" role="menu" aria-label="Subabas de ${esc(l)}">${items}</div>`:sb.length>1?' ':'';const subl=open?`<div class="vsubl">${items}</div>`:'';return `${chips?'<div class="vtr">':''}<a href="#${k}" data-ctx="tab" data-k="${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg><span class="vl">${l}</span></span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>${chips?chips+'</div>'+subl:''}`}).join('')}</nav>`:'';
+      const chips=sb.length>1?`<span class="vfi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><div class="vfly" role="menu" aria-label="Subabas de ${esc(l)}">${items}</div>`:sb.length>1?' ':'';const subl='';return `${chips?'<div class="vtr">':''}<a href="#${k}" data-ctx="tab" data-k="${k}" class="${ui.tab===k?'on':''}" ${ui.tab===k?'aria-current="page"':''}><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg><span class="vl">${l}</span></span>${kb?`<kbd>${esc(keyLabel(kb))}</kbd>`:''}</a>${chips?chips+'</div>'+subl:''}`}).join('')}</nav>`:'';
   renderSide();renderNext();
   {const q=$('#qa');if(q)q.innerHTML=qaHTML()}hakRender();{const hg=$('#hgear');if(hg){const sv=hg.querySelector('svg');if(!sv.innerHTML)sv.innerHTML=TICON.config;hg.classList.toggle('on',ui.tab==='config')}}document.body.dataset.tab=ui.tab;if(ui.tab==='dia')afterView.push(tbInit);if(ui.tab==='tarefas')afterView.push(tkBoardInit);if(ui.tab==='rotina')afterView.push(wkMobile);const vk=ui.tab+'|'+(ui.sub_rot||'')+(ui.sub_lousas||'')+(ui.sub_cal||'')+(ui.rmode||'')+(ui.cfgTab||'')+(ui.sub_tk||'');const vEl=$('#view');if(vk!==ui._vk){ui._vk=vk;vEl.classList.remove('vin');void vEl.offsetWidth;vEl.classList.add('vin');clearTimeout(ui._vkT);ui._vkT=setTimeout(()=>vEl.classList.remove('vin'),700)}const V={dia:vDia,rotina:vRotinaW,lousas:vLousasW,atribuir:vAtribuir,calendario:vCalW,provas:vProvas,agenda:vAgenda,relatorio:vRel,estatisticas:vStats,conteudos:vCont,config:vConfig,relogio:vClock,tarefas:vTasks}[ui.tab]||vRotina;
   setTimeout(()=>{const h=document.querySelector('.hmy');if(h)h.scrollLeft=h.scrollWidth;if(typeof sideDnD==='function')sideDnD();if(typeof ckBubble==='function'){ckBubble();ckFocusLayer();ckTick()}},0);
