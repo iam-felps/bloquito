@@ -355,12 +355,14 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
  .side{position:sticky;top:66px;align-self:start;z-index:35}
  .side .vtabs{width:60px;padding:6px;overflow:visible;transition:width .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;will-change:width}
  .side .vtabs .vtr{position:relative}
- .side .vtabs a{justify-content:flex-start!important;padding:9px 0 9px 14px!important;min-height:40px;overflow:hidden;white-space:nowrap}
- .side .vtabs .vt{gap:10px!important;min-width:0}
- .side .vtabs .vl{opacity:0;white-space:nowrap;transition:opacity .1s ease}
+ .side .vtabs a{flex:1 1 auto;box-sizing:border-box;width:100%;justify-content:flex-start!important;padding:9px 0 9px 13.5px!important;min-height:40px;overflow:hidden;white-space:nowrap}
+ .side .vtabs kbd{display:none}
+ .side .vtabs .vt{gap:0!important;min-width:0}
+ .side .vtabs .vl{opacity:0;max-width:0;overflow:hidden;white-space:nowrap;transition:opacity .1s ease,max-width .2s ease}
  .side .vtabs .vfi{position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .1s ease}
  .side:hover .vtabs,.side:focus-within .vtabs{width:216px;box-shadow:0 14px 40px #0006;transition-delay:.06s}
- .side:hover .vtabs .vl,.side:focus-within .vtabs .vl{opacity:1;transition:opacity .16s ease .14s}
+ .side .vtabs .vl{margin-left:0;transition:opacity .1s ease,max-width .2s ease,margin .2s ease}.side:hover .vtabs .vl,.side:focus-within .vtabs .vl{margin-left:10px}
+ .side:hover .vtabs .vl,.side:focus-within .vtabs .vl{opacity:1;max-width:160px;transition:opacity .16s ease .14s,max-width .2s ease .06s}
  .side:hover .vtabs .vfi,.side:focus-within .vtabs .vfi{opacity:.7;transition:opacity .16s ease .14s}
  .side:not(:hover):not(:focus-within) .vtabs .vfly{display:none!important}
 }
