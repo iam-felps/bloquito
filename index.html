@@ -371,7 +371,16 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .cfgn button{flex-direction:row!important;align-items:center!important;gap:10px!important}.cfgn button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}.cfgn button.on svg{color:var(--b)}
 .kline{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;color:var(--mut);font-size:13.5px}.kline b{color:var(--ink)}.morb{font-size:18px;line-height:1}
 body{font-size:14px}.wrap{gap:16px;padding-top:14px}.card{padding:12px}.hd{margin-bottom:10px}.hd h2{font-size:20px}.side .vtabs a{min-height:36px;padding:7px 10px;font-size:13.5px}.btn.s{padding:5px 10px}.kpi b{font-size:20px}
-.tkbw{position:relative}.tkboard{cursor:grab}.tkboard.panning{cursor:grabbing;user-select:none}.tkboard .tkcard{cursor:pointer}
+.tkbw{position:relative}.tkchips{display:none}
+@media(max-width:900px){.tkdots{display:none!important}
+ .tkchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px -2px 10px;padding:0 2px;scroll-snap-type:none}.tkchips::-webkit-scrollbar{display:none}
+ .tkchips button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
+ .tkchips button span{color:var(--mut);font-weight:500;margin-left:2px}.tkchips button.on{background:var(--b);border-color:var(--b);color:var(--onb)}.tkchips button.on span{color:inherit;opacity:.8}
+ .tkboard{grid-auto-columns:86%!important;gap:10px!important;scroll-snap-type:x mandatory!important;scroll-padding-left:2px;overscroll-behavior-x:contain;padding-bottom:4px}
+ .tkcol{scroll-snap-stop:always}.tkcol header{position:sticky;top:0}
+ .tkcard{padding:12px 12px;min-height:48px}.tkcard .tkc{width:24px;height:24px}
+}
+.tkboard{cursor:grab}.tkboard.panning{cursor:grabbing;user-select:none}.tkboard .tkcard{cursor:pointer}
 .tkarr{position:absolute;top:48px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0005;opacity:0;pointer-events:none;transition:opacity .15s}.tkarr.l{left:-6px}.tkarr.r{right:-6px}
 .tkbw.canl .tkarr.l,.tkbw.canr .tkarr.r{opacity:.9;pointer-events:auto}.tkarr:hover{opacity:1;background:var(--sf2)}
 .tkbw.canr::after{content:"";position:absolute;top:0;right:0;bottom:10px;width:36px;background:linear-gradient(90deg,transparent,var(--bg));pointer-events:none}
@@ -1913,6 +1922,7 @@ function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const n=cols.length+1;
   return `<div class="hd"><h2>Tarefas</h2><div class="sp">${tdOn()?tdStatHTML():''}<button class="ib ibp" data-act="taskAdd" aria-label="Nova tarefa" data-tip="Nova tarefa · Ctrl+Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>${moreBtn('tk')}</div></div>
   ${tdBanner()}${subSeg('tarefas')}
+  <div class="tkchips" id="tkchips" role="tablist" aria-label="Seções">${cols.map((c,i)=>`<button class="${i===(ui.tkColI||0)?'on':''}" data-act="tkGo" data-i="${i}" role="tab">${c?esc(c):'Sem seção'} <span>${TK().filter(k=>(k.list||'')===c&&(k.mode==='once'?!tkOnceDone(k):true)).length}</span></button>`).join('')}<button data-act="tkGo" data-i="${cols.length}" aria-label="Nova seção">+</button></div>
   <div class="tkbw"><button class="tkarr l" data-act="tkScroll" data-d="-1" aria-label="Colunas anteriores">‹</button><button class="tkarr r" data-act="tkScroll" data-d="1" aria-label="Próximas colunas">›</button><div class="tkboard" id="tkboard">${cols.map(col).join('')}<section class="tkcol tknew"><button class="tkab" data-act="tkSecNew">+ Nova seção</button></section></div></div>
   <div class="tkdots" id="tkdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i===(ui.tkColI||0)?'on':''}">${i===n-1?'+':''}</i>`).join('')}</div>`}
 function tkArrows(){const b=document.getElementById('tkboard');if(!b)return;const w=b.parentElement;const max=b.scrollWidth-b.clientWidth;w.classList.toggle('canl',b.scrollLeft>4);w.classList.toggle('canr',b.scrollLeft<max-4)}
@@ -1923,7 +1933,7 @@ function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;c
   b.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x;if(!pan.mv&&Math.abs(dx)>4){pan.mv=true;b.setPointerCapture(pan.id);b.classList.add('panning')}if(pan.mv)b.scrollLeft=pan.l-dx});
   const pend=()=>{if(!pan)return;pan=null;b.classList.remove('panning');b.style.scrollSnapType=''};b.addEventListener('pointerup',pend);b.addEventListener('pointercancel',pend);
   if(ui.tkColI)requestAnimationFrame(()=>{const c=b.children[ui.tkColI];if(c)b.scrollLeft=c.offsetLeft-b.offsetLeft});
-  b.addEventListener('scroll',()=>{const w=b.children[0]?.offsetWidth||1;const i=Math.round(b.scrollLeft/(w+12));if(i!==ui.tkColI){ui.tkColI=i;dots&&[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}},{passive:true});
+  const chips=document.getElementById('tkchips');b.addEventListener('scroll',()=>{const w=b.children[0]?.offsetWidth||1;const i=Math.round(b.scrollLeft/(w+12));if(i!==ui.tkColI){ui.tkColI=i;dots&&[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));if(chips){[...chips.children].forEach((c,j)=>c.classList.toggle('on',j===i));const c=chips.children[i];if(c)chips.scrollTo({left:c.offsetLeft-chips.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}}},{passive:true});
   const inp=b.querySelector('.tkcadd input');if(inp)inp.focus({preventScroll:true});
   let drag=null;b.addEventListener('dragstart',e=>{const c=e.target.closest('[data-tkd]');if(!c)return;drag=c.dataset.tkd;e.dataTransfer.effectAllowed='move';c.classList.add('drg')});
   b.addEventListener('dragend',e=>{e.target.closest?.('[data-tkd]')?.classList.remove('drg');b.querySelectorAll('.tkcol.over').forEach(x=>x.classList.remove('over'))});
@@ -2845,6 +2855,7 @@ const A={
   cpAI:t=>{CP.parse=!CP.parse;t.classList.toggle('set',CP.parse);cpParse();cpRender();$('#tn')?.focus()},
   wpToggle:()=>{if(matchMedia('(max-width:900px)').matches){A.mPanel();return}S.prefs.wpOpen=!S.prefs.wpOpen;save('core');document.body.classList.toggle('wpo',S.prefs.wpOpen)},
   more:t=>{const r=t.getBoundingClientRect();const it=(MORE[t.dataset.k]||(()=>[]))();ctxOpen(Math.min(r.left,innerWidth-240),r.bottom+4,'',it)},
+  tkGo:t=>{const b=$('#tkboard');const c=b&&b.children[+t.dataset.i];if(c)b.scrollTo({left:c.offsetLeft-b.offsetLeft,behavior:'smooth'})},
   tkScroll:t=>{const b=$('#tkboard');if(!b)return;const cw=(b.children[0]?.offsetWidth||300)+12;b.scrollBy({left:cw*(+t.dataset.d),behavior:'smooth'})},
   taskAdd:()=>taskModal(),tkEdit:t=>taskModal(t.dataset.id),tkFl:t=>{ui.tkList=t.dataset.v;render()},
   tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;if(k.td){tdToggle(k.id,TODAY());return}k.date=TODAY();save('core');A.task({dataset:{id:k.id,date:k.date}})},
