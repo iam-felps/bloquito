@@ -371,6 +371,13 @@ html.wdragging,html.wdragging *{overflow-anchor:none!important}html.wdragging{us
 .cfgn button{flex-direction:row!important;align-items:center!important;gap:10px!important}.cfgn button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}.cfgn button.on svg{color:var(--b)}
 .kline{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;color:var(--mut);font-size:13.5px}.kline b{color:var(--ink)}.morb{font-size:18px;line-height:1}
 body{font-size:14px}.wrap{gap:16px;padding-top:14px}.card{padding:12px}.hd{margin-bottom:10px}.hd h2{font-size:20px}.side .vtabs a{min-height:36px;padding:7px 10px;font-size:13.5px}.btn.s{padding:5px 10px}.kpi b{font-size:20px}
+.tkbw{position:relative}.tkboard{cursor:grab}.tkboard.panning{cursor:grabbing;user-select:none}.tkboard .tkcard{cursor:pointer}
+.tkarr{position:absolute;top:48px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0005;opacity:0;pointer-events:none;transition:opacity .15s}.tkarr.l{left:-6px}.tkarr.r{right:-6px}
+.tkbw.canl .tkarr.l,.tkbw.canr .tkarr.r{opacity:.9;pointer-events:auto}.tkarr:hover{opacity:1;background:var(--sf2)}
+.tkbw.canr::after{content:"";position:absolute;top:0;right:0;bottom:10px;width:36px;background:linear-gradient(90deg,transparent,var(--bg));pointer-events:none}
+.tkbw.canl::before{content:"";position:absolute;top:0;left:0;bottom:10px;width:36px;background:linear-gradient(270deg,transparent,var(--bg));pointer-events:none;z-index:1}
+.tkboard::-webkit-scrollbar{height:10px}.tkboard::-webkit-scrollbar-thumb{background:var(--ln);border-radius:8px}.tkboard::-webkit-scrollbar-thumb:hover{background:var(--mut)}
+@media(max-width:900px){.tkarr{display:none}.tkbw::before,.tkbw::after{display:none}}
 .pbbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbpre{border-style:dashed}.pbnew{border:1px dashed var(--ln);border-radius:9px;width:30px;height:30px}.dprl{display:grid;gap:6px;margin:6px 0}.dprw{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.2fr) 118px 118px 30px;gap:6px;align-items:center}.dprw select,.dprw input{min-width:0}@media(max-width:600px){.dprw{grid-template-columns:1fr 1fr 30px}.dprw .dpT{grid-column:1/3}.dprw .dpS,.dprw .dpE{grid-row:2}}
 .tbs{display:grid;gap:12px;align-content:start}.tbs .card{padding:12px 14px}
 .dsum .dsr{display:flex;align-items:center;gap:12px}.dsum .dsr b{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}.dsum .dsr span{font-size:12px;color:var(--mut)}
@@ -1906,9 +1913,15 @@ function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const n=cols.length+1;
   return `<div class="hd"><h2>Tarefas</h2><div class="sp">${tdOn()?tdStatHTML():''}<button class="ib ibp" data-act="taskAdd" aria-label="Nova tarefa" data-tip="Nova tarefa · Ctrl+Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>${moreBtn('tk')}</div></div>
   ${tdBanner()}${subSeg('tarefas')}
-  <div class="tkboard" id="tkboard">${cols.map(col).join('')}<section class="tkcol tknew"><button class="tkab" data-act="tkSecNew">+ Nova seção</button></section></div>
+  <div class="tkbw"><button class="tkarr l" data-act="tkScroll" data-d="-1" aria-label="Colunas anteriores">‹</button><button class="tkarr r" data-act="tkScroll" data-d="1" aria-label="Próximas colunas">›</button><div class="tkboard" id="tkboard">${cols.map(col).join('')}<section class="tkcol tknew"><button class="tkab" data-act="tkSecNew">+ Nova seção</button></section></div></div>
   <div class="tkdots" id="tkdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i===(ui.tkColI||0)?'on':''}">${i===n-1?'+':''}</i>`).join('')}</div>`}
+function tkArrows(){const b=document.getElementById('tkboard');if(!b)return;const w=b.parentElement;const max=b.scrollWidth-b.clientWidth;w.classList.toggle('canl',b.scrollLeft>4);w.classList.toggle('canr',b.scrollLeft<max-4)}
 function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;const dots=document.getElementById('tkdots');
+  tkArrows();b.addEventListener('scroll',tkArrows,{passive:true});
+  b.addEventListener('wheel',e=>{if(e.ctrlKey||b.scrollWidth<=b.clientWidth+4)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const r=b.getBoundingClientRect();const fits=r.bottom<=innerHeight+2;const onCards=e.target.closest('.tkcl');if(!e.shiftKey&&!fits&&onCards)return;const max=b.scrollWidth-b.clientWidth;const nx=Math.max(0,Math.min(max,b.scrollLeft+e.deltaY));if(nx===b.scrollLeft)return;e.preventDefault();b.scrollLeft=nx},{passive:false});
+  let pan=null;b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||e.target.closest('.tkcard,button,input,textarea,a,form'))return;pan={x:e.clientX,l:b.scrollLeft,id:e.pointerId,mv:false};b.style.scrollSnapType='none'});
+  b.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x;if(!pan.mv&&Math.abs(dx)>4){pan.mv=true;b.setPointerCapture(pan.id);b.classList.add('panning')}if(pan.mv)b.scrollLeft=pan.l-dx});
+  const pend=()=>{if(!pan)return;pan=null;b.classList.remove('panning');b.style.scrollSnapType=''};b.addEventListener('pointerup',pend);b.addEventListener('pointercancel',pend);
   if(ui.tkColI)requestAnimationFrame(()=>{const c=b.children[ui.tkColI];if(c)b.scrollLeft=c.offsetLeft-b.offsetLeft});
   b.addEventListener('scroll',()=>{const w=b.children[0]?.offsetWidth||1;const i=Math.round(b.scrollLeft/(w+12));if(i!==ui.tkColI){ui.tkColI=i;dots&&[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}},{passive:true});
   const inp=b.querySelector('.tkcadd input');if(inp)inp.focus({preventScroll:true});
@@ -2832,6 +2845,7 @@ const A={
   cpAI:t=>{CP.parse=!CP.parse;t.classList.toggle('set',CP.parse);cpParse();cpRender();$('#tn')?.focus()},
   wpToggle:()=>{if(matchMedia('(max-width:900px)').matches){A.mPanel();return}S.prefs.wpOpen=!S.prefs.wpOpen;save('core');document.body.classList.toggle('wpo',S.prefs.wpOpen)},
   more:t=>{const r=t.getBoundingClientRect();const it=(MORE[t.dataset.k]||(()=>[]))();ctxOpen(Math.min(r.left,innerWidth-240),r.bottom+4,'',it)},
+  tkScroll:t=>{const b=$('#tkboard');if(!b)return;const cw=(b.children[0]?.offsetWidth||300)+12;b.scrollBy({left:cw*(+t.dataset.d),behavior:'smooth'})},
   taskAdd:()=>taskModal(),tkEdit:t=>taskModal(t.dataset.id),tkFl:t=>{ui.tkList=t.dataset.v;render()},
   tkDoneND:t=>{const k=TK().find(x=>x.id===t.dataset.id);if(!k)return;if(k.td){tdToggle(k.id,TODAY());return}k.date=TODAY();save('core');A.task({dataset:{id:k.id,date:k.date}})},
   taskClean:()=>{const n=TK().filter(k=>k.mode==='once'&&k.date&&taskDone(k,k.date)).length;if(!n){toast('Nenhuma tarefa pontual concluída');return}confirmBox('Excluir '+n+' tarefa(s) pontual(is) já concluída(s)?',()=>{if(tdOn()){TD.done=[];tdSave();tdMapReset()}S.tasks=S.tasks.filter(k=>!(k.mode==='once'&&k.date&&taskDone(k,k.date)));save('core');render()})},
