@@ -377,7 +377,11 @@ body{font-size:14px}.wrap{gap:16px;padding-top:14px}.card{padding:12px}.hd{margi
  .tkchips button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
  .tkchips button span{color:var(--mut);font-weight:500;margin-left:2px}.tkchips button.on{background:var(--b);border-color:var(--b);color:var(--onb)}.tkchips button.on span{color:inherit;opacity:.8}
  .tkboard{grid-auto-columns:86%!important;gap:10px!important;scroll-snap-type:x mandatory!important;scroll-padding-left:2px;overscroll-behavior-x:contain;padding-bottom:4px}
- .tkcol{scroll-snap-stop:always}.tkcol header{position:sticky;top:0}
+ .tkcol{scroll-snap-stop:always;display:flex!important;flex-direction:column;height:100%;min-height:0;gap:8px}.tkcol header{flex:none}
+ .tkcl{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex!important;flex-direction:column-reverse;justify-content:flex-start;gap:8px;overscroll-behavior:contain;padding-top:4px}
+ .tkcol>.tkab,.tkcol>.tkcadd{flex:none}.tknew{justify-content:flex-end}
+ .tkboard{align-items:stretch!important}
+ .tkchips{margin:10px -2px 0!important}
  .tkcard{padding:12px 12px;min-height:48px}.tkcard .tkc{width:24px;height:24px}
 }
 .tkboard{cursor:grab}.tkboard.panning{cursor:grabbing;user-select:none}.tkboard .tkcard{cursor:pointer}
@@ -1922,11 +1926,13 @@ function tkBoardView(){const t=TODAY();const cols=['',...tkLists()];
   const n=cols.length+1;
   return `<div class="hd"><h2>Tarefas</h2><div class="sp">${tdOn()?tdStatHTML():''}<button class="ib ibp" data-act="taskAdd" aria-label="Nova tarefa" data-tip="Nova tarefa · Ctrl+Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>${moreBtn('tk')}</div></div>
   ${tdBanner()}${subSeg('tarefas')}
-  <div class="tkchips" id="tkchips" role="tablist" aria-label="Seções">${cols.map((c,i)=>`<button class="${i===(ui.tkColI||0)?'on':''}" data-act="tkGo" data-i="${i}" role="tab">${c?esc(c):'Sem seção'} <span>${TK().filter(k=>(k.list||'')===c&&(k.mode==='once'?!tkOnceDone(k):true)).length}</span></button>`).join('')}<button data-act="tkGo" data-i="${cols.length}" aria-label="Nova seção">+</button></div>
   <div class="tkbw"><button class="tkarr l" data-act="tkScroll" data-d="-1" aria-label="Colunas anteriores">‹</button><button class="tkarr r" data-act="tkScroll" data-d="1" aria-label="Próximas colunas">›</button><div class="tkboard" id="tkboard">${cols.map(col).join('')}<section class="tkcol tknew"><button class="tkab" data-act="tkSecNew">+ Nova seção</button></section></div></div>
+  <div class="tkchips" id="tkchips" role="tablist" aria-label="Seções">${cols.map((c,i)=>`<button class="${i===(ui.tkColI||0)?'on':''}" data-act="tkGo" data-i="${i}" role="tab">${c?esc(c):'Sem seção'} <span>${TK().filter(k=>(k.list||'')===c&&(k.mode==='once'?!tkOnceDone(k):true)).length}</span></button>`).join('')}<button data-act="tkGo" data-i="${cols.length}" aria-label="Nova seção">+</button></div>
   <div class="tkdots" id="tkdots" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i===(ui.tkColI||0)?'on':''}">${i===n-1?'+':''}</i>`).join('')}</div>`}
 function tkArrows(){const b=document.getElementById('tkboard');if(!b)return;const w=b.parentElement;const max=b.scrollWidth-b.clientWidth;w.classList.toggle('canl',b.scrollLeft>4);w.classList.toggle('canr',b.scrollLeft<max-4)}
-function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;const dots=document.getElementById('tkdots');
+function tkFit(){const b=document.getElementById('tkboard');if(!b)return;if(!matchMedia('(max-width:900px)').matches){b.style.height='';return}const top=b.getBoundingClientRect().top+scrollY;const bn=document.querySelector('.bnav');const bh=bn?bn.offsetHeight:0;const ch=(document.getElementById('tkchips')||{}).offsetHeight||0;const h=Math.max(260,innerHeight-top-bh-ch-28);b.style.height=h+'px'}
+addEventListener('resize',()=>{if(ui.tab==='tarefas')tkFit()});
+function tkBoardInit(){const b=document.getElementById('tkboard');if(!b)return;const dots=document.getElementById('tkdots');tkFit();
   tkArrows();b.addEventListener('scroll',tkArrows,{passive:true});
   b.addEventListener('wheel',e=>{if(e.ctrlKey||b.scrollWidth<=b.clientWidth+4)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const r=b.getBoundingClientRect();const fits=r.bottom<=innerHeight+2;const onCards=e.target.closest('.tkcl');if(!e.shiftKey&&!fits&&onCards)return;const max=b.scrollWidth-b.clientWidth;const nx=Math.max(0,Math.min(max,b.scrollLeft+e.deltaY));if(nx===b.scrollLeft)return;e.preventDefault();b.scrollLeft=nx},{passive:false});
   let pan=null;b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||e.target.closest('.tkcard,button,input,textarea,a,form'))return;pan={x:e.clientX,l:b.scrollLeft,id:e.pointerId,mv:false};b.style.scrollSnapType='none'});
